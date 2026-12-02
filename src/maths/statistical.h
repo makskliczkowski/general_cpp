@@ -11,8 +11,6 @@
  *
  ******************************************************************************/
 #pragma once
-#ifndef MATHS_STATISTICAL_H
-#define MATHS_STATISTICAL_H
 
 #include <algorithm>
 #include <cmath>
@@ -26,15 +24,16 @@
 
 // ######################################################## binning ########################################################
 
-/*
-* @brief bin the data to calculate the correlation time approximation
+/**
+* @brief bin the data to calculate the correlation time approximation, $b_i = \langle x \rangle_{\mathrm{bin}\ i}$
 * @param seriesData data to be binned
 * @param bins the vector to save the average into
 * @param binSize the size of a given single bin
+* @throws std::invalid_argument if the data hold fewer than binSize * bins.size() elements
 */
 template<typename _T>
 inline void binning(const _T& seriesData, _T& bins, uint binSize) {
-    if (binSize * bins.size() > seriesData.size()) throw "Cannot create bins of insufficient elements";
+    if (binSize * bins.size() > seriesData.size()) throw std::invalid_argument("Cannot create bins of insufficient elements");
     for (int i = 0; i < bins.size(); i++)
         bins[i] = arma::mean(seriesData.subvec(binSize * i, binSize * (i + 1) - 1));
 }
@@ -42,50 +41,36 @@ inline void binning(const _T& seriesData, _T& bins, uint binSize) {
 
 // ######################################################## statistical meassures ########################################################
 
-/*
-* @brief Approximate the correlation error
+/**
+* @brief Approximate the correlation error, $\sqrt{\mathrm{Var}(b) / N_b}$ from the bin averages $b$
 * @param bins the bin average of the data
 * @returns approximation of a statistical correlation error
 */
 template<typename _T>
-inline _T correlationError(const arma::Col<_T>& bins) {
+[[nodiscard]] inline _T correlationError(const arma::Col<_T>& bins) {
     return arma::real(sqrt(arma::var(bins) / bins.size()));
 }
 
-///*
-//* @brief for an std::vector calculates the standard deviation
-//*/
-//inline double stddev(const v_1d<double>& v)
-//{
-//  auto mean = std::accumulate(v.begin(), v.end(), 0.0) / double(v.size());
-//  v_1d<double> diff(v.size());
-//  std::transform(v.begin(), v.end(), diff.begin(), [mean](double x) { return x - mean; });
-//  auto sq_sum = std::inner_product(diff.begin(), diff.end(), diff.begin(), 0.0);
-//  return std::sqrt(sq_sum / double(v.size()));
-//}
-
 namespace StatisticalMeasures
 {
-    /*
-    * @brief Calculate the gaussianity of the samples. The gaussianity is the ratio of the mean
-    * of the square of the samples to the square of the mean of the samples.
+    /**
+    * @brief Calculate the gaussianity of the samples, $\langle x^2 \rangle / \langle x \rangle^2$.
     * @param _mean the mean of the samples
     * @param _mean2 the mean of the square of the samples
     * @returns the gaussianity of the samples
     */
-    inline double gaussianity(double _mean, double _mean2)
+    [[nodiscard]] inline double gaussianity(double _mean, double _mean2)
     {
         return _mean2 / _mean / _mean;
     }
-    
-    /*
-    * @brief Calculate the gaussianity of the samples. The gaussianity is the ratio of the mean 
-    * of the square of the samples to the square of the mean of the samples.
+
+    /**
+    * @brief Calculate the gaussianity of the samples, $\langle |x|^2 \rangle / \langle |x| \rangle^2$.
     * @param _samples the samples to calculate the gaussianity
     * @returns the gaussianity of the samples
     */
     template<typename _T>
-    inline double gaussianity(const arma::Col<_T>& _samples)
+    [[nodiscard]] inline double gaussianity(const arma::Col<_T>& _samples)
     {
         auto _abs   = arma::abs(_samples);
         auto _mean  = arma::mean(_abs);
@@ -95,26 +80,24 @@ namespace StatisticalMeasures
 
     // ##########################################################################################################################################
     
-    /*
-    * @brief Calculate the cumulant of the samples. The cumulant is the ratio of the mean of the square
-    * of the samples to the square of the mean of the samples.
+    /**
+    * @brief Calculate the Binder ratio of the samples, $\langle x^4 \rangle / (3 \langle x^2 \rangle^2)$.
     * @param _mean2 the mean of the square of the samples
     * @param _mean4 the mean of the fourth power of the samples
-    * @returns the cumulant of the samples
+    * @returns the Binder ratio of the samples
     */
-    inline double binder_cumulant(double _mean2, double _mean4)
+    [[nodiscard]] inline double binder_cumulant(double _mean2, double _mean4)
     {
         return _mean4 / 3.0l / _mean2 / _mean2;
     }
 
-    /*
-    * @brief Calculate the cumulant of the samples. The cumulant is the ratio of the mean of the square
-    * of the samples to the square of the mean of the samples.
-    * @param _samples the samples to calculate the cumulant
-    * @returns the cumulant of the samples
+    /**
+    * @brief Calculate the Binder ratio of the samples, $\langle x^4 \rangle / (3 \langle x^2 \rangle^2)$.
+    * @param _samples the samples to calculate the Binder ratio
+    * @returns the Binder ratio of the samples
     */
     template<typename _T>
-    inline double binder_cumulant(const arma::Col<_T>& _samples)
+    [[nodiscard]] inline double binder_cumulant(const arma::Col<_T>& _samples)
     {   
         auto _square    = arma::square(_samples);
         auto _mean4     = arma::mean(arma::square(_square));
@@ -124,30 +107,28 @@ namespace StatisticalMeasures
 
     // ##########################################################################################################################################
 
-    /*
-    * @brief Calculate the kurtosis of the samples. The kurtosis is the ratio of the mean of the cube
-    * of the samples to the cube of the mean of the samples.
-    * @param _var the variance of the samples
-    * @param _skew the skewness of the samples
-    * @param fisher whether to use the Fisher kurtosis or not
+    /**
+    * @brief Calculate the kurtosis of the samples, $\mu_4 / \sigma^4$, minus 3 for the Fisher convention.
+    * @param _var the variance of the samples, $\sigma^2$
+    * @param _skew the fourth central moment of the samples, $\mu_4$
+    * @param fisher whether to use the Fisher kurtosis (excess, $\mu_4 / \sigma^4 - 3$) or not
     * @returns the kurtosis of the samples
     */
-    inline double kurtosis(double _var, double _skew, bool fisher = true)
+    [[nodiscard]] inline double kurtosis(double _var, double _skew, bool fisher = true)
     {
         if (fisher)
             return _skew / _var / _var - 3.0;
         return _skew / _var / _var;
     }
 
-    /*
-    * @brief Calculate the kurtosis of the samples. The kurtosis is the ratio of the mean of the cube
-    * of the samples to the cube of the mean of the samples.
+    /**
+    * @brief Calculate the kurtosis of the samples, $\mu_4 / \sigma^4$ with the population moments, minus 3 for the Fisher convention.
     * @param _samples the samples to calculate the kurtosis
     * @param fisher whether to use the Fisher kurtosis or not
     * @returns the kurtosis of the samples
     */
     template<typename _T>
-    inline double kurtosis(const arma::Col<_T>& _samples, bool fisher = true)
+    [[nodiscard]] inline double kurtosis(const arma::Col<_T>& _samples, bool fisher = true)
     {
         auto _square_x_minus_mu = arma::square(_samples - arma::mean(_samples));
         auto _mean2             = arma::mean(_square_x_minus_mu);
@@ -161,8 +142,10 @@ namespace StatisticalMeasures
 
 // ##########################################################################################################################################
 
-/*
+/**
 * @brief A histogram class that stores the bin edges and the bin counts
+* @details With $N$ edges $a_0 < \ldots < a_{N-1}$ there are $N + 1$ counters. Counter 0 holds the values
+* in $(-\infty, a_0)$ and counter $N$ the values in $[a_{N-1}, +\infty)$.
 */
 class Histogram
 {
@@ -181,7 +164,7 @@ public:
         binEdges_   =   arma::zeros(this->nBins_);
         binCounts_  =   std::vector<u64>(this->nBins_ + 1, 0);
     }
-    Histogram(u64 _N)
+    explicit Histogram(u64 _N)
         : nBins_(_N)
     {
         binEdges_   =   arma::zeros(_N);
@@ -199,9 +182,10 @@ public:
     
     // -------------------------
 
-    /*
+    /**
     * @brief For specified values, set the histogram counts
     * @param _values the values to set the histogram counts
+    * @param _setBins if true, the edges are set to a uniform grid between the minimum and the maximum of the values
     */
     template<typename _T>
     void setHistogramCounts(const arma::Col<_T>& _values, bool _setBins = true)
@@ -261,17 +245,17 @@ public:
 
     // ######## Getters ########
 
-    const arma::vec& edges()                const { return this->binEdges_;     }
-    const arma::vec& edgesCol()             const { return edges();             }
+    [[nodiscard]] const arma::vec& edges()                const { return this->binEdges_;     }
+    [[nodiscard]] const arma::vec& edgesCol()             const { return edges();             }
 
     // -------------------------
 
-    u64 counts(u64 i)                       const { return this->binCounts_[i];                                     }
+    [[nodiscard]] u64 counts(u64 i)                       const { return this->binCounts_[i];                                     }
 
 
     // -------------------------
 
-    arma::Col<u64> countsCol()
+    [[nodiscard]] arma::Col<u64> countsCol()
     {
         arma::Col<u64> _out(this->binCounts_.size(), arma::fill::zeros);
         for (u64 i = 0; i < this->binCounts_.size(); i++)
@@ -281,12 +265,13 @@ public:
 
     // ######## Binning ########
 
-    /*
-    * @brief Calculate the interquartile range of the data
+    /**
+    * @brief Calculate the interquartile range of the data, $Q_3 - Q_1$
+    * @details The quartiles are the medians of the lower and the upper half of the data, which must be sorted.
     * @param _data the data to calculate the interquartile range
     * @returns the interquartile range
     */
-    static double iqr(const arma::Col<double>& _data)
+    [[nodiscard]] static double iqr(const arma::Col<double>& _data)
     {
         u64 _nobs   = _data.n_elem;
         u64 _mid    = _nobs / 2;
@@ -297,15 +282,15 @@ public:
 
     // -------------------------
 
-    /*
-    * @brief Calculate the number of bins using the Freedman-Diaconis rule
+    /**
+    * @brief Calculate the number of bins using the Freedman-Diaconis rule, $\lceil (\max - \min) / h \rceil$ with $h = 2\,\mathrm{IQR} / n^{1/3}$
     * @param _nobs the number of observations
     * @param _iqr the interquartile range
     * @param _max the maximum value
     * @param _min the minimum value
     * @returns the number of bins
     */
-    static u64 freedman_diaconis_rule(u64 _nobs, double _iqr, double _max, double _min = 0)
+    [[nodiscard]] static u64 freedman_diaconis_rule(u64 _nobs, double _iqr, double _max, double _min = 0)
     {
         double h = (2.0 * _iqr / std::pow(_nobs, 1.0 / 3.0));
         return (u64)std::ceil((_max - _min) / h);
@@ -328,11 +313,10 @@ public:
     
     // -------------------------
 
-    /*
-    * @brief Create a uniform distribution of the bins
+    /**
+    * @brief Create a uniform distribution of the bins, $a_i = \min + i\,|\max - \min| / N$
     * @param _max the maximum value
     * @param _min the minimum value
-    * @returns the bin edges
     */
     void uniform(long double _max, long double _min = 0)
     {
@@ -343,8 +327,10 @@ public:
             this->binEdges_(i) = _min + i * binWidth;
     }
     
-    /*
+    /**
     * @brief Create a logarithmic distribution of the bins
+    * @details The exponents of the limits are rounded away from zero to integers and the edges are
+    * spaced uniformly in the exponent, $a_i = b^{e_\mathrm{min} + i (e_\mathrm{max} - e_\mathrm{min}) / N}$.
     * @param _max the maximum value
     * @param _min the minimum value
     * @param base the base of the logarithm
@@ -377,8 +363,8 @@ public:
 
     // ######## Methods ########
 
-    /*
-    * @brief Append a value to the histogram and return the bin index. 
+    /**
+    * @brief Append a value to the histogram and return the bin index.
     * @param _value the value to append
     * @returns the bin index
     */
@@ -405,9 +391,10 @@ public:
 
     // -------------------------
     
-    /*
+    /**
     * @brief Merge two histograms together. The histograms must have the same bin sizes
     * @param _hist the histogram to merge
+    * @throws std::invalid_argument if the numbers of bins differ
     */
     void merge(const Histogram& _hist)
     {
@@ -434,7 +421,7 @@ public:
 
 };
 
-/*
+/**
 * @brief Additional properties for the histogram class, adding the bin averages
 * This class allows one to have a function f(x) averaged over the bins
 * The bins are intervals for the x values, and the binAverages are the average of the function over the bin
@@ -451,23 +438,24 @@ public:
 
     ~HistogramAverage() = default;
     HistogramAverage()                      { binAverages_ = arma::Col<_T>(this->nBins_ + 1, arma::fill::zeros); }
-    HistogramAverage(u64 _N)
-        : Histogram(_N)                     { binAverages_ = arma::Col<_T>(_N + 1, arma::fill::zeros); }
+    explicit HistogramAverage(u64 _N)
+        : Histogram(_N)                    { binAverages_ = arma::Col<_T>(_N + 1, arma::fill::zeros); }
     HistogramAverage(const std::vector<double>& _edges)
         : Histogram(_edges)                 { binAverages_ = arma::Col<_T>(_edges.size() + 1, arma::fill::zeros); }
 
     // ######## Getters ########
 
-    const arma::Col<_T>& averages()         const { return this->binAverages_;      }
-    _T averages(u64 i)                      const { return this->binAverages_[i];   }
-    
+    [[nodiscard]] const arma::Col<_T>& averages()         const { return this->binAverages_;      }
+    [[nodiscard]] _T averages(u64 i)                      const { return this->binAverages_[i];   }
+
     // -------------------------
 
-    /*
-    * @brief Get the average of the function over the bins. Normalized by the number of counts in the bin 
+    /**
+    * @brief Get the average of the function over the bins, $\bar{f}_i = S_i / n_i$. Normalized by the number of counts in the bin
     * as the values are summed over in the bin.
+    * @param _isTypical if true, return the typical value $e^{\bar{f}_i}$, as the averages hold logarithms
     */
-    arma::Col<_T> averages_av(bool _isTypical = false) 
+    [[nodiscard]] arma::Col<_T> averages_av(bool _isTypical = false) 
     {
         arma::Col<_T> _out = this->binAverages_;
 
@@ -513,24 +501,27 @@ public:
     
     // ######## Methods ########
 
+    /**
+    * @brief Append a value and add the element to the sum of its bin.
+    * @param _value the value that selects the bin
+    * @param _element the element added to the bin sum
+    * @returns the bin index
+    */
     u64 append(long double _value, const _T _element)
     {
-        auto _binIdx = 0;
-        {
-            // get the index of the bin
-            _binIdx = Histogram::append(_value);
-            // add the element to the bin average
-            this->binAverages_(_binIdx) += _element;
-            // return the bin index
-        }
+        // get the index of the bin
+        auto _binIdx = Histogram::append(_value);
+        // add the element to the bin average
+        this->binAverages_(_binIdx) += _element;
         return _binIdx;
     }
 
     // ##########################################################################################################################################
 
-    /*
+    /**
     * @brief Merge two histograms together. The histograms must have the same bin sizes
     * @param _hist the histogram to merge
+    * @throws std::invalid_argument if the numbers of bins differ
     */
     void merge (const HistogramAverage<_T>& _hist)
     {
@@ -540,4 +531,6 @@ public:
 
 };
 
-#endif // !MATHS_STATISTICAL_H
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

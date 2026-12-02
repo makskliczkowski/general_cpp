@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file src/Include/random.h
+ *  @file src/maths/random.h
  *  @brief Random number generation with Xoshiro256++ engine.
  *
  *  @project general_cpp
@@ -11,61 +11,47 @@
  *
  ******************************************************************************/
 
-#ifndef RANDOM_H
-#define RANDOM_H
+#pragma once
 
 #include "./montecarlo.hpp"
+#include "./maths.h"
 #include "../third_party/xoshiro_pp.h"
-
-// --- RANGES ---
-#ifdef __has_include
-#   if __has_include(<ranges>)
-#       include <ranges>
-#       define HAS_RANGES 1
-namespace rng = std::ranges;
-#   elif __has_include(<experimental/ranges>)
-#       include <experimental/ranges>
-#       define have_ranges 1
-#       define experimental_ranges
-namespace rng = std::experimental::ranges;
-#   else
-#       define HAS_RANGES 0
-#   endif
-#endif
-
-// forward declaration
-namespace algebra
-{
-    template <typename _T, typename _Tin>
-    inline auto cast(_Tin x) -> _T;
-}
+#include <algorithm>
+#include <complex>
+#include <cstdint>
+#include <iterator>
+#include <random>
+#include <ranges>
+#include <string>
+#include <vector>
 
 // -------------------------------------------------------- RANDOM NUMBER CLASS --------------------------------------------------------
 
 /**
 * @class randomGen
 * @brief A class for generating random numbers using the Xoshiro256PlusPlus engine.
-* 
-* This class provides various methods to generate random numbers, including integers, 
-* floating-point numbers, and normally distributed numbers. It also includes methods 
-* for generating random vectors and matrices, as well as selecting random elements 
+*
+* This class provides various methods to generate random numbers, including integers,
+* floating-point numbers, and normally distributed numbers. It also includes methods
+* for generating random vectors and matrices, as well as selecting random elements
 * from a collection.
-* 
+*
 * @details
-* The randomGen class uses the Xoshiro256PlusPlus engine for random number generation. 
-* It allows for seeding the engine with a specific value or using a random device to 
-* generate the seed. The class provides several methods to generate random numbers 
-* within specified ranges, as well as methods to generate random vectors and matrices 
+* The randomGen class uses the Xoshiro256PlusPlus engine for random number generation.
+* It allows for seeding the engine with a specific value or using a random device to
+* generate the seed. The engine state is derived from the seed with splitmix64 (seedInit),
+* so one seed always gives one stream. The class provides several methods to generate random numbers
+* within specified ranges, as well as methods to generate random vectors and matrices
 * with specific properties.
-* 
+*
 * @note This class requires the XoshiroCpp library for the Xoshiro256PlusPlus engine.
-* 
+*
 * @example
 * randomGen rng;
 * auto randomValue = rng.random(0, 10);
 * auto randomVector = rng.random(0, 10, 5);
 * auto randomMatrix = rng.GOE<double>(3, 3);
-* 
+*
 * @see XoshiroCpp::Xoshiro256PlusPlus
 */
 class randomGen 
@@ -93,8 +79,8 @@ public:
     // -----------------------------------------------------------------------
 
     auto newSeed(std::uint64_t seed)            -> void                                 { this->engine = XoshiroCpp::Xoshiro256PlusPlus(randomGen::seedInit(seed)); this->seed_ = seed; };
-    auto seed()                                 const -> std::uint64_t                  { return this->seed_; }
-    auto eng()                              const -> XoshiroCpp::Xoshiro256PlusPlus     { return this->engine; }
+    [[nodiscard]] auto seed()                   const -> std::uint64_t                  { return this->seed_; }
+    [[nodiscard]] auto eng()                const -> XoshiroCpp::Xoshiro256PlusPlus     { return this->engine; }
 
     // ############### E X P L I C I T   S E E D I N G ###############
     // The default constructor seeds from std::random_device, i.e. a different
@@ -208,10 +194,10 @@ inline randomGen::randomGen(std::uint64_t seed)
 
 // ----------------------------------------------------------------------------------------------------------------------
 
-/*
-* @brief Creates random seed based on 64bit unsigned integer
+/**
+* @brief Mixes a 64-bit seed into an engine seed with the splitmix64 finalizer.
 * @param n 64bit unsigned integer
-* @returns new seed for Xavier256 initializer
+* @returns new seed for the Xoshiro256++ engine
 */
 inline uint64_t randomGen::seedInit(uint64_t n)
 {
@@ -225,8 +211,9 @@ inline uint64_t randomGen::seedInit(uint64_t n)
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-/*
-* @brief Creates a uniform random variable
+/**
+* @brief Creates a uniform random variable, $x \sim U[\mathrm{min}, \mathrm{max})$.
+* @details The vector overloads draw the elements in order with the same engine.
 * @param _min minimum value
 * @param _max maximum value
 * @returns a uniform random variable
@@ -260,10 +247,10 @@ inline std::vector<typename std::common_type<_T, _T2>::type> randomGen::random(_
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-/*
-* @brief Creates a normal random variable
-* @param _m mean
-* @param _s standard deviation
+/**
+* @brief Creates a normal random variable, $x \sim \mathcal{N}(m, s^2)$.
+* @param _m mean $m$
+* @param _s standard deviation $s$
 * @returns a normal random variable
 */
 template <typename _T, typename _T2>
@@ -286,10 +273,10 @@ inline _V<typename std::common_type<_T, _T2>::type> randomGen::randomNormal(_T _
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-/*
-* @brief Creates an integer random variable
-* @param _min minimum value
-* @param _max maximum value
+/**
+* @brief Creates an integer random variable, uniform on $\{\mathrm{min}, \ldots, \mathrm{max}-1\}$.
+* @param _min minimum value (included)
+* @param _max maximum value (excluded)
 * @returns an integer random variable
 */
 template<typename _T, typename _T2>
@@ -311,11 +298,11 @@ inline _V<typename std::common_type<_T, _T2>::type> randomGen::randomInt(_T _min
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-/*
-* @brief Creates a Xavier random variable
+/**
+* @brief Creates a Xavier random variable, $x = u \sqrt{c / (n_\mathrm{in} + n_\mathrm{out})}$ with $u \sim U[-1, 1)$.
 * @param in number of inputs
 * @param out number of outputs
-* @param xav factor
+* @param xav factor $c$
 * @link https://365datascience.com/tutorials/machine-learning-tutorials/what-is-xavier-initialization/
 */
 template<typename T>
@@ -326,6 +313,10 @@ inline auto randomGen::xavier(T in, T out, float xav) -> T
 
 // ---------------------------------------------------------------------------------------------------------------------
 
+/**
+* @brief Creates a Kaiming random variable, $x = u \sqrt{6 / n_\mathrm{in}}$ with $u \sim U[-1, 1)$.
+* @param in number of inputs
+*/
 template<typename T>
 inline auto randomGen::kaiming(T in) -> T
 {
@@ -334,7 +325,7 @@ inline auto randomGen::kaiming(T in) -> T
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-/*
+/**
 * @brief Creates a bernoulli random variable
 * @param p probability of success
 * @returns a bernoulli random variable
@@ -349,8 +340,8 @@ inline T randomGen::bernoulli(T p)
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-/*
-* @brief Choose _num of elements out of some iterable
+/**
+* @brief Choose _num of elements out of some iterable, without repetition and in the original order.
 * @param _iterable iterable to choose from
 * @param _num number of elements
 * @returns vector of choices
@@ -359,19 +350,14 @@ template<typename _T, typename _A>
 inline std::vector<_T, _A> randomGen::choice(const std::vector<_T, _A>& _iterable, size_t _num)
 {
     std::vector<_T, _A> _out;
-#if HAS_RANGES == 1
-    rng::sample(_iterable, std::back_inserter(_out), _num, this->engine);
-#else
-    _out = _iterable;
-    this->choice(_out.begin(), _out.end(), _num);
-#endif // DEBUG
+    std::ranges::sample(_iterable, std::back_inserter(_out), _num, this->engine);
     return _out;
 }
 
 // ----------------------------------------------------------------------------------------------------------------------
 
-/*
-* @brief Uses the Fisher�Yates shuffle to obtain the random choice out of a container.
+/**
+* @brief Uses the Fisher-Yates shuffle to obtain the random choice out of a container.
 * @url https://stackoverflow.com/questions/9345087/choose-m-elements-randomly-from-a-vector-containing-n-elements
 * @param begin begining of the container
 * @param end end of the container
@@ -404,11 +390,11 @@ inline _V randomGen::rvector(size_t _size, _T _disorder, _T _around)
     return o;
 }
 
-/*
-* @brief Creates a random vector based on disorder strength
+/**
+* @brief Creates a random vector based on disorder strength, $x_i = a + (2u_i - 1) W$ with $u_i \sim U[0, 1)$.
 * @param _size size of the vector
-* @param _strength strength of the disorder used
-* @param _around value around which we create random coefficients
+* @param _strength strength of the disorder used, $W$
+* @param _around value around which we create random coefficients, $a$
 * @returns a random vector from (-_strength + _around) to (_strength + _around)
 */
 template <class _T>
@@ -420,11 +406,11 @@ inline COL<_T> randomGen::createRanVec(int _size, double _strength, _T _around)
     return o;
 }
 
-/*
-* @brief Creates a random vector based on disorder strength
+/**
+* @brief Creates a random std::vector based on disorder strength, $x_i = a + (2u_i - 1) W$ with $u_i \sim U[0, 1)$.
 * @param _size size of the vector
-* @param _strength strength of the disorder used
-* @param _around value around which we create random coefficients
+* @param _strength strength of the disorder used, $W$
+* @param _around value around which we create random coefficients, $a$
 * @returns a random vector from (-_strength + _around) to (_strength + _around)
 */
 template <class _T>
@@ -438,10 +424,11 @@ inline std::vector<_T> randomGen::createRanVecStd(int _size, double _strength, _
 
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-/*
+/**
 * @brief Create multiple realizations of random states of _gamma coefficients
-* @param _gamm number of combinations
+* @param _gamma number of coefficients
 * @param _realizations number of realizations of the random state
+* @returns the states; a state with a single coefficient is $(1)$
 */
 template<typename _T>
 inline std::vector<arma::Col<_T>> randomGen::createRanState(uint _gamma, uint _realizations)
@@ -459,8 +446,11 @@ inline std::vector<arma::Col<_T>> randomGen::createRanState(uint _gamma, uint _r
 
 // ------------------------------------------------------------------------------------------------------------------
 
-/*
-* @brief Generates random superposition of _gamma states (the states shall not repeat, I guess...)
+/**
+* @brief Generates a random superposition of _gamma basis states, $|\psi\rangle = U |0\rangle$.
+* @details $U$ is a CUE matrix, or a GOE matrix for the real type double. The result is not normalized in the GOE case.
+* @param _gamma number of coefficients
+* @returns the first column of $U$
 */
 template<typename _T>
 inline arma::Col<_T> randomGen::createRanState(uint _gamma)
@@ -482,9 +472,13 @@ inline arma::Col<double> randomGen::createRanState(uint _gamma)
 
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-/*
-* @brief Creates a GOE matrix...
-*/ 
+/**
+* @brief Creates a GOE matrix, $H = (A + A^T) / \sqrt{2}$.
+* @details The upper triangle of $A$ (diagonal included) holds independent $\mathcal{N}(0, 1)$ entries and the rest is zero.
+* The off-diagonal entries of $H$ have variance $1/2$ and the diagonal ones variance $2$.
+* @param _x number of rows
+* @param _y number of columns
+*/
 template <typename _T>
 inline arma::Mat<_T> randomGen::GOE(uint _x, uint _y)
 {
@@ -499,8 +493,12 @@ inline arma::Mat<_T> randomGen::GOE(uint _x, uint _y)
 
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-/*
-* @brief Creates a GUE matrix...
+/**
+* @brief Creates a GUE matrix, $H = (A + A^\dagger) / \sqrt{2}$ with a complex upper triangle $A$.
+* @details The real and imaginary parts of the entries of $A$ on and above the diagonal are independent
+* $\mathcal{N}(0, 1/4)$ (standard deviation $1/2$) and the rest is zero. The real type double gives a GOE matrix.
+* @param _x number of rows
+* @param _y number of columns
 */
 template<typename _T>
 inline arma::Mat<_T> randomGen::GUE(uint _x, uint _y)
@@ -521,10 +519,13 @@ inline arma::Mat<double> randomGen::GUE(uint _x, uint _y)
 
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-/*
-* @brief Creates a CUE matrix...
-* A Random matrix distributed with Haar measure...
-* ... https://doi.org/10.48550/arXiv.math-ph/0609050 ...
+/**
+* @brief Creates a CUE matrix from the Q factor of a complex Ginibre matrix, $A = Q R$.
+* @details The entries of $A$ are $\mathcal{N}(0, 1) + i\,\mathcal{N}(0, 1)$. The phases of the diagonal of $R$ are not
+* corrected, so $Q$ is not exactly Haar distributed, see https://doi.org/10.48550/arXiv.math-ph/0609050.
+* The real type double returns the real part of $Q$.
+* @param _x number of rows
+* @param _y number of columns
 */
 template <typename _T>
 inline arma::Mat<_T> randomGen::CUE(uint _x, uint _y)
@@ -560,16 +561,18 @@ inline arma::Mat<double> randomGen::CUE(uint _x, uint _y)
 
 namespace FileParser
 {
-    /*
+    /**
     * @brief Appends the filename with the random number.
     * @param _f filename
     * @param _ran random generator
-    * @return filename with the random number of format _f_R=XXX
+    * @return filename with the random number of format _f_R=XXX, with XXX in [0, 10000)
     */
-    inline std::string appWRandom(std::string _f, randomGen& _ran) 
+    inline std::string appWRandom(std::string _f, randomGen& _ran)
     {
         return _f + "_R=" + STR(_ran.randomInt<int>(0, 10000));
     }
 }
 
-#endif // !RANDOM_H
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

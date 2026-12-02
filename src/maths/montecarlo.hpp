@@ -1,18 +1,33 @@
-#ifndef MONTE_CARLO_H
-#define MONTE_CARLO_H
+/******************************************************************************
+ *
+ *  @file src/maths/montecarlo.hpp
+ *  @brief Monte Carlo solver interface and parallel tempering.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
+#pragma once
+
 #include "../algebra/lin_alg.h"
 #include "armadillo"
-#include <cstddef>
-#include <limits>
-#include <random>
-#include <ctime>
-#include <numeric>
-#include <type_traits>
-#include <vector>
+#include "maths.h"
 #include "montecarlo_blocks.hpp"
-#ifdef USE_MPI
-#   define MC_ENABLE_MPI 1
-#endif
+#include <cstddef>
+#include <ctime>
+#include <limits>
+#include <memory>
+#include <mutex>
+#include <numeric>
+#include <random>
+#include <string>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 // #################################################################################################################################
 
@@ -22,27 +37,12 @@
 class randomGen;
 class pBar;
 
-#define MCS_USE_ARMA_CONTAINER
-// #define MCS_USE_STD_CONTAINER
-#ifdef MCS_USE_ARMA_CONTAINER
+/**
+* @brief Container of the loss values collected by the Monte Carlo solvers.
+* @tparam _stateType element type
+*/
 template <typename _stateType>
 using MCS_CONTAINER = arma::Col<_stateType>;
-#   ifdef MCS_USE_STD_CONTAINER
-#       undef MCS_USE_STD_CONTAINER
-#   endif
-#elif defined MCS_USE_STD_CONTAINER
-template <typename _stateType>
-using MCS_CONTAINER = std::vector<_stateType>;
-#endif
-
-#define MCS_PUBLIC_TYPES(_T, _ST, _CT) public:                                                                              \
-                    using MC_t              = typename ::MonteCarlo::MonteCarloSolver<_T, _stateType, _CT<_stateType>>;     \
-                    using MC_t_p            = ::std::shared_ptr<MC_t>;                                                      \
-                    using Container_t       = typename MC_t::Container_t;                                                   \
-                    using Container_pair_t  = typename MC_t::Container_pair_t;                                              \
-                    using Config_t          = typename MC_t::Config_t;                                                      \
-                    using Config_cr_t       = typename MC_t::Config_cr_t;                                                   \
-                    using MCS_train_t       = typename ::MonteCarlo::MCS_train_t;
 
 namespace MonteCarlo
 {
@@ -94,11 +94,10 @@ namespace MonteCarlo
     * @var accepted_ Number of accepted steps.
     * @var total_ Total number of steps.
     * @var lastLoss_ Last loss value, used for stopping criterion and progress bar.
-    * @var beta_ Inverse temperature, default is 1.0.
+    * @var beta_ Inverse temperature $\beta = 1 / T$, default is 1.0. A configuration is sampled with weight $e^{-\beta E}$.
     * @var info_ Information about the solver.
     * @var ran_ Pointer to a random number generator.
     * @var pBar_ Pointer to a progress bar.
-    * @note !TODO Add more flexible configuration type for the state - to include also neural networks, etc.
     */
     template <typename _T, class _stateType = double, class _Config_t = arma::Col<_stateType>>
     class MonteCarloSolver
@@ -163,16 +162,16 @@ namespace MonteCarlo
         virtual void setRandomFlipNum(uint _nFlip)                                           = 0; // set the number of flips
     public:
         // getters 
-        auto getRandomVal()                 const -> double;                                // get a random value      
-        auto getBeta()                      const -> double                                 { return this->beta_;                                       };
-        auto getInfo()                      const -> std::string                            { return this->info_;                                       };
-        auto getLastLoss()                  const -> _T                                     { return this->lastLoss_;                                   };
-        auto getLastStdLoss()               const -> _T                                     { return this->lastStdLoss_;                                };
-        auto getTotal()                     const -> u64                                    { return this->total_;                                      };
-        auto getAccepted()                  const -> u64                                    { return this->accepted_;                                   };
-        auto getRatio()                     const -> double                                 { return (double)this->accepted_ / (double)this->total_;    };
-        virtual auto getLastConfig()        const -> Config_t                               = 0; // get the last configuration
-        virtual auto getConfigSize()        const -> size_t                                 = 0; // get the size of the configuration
+        [[nodiscard]] auto getRandomVal()                 const -> double;                                // get a random value
+        [[nodiscard]] auto getBeta()                      const -> double                                 { return this->beta_;                                       };
+        [[nodiscard]] auto getInfo()                      const -> std::string                            { return this->info_;                                       };
+        [[nodiscard]] auto getLastLoss()                  const -> _T                                     { return this->lastLoss_;                                   };
+        [[nodiscard]] auto getLastStdLoss()               const -> _T                                     { return this->lastStdLoss_;                                };
+        [[nodiscard]] auto getTotal()                     const -> u64                                    { return this->total_;                                      };
+        [[nodiscard]] auto getAccepted()                  const -> u64                                    { return this->accepted_;                                   };
+        [[nodiscard]] auto getRatio()                     const -> double                                 { return (double)this->accepted_ / (double)this->total_;    };
+        [[nodiscard]] virtual auto getLastConfig()        const -> Config_t                               = 0; // get the last configuration
+        [[nodiscard]] virtual auto getConfigSize()        const -> size_t                                 = 0; // get the size of the configuration
         // setters
         void setProgressBar(pBar* _pBar);
         void setRandomGen(randomGen* _ran);
@@ -244,8 +243,6 @@ namespace MonteCarlo
         using Solver_p      = std::shared_ptr<MonteCarloSolver<_T>>;
         using Container_t   = typename MonteCarloSolver<_T>::Container_t;
     private:
-        
-    private:
         std::mutex swapMutex_;                                                                                                        // Protects swaps in multithreaded context
         Threading::ThreadPool threadPool_;                                                                                            // Thread pool instance
         std::unique_ptr<pBar> pBar_;                                                                                                  // progress bar
@@ -304,30 +301,42 @@ namespace MonteCarlo
     public:
         template <bool useMPI = false>
         void train(const MCS_train_t& _par, bool quiet = false, bool ranStart = false, clk::time_point _t = NOW, uint progPrc = 25);  // train the solvers
-        // virtual void collect(const MCS_train_t& _par, bool quiet = false, clk::time_point _t = NOW, uint progPrc = 25) = 0; // collect the data
 
-        const v_1d<Solver_p>& getSolvers()                                                  const { return this->MCSs_; };
+        [[nodiscard]] const v_1d<Solver_p>& getSolvers()                                    const { return this->MCSs_; };
 
         // SETTERS
         void setProgressBar(pBar* _pBar)                                                    { this->pBar_ = std::unique_ptr<pBar>(_pBar); };
 
         // GETTERS
-        auto getBetas()                                                                     const -> std::vector<double>        { return this->betas_; };
-        auto getLosses()                                                                    const -> const v_1d<Container_t>&   { return this->losses_; };
-        auto getBestLosses()                                                                const -> Container_t                { return this->bestLosses_; };
-        auto getBestStdLosses()                                                             const -> Container_t                { return this->bestStdLosses_; };
-        auto getMeanLosses(int _idx)                                                        const -> Container_t                { return this->meanLosses_[_idx]; };
-        auto getStdLosses(int _idx)                                                         const -> Container_t                { return this->stdLosses_[_idx]; };
-        auto getBestInfo()                                                                  const -> std::pair<size_t, _T>      { return {this->bestIdx_, this->bestLoss_}; };
-        auto getBestSolver()                                                                const -> Solver_p                   { return this->MCSs_[this->bestIdx_]; };
-        auto getBestSolver_move()                                                           const -> Solver_p                   { return std::move(this->MCSs_[this->bestIdx_]); };
+        [[nodiscard]] auto getBetas()                                                       const -> std::vector<double>        { return this->betas_; };
+        [[nodiscard]] auto getLosses()                                                      const -> const v_1d<Container_t>&   { return this->losses_; };
+        [[nodiscard]] auto getBestLosses()                                                  const -> Container_t                { return this->bestLosses_; };
+        [[nodiscard]] auto getBestStdLosses()                                               const -> Container_t                { return this->bestStdLosses_; };
+        [[nodiscard]] auto getMeanLosses(int _idx)                                          const -> Container_t                { return this->meanLosses_[_idx]; };
+        [[nodiscard]] auto getStdLosses(int _idx)                                           const -> Container_t                { return this->stdLosses_[_idx]; };
+        [[nodiscard]] auto getBestInfo()                                                    const -> std::pair<size_t, _T>      { return {this->bestIdx_, this->bestLoss_}; };
+        [[nodiscard]] auto getBestSolver()                                                  const -> Solver_p                   { return this->MCSs_[this->bestIdx_]; };
+        [[nodiscard]] auto getBestSolver_move()                                             const -> Solver_p                   { return std::move(this->MCSs_[this->bestIdx_]); };
 
-        // !!!!!!!!!
-
-        static std::vector<double> generateBetas(size_t nBetas, BetaSpacing spacing = BetaSpacing::LINEAR, double minBeta = 1e-3, double maxBeta = 1.0);
+        /**
+        * @brief Inverse temperatures $\beta_k$ of the replicas.
+        * @details LINEAR spaces them uniformly in $[\beta_\mathrm{min}, \beta_\mathrm{max}]$, GEOMETRIC with
+        * a constant ratio $\beta_{k+1} / \beta_k$ and LOGARITHMIC with $\beta_k = \beta_\mathrm{min} + (\beta_\mathrm{max} - \beta_\mathrm{min}) \ln(1 + k) / \ln N$.
+        * A single replica gives $\beta = 1$.
+        * @param nBetas number of inverse temperatures $N$
+        * @param spacing spacing rule
+        * @param minBeta smallest inverse temperature
+        * @param maxBeta largest inverse temperature
+        * @return the inverse temperatures
+        * @throws std::invalid_argument if $\beta_\mathrm{min} \le 0$, $\beta_\mathrm{max} \le \beta_\mathrm{min}$ or the spacing is unknown
+        * @throws std::runtime_error for the ADAPTIVE spacing, which is not implemented
+        */
+        [[nodiscard]] static std::vector<double> generateBetas(size_t nBetas, BetaSpacing spacing = BetaSpacing::LINEAR, double minBeta = 1e-3, double maxBeta = 1.0);
     };
 
     // #################################################################################################################################
 };
 
-#endif
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

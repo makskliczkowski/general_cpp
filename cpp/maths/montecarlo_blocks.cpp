@@ -1,7 +1,21 @@
+/******************************************************************************
+ *
+ *  @file cpp/maths/montecarlo_blocks.cpp
+ *  @brief Mean and block-averaged error of correlated Monte Carlo samples.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #include "../../src/maths/montecarlo_blocks.hpp"
 #include "../../src/common.h"
 #include <cmath>
 #include <complex>
+#include <numeric>
 #include <stdexcept>
 
 // ##########################################################################################################################################
@@ -73,10 +87,8 @@ namespace MonteCarlo
         if (!_mean)
             throw std::invalid_argument("Invalid mean pointer for block mean calculation.");
 
-        if (_blockSize == 0 || _data.n_elem < _blockSize) {     // Check for valid block size
-            // LOGINFO("Invalid block size for block mean calculation.", LOG_TYPES::WARNING, 1);
+        if (_blockSize == 0 || _data.n_elem < _blockSize)       // Check for valid block size
             return MonteCarlo::mean(_data, _mean, _std);
-        }
 
         const size_t _nBlocks = _data.n_elem / _blockSize;      // Calculate the number of blocks
 
@@ -145,3 +157,7 @@ namespace MonteCarlo
 
     // #################################################################################################################################
 };
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

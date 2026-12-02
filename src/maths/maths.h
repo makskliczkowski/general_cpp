@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file src/Include/maths.h
+ *  @file src/maths/maths.h
  *  @brief Mathematical utilities, thread pool, and numerical helper functions.
  *
  *  @project general_cpp
@@ -10,54 +10,61 @@
  *  SPDX-License-Identifier: MIT
  *
  ******************************************************************************/
-#pragma once
-#include <condition_variable>
-#include <iostream>
-#ifndef MATH_H
-#define MATH_H
 
+#pragma once
+
+#include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <complex>
-
-#define BETWEXT(val, lower, upper)  val >= lower && val <= upper
-#define BETWEEN(val, lower, upper)  val > lower && val < upper
-
-#ifdef __has_include
-// matrix base class concepts
-#   if __has_include(<concepts>)
-        #include <concepts>
-        #include <type_traits>
-        template<typename _T>
-        concept HasDoubleType = std::is_base_of_v<double, _T>                                   || 
-                                std::is_base_of_v<long double, _T>                              ||
-                                std::is_base_of_v<float, _T>;
-
-        template<typename _T>
-        concept HasIntType    = std::is_base_of_v<short, _T>                                    ||
-                                std::is_base_of_v<unsigned short, _T>                           ||
-                                std::is_base_of_v<int, _T>                                      || 
-                                std::is_base_of_v<unsigned int, _T>                             ||
-                                std::is_base_of_v<long, _T>                                     ||
-                                std::is_base_of_v<unsigned long, _T>                            ||
-                                std::is_base_of_v<long long, _T>                                ||
-                                std::is_base_of_v<unsigned long long, _T>;
-#   endif
-#endif
-
-/*******************************
-* Contains the possible methods
-* for using math in simulation.
-*******************************/
+#include <concepts>
+#include <condition_variable>
+#include <cstddef>
+#include <functional>
+#include <future>
+#include <iostream>
+#include <mutex>
+#include <queue>
+#include <stdexcept>
+#include <thread>
+#include <type_traits>
+#include <vector>
 
 // #################################################################
 
 /**
-* @brief Check the sign of a value
+* @brief Satisfied when the type derives from a floating-point type.
+* @tparam _T type to test
+*/
+template<typename _T>
+concept HasDoubleType = std::is_base_of_v<double, _T>                                   ||
+                        std::is_base_of_v<long double, _T>                              ||
+                        std::is_base_of_v<float, _T>;
+
+/**
+* @brief Satisfied when the type derives from an integer type.
+* @tparam _T type to test
+*/
+template<typename _T>
+concept HasIntType    = std::is_base_of_v<short, _T>                                    ||
+                        std::is_base_of_v<unsigned short, _T>                           ||
+                        std::is_base_of_v<int, _T>                                      ||
+                        std::is_base_of_v<unsigned int, _T>                             ||
+                        std::is_base_of_v<long, _T>                                     ||
+                        std::is_base_of_v<unsigned long, _T>                            ||
+                        std::is_base_of_v<long long, _T>                                ||
+                        std::is_base_of_v<unsigned long long, _T>;
+
+// #################################################################
+
+/**
+* @brief Sign of a value, $\mathrm{sgn}(x) \in \{-1, 0, +1\}$.
+* @details For complex values it is the unit phase $x / |x|$, and $0$ at $x = 0$.
 * @param val value to be checked
 * @return sign of a variable
 */
 template <typename T1, typename T2 = T1>
-inline T1 sgn(T2 val) {
+[[nodiscard]] inline T1 sgn(T2 val) {
     if (val == T2(0.0)) 
         return T1(0.0);
     return (T2(0) < T2(val)) - (T2(val) < T2(0));
@@ -94,11 +101,14 @@ inline std::complex<long double> sgn(std::complex<long double> val) {
 // #################################################################
 
 /**
-* @brief Placeholder for non-complex values
-* @param _r casting the complex value to the correct type
+* @brief Builds a value of type _T from a real and an imaginary part, $x = r + i\,\mathrm{i}$.
+* @details For the real type double the imaginary part is dropped.
+* @param _r real part
+* @param _i imaginary part
+* @return value of type _T
 */
 template <typename _T>
-inline _T toType(double _r, double _i = 0) {
+[[nodiscard]] inline _T toType(double _r, double _i = 0) {
     return _T(_r, _i);
 }
 
@@ -109,21 +119,27 @@ inline double toType(double _r, double _i) {
 
 // #################################################################
 
+/**
+* @brief Euclidean modulo, $m = a \bmod b$ with $m \ge 0$ for $b > 0$.
+* @details Defined in maths.cpp for the standard integer types.
+* @param a left side of modulo
+* @param b right side of modulo
+* @return euclidean a % b
+*/
 template <typename _T>
-_T modEUC(_T a, _T b) requires std::is_integral_v<_T>;
+[[nodiscard]] _T modEUC(_T a, _T b) requires std::is_integral_v<_T>;
 
 // ###############################################################################
 
 /**
-* @brief Given a sum of squares measurement and sum of the measurements
-* returns the normalized variance
-* @param _av2 sum of unnormalized squares of values
-* @param _av sum of unnormalized values
-* @param _norm number of measurements
-* @returns a normalized variance
+* @brief Standard error of the mean, $\sqrt{(S_2 / N - \bar{x}^2) / N}$.
+* @param _av2 sum of unnormalized squares of values, $S_2 = \sum_i x_i^2$
+* @param _av mean of the values, $\bar{x}$
+* @param _norm number of measurements, $N$
+* @returns the standard error of the mean
 */
 template<typename _T>
-inline _T variance(_T _av2, _T _av, int _norm)
+[[nodiscard]] inline _T variance(_T _av2, _T _av, int _norm)
 {
     return std::sqrt((_av2 / _norm - _av * _av) / _norm);
 }
@@ -136,12 +152,13 @@ namespace Math
     // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
     /**
-    * @brief Calculates the complex exponential of a number exp(i * x)
+    * @brief Calculates the complex exponential of a number, $e^{i x}$.
+    * @details For the real result type double only the real part, $\cos x$, is returned.
     * @param _val value in the exponential
     * @returns exponential of the number
     */
     template <typename _T, typename _T2>
-    inline _T2 expI(_T _val)
+    [[nodiscard]] inline _T2 expI(_T _val)
     {
         return std::exp(std::complex<double>(0, 1) * _val);
     }
@@ -154,12 +171,13 @@ namespace Math
     // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     
     /**
-    * @brief Calculates a safe exponential function for the given value - checks if the value is too large
+    * @brief Calculates a safe exponential, $e^{x}$ with the real part of $x$ clamped to $[-50, 50]$.
+    * @details The imaginary part of a complex argument is not clamped.
     * @param _val value to be exponentiated
     * @returns exponential of the value
     */
     template <typename _T>
-    inline _T expS(_T _val)
+    [[nodiscard]] inline _T expS(_T _val)
     {
         constexpr double max_exp = 50; // Limit for the exponent to avoid overflow
         if constexpr (std::is_same_v<_T, std::complex<double>>) {
@@ -196,12 +214,12 @@ namespace Math
     // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
     /**
-    * @brief Truncates a number at the given precision in base 10
+    * @brief Rounds a number to a grid of spacing $1 / (P + 1)$, $\mathrm{round}(x (P + 1)) / (P + 1)$.
     * @param _val value to be truncated
     * @returns truncated value
     */
-    template <typename _T, uint _P>
-    inline _T trunc(_T _val)
+    template <typename _T, unsigned int _P>
+    [[nodiscard]] inline _T trunc(_T _val)
     {
         return std::round(_val * (_P + 1)) / (_P + 1);
     }
@@ -210,21 +228,6 @@ namespace Math
 }
 
 // ###############################################################################
-
-
-#include <queue>
-#include <future>
-#include <vector>
-#include <atomic>
-#include <functional>
-
-#ifdef _DEBUG
-    #define PRAG_PARALLEL_FOR
-    #define PRAG_PARALLEL_FOR_TH(_thNum)
-#else
-    #define PRAG_PARALLEL_FOR _Pragma("omp parallel for")
-    #define PRAG_PARALLEL_FOR_TH(_thNum) _Pragma("omp parallel for num_threads(" #_thNum ")")
-#endif
 
 namespace Threading
 {
@@ -239,12 +242,10 @@ namespace Threading
     * @return std::thread::id The ID of the current thread if `_CPU` is true.
     */
     template <bool _CPU = true>
-    inline std::thread::id id()
+    [[nodiscard]] inline std::thread::id id()
     {
         if constexpr (_CPU)
             return std::this_thread::get_id();
-        // else
-            // return std::thread::id();
     }
 
     // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -357,6 +358,10 @@ namespace algebra
 {
     // ################################################################## CONJUGATE #####################################################################
 
+    // Scalar helpers that treat real and complex types alike:
+    //   conjugate(x) = x^*, real(x) = Re x, imag(x) = Im x, norm(x) = Re(x x^*) = |x|^2.
+    // The variadic norm(x, y, ...) returns the sum of the squared moduli.
+
     template <typename _T>
     inline auto conjugate(_T x)                                                     -> _T       { return std::conj(x); };
     template <>
@@ -429,24 +434,24 @@ namespace algebra
 
     // -----------------------------------------------------------------------------------------------------------------------------------------
 
-#ifdef __cpp_concepts
-    // Concept covering arithmetic scalars and std::complex<float/double/long double>.
+    /**
+    * @brief Satisfied by arithmetic scalars and std::complex of float, double or long double.
+    * @tparam T type to test
+    */
     template<typename T>
     concept ComplexArithmetic = std::is_arithmetic_v<T>
         || std::same_as<T, std::complex<float>>
         || std::same_as<T, std::complex<double>>
         || std::same_as<T, std::complex<long double>>;
-#endif
+
+    // Ordering and equality of scalars. Complex values are compared by their real part (gr, ls, geq, leq)
+    // or, for eq and neq, by the modulus of the difference against the tolerance 1e-10.
 
     template <typename _T, typename _T2>
-#ifdef __cpp_concepts
     requires (ComplexArithmetic<_T> && ComplexArithmetic<_T2>)
-#endif
     [[nodiscard]] inline constexpr bool gr(_T x, _T2 y) noexcept                    { return x > y; };
     template <typename _T>
-#ifdef __cpp_concepts
     requires ComplexArithmetic<_T>
-#endif
     [[nodiscard]] inline constexpr bool gr(_T x, _T y) noexcept                 { return x > y; };
     template <>
     [[nodiscard]] inline bool gr(std::complex<double> x, std::complex<double> y) noexcept   { return std::real(x) > std::real(y); };
@@ -456,14 +461,10 @@ namespace algebra
     [[nodiscard]] inline bool gr(std::complex<double> x, double y) noexcept     { return std::real(x) > y; };
 
     template <typename _T1, typename _T2>
-#ifdef __cpp_concepts
     requires (ComplexArithmetic<_T1> && ComplexArithmetic<_T2>)
-#endif
     [[nodiscard]] inline constexpr bool ls(_T1 x, _T2 y) noexcept                   { return x < y; };
     template <typename _T>
-#ifdef __cpp_concepts
     requires ComplexArithmetic<_T>
-#endif
     [[nodiscard]] inline constexpr bool ls(_T x, _T y) noexcept                 { return x < y; };
     template <>
     [[nodiscard]] inline bool ls(std::complex<double> x, std::complex<double> y) noexcept   { return std::real(x) < std::real(y); };
@@ -473,14 +474,10 @@ namespace algebra
     [[nodiscard]] inline bool ls(std::complex<double> x, double y) noexcept     { return std::real(x) < y; };
 
     template <typename _T1, typename _T2>
-#ifdef __cpp_concepts
     requires (ComplexArithmetic<_T1> && ComplexArithmetic<_T2>)
-#endif
     [[nodiscard]] inline constexpr bool eq(_T1 x, _T2 y) noexcept                   { return x == y; };
     template <typename _T>
-#ifdef __cpp_concepts
     requires ComplexArithmetic<_T>
-#endif
     [[nodiscard]] inline constexpr bool eq(_T x, _T y) noexcept                 { return x == y; };
     template <>
     [[nodiscard]] inline bool eq(std::complex<double> x, std::complex<double> y) noexcept   { return std::abs(x - y) < 1e-10; };
@@ -490,14 +487,10 @@ namespace algebra
     [[nodiscard]] inline bool eq(std::complex<double> x, double y) noexcept     { return std::abs(std::real(x) - y) < 1e-10; };
 
     template <typename _T1, typename _T2>
-#ifdef __cpp_concepts
     requires (ComplexArithmetic<_T1> && ComplexArithmetic<_T2>)
-#endif
     [[nodiscard]] inline constexpr bool neq(_T1 x, _T2 y) noexcept                  { return x != y; };
     template <typename _T>
-#ifdef __cpp_concepts
     requires ComplexArithmetic<_T>
-#endif
     [[nodiscard]] inline constexpr bool neq(_T x, _T y) noexcept                    { return x != y; };
     template <>
     [[nodiscard]] inline bool neq(std::complex<double> x, std::complex<double> y) noexcept  { return std::abs(x - y) > 1e-10; };
@@ -507,14 +500,10 @@ namespace algebra
     [[nodiscard]] inline bool neq(std::complex<double> x, double y) noexcept        { return std::abs(std::real(x) - y) > 1e-10; };
 
     template <typename _T1, typename _T2>
-#ifdef __cpp_concepts
     requires (ComplexArithmetic<_T1> && ComplexArithmetic<_T2>)
-#endif
     [[nodiscard]] inline constexpr bool geq(_T1 x, _T2 y) noexcept                  { return x >= y; };
     template <typename _T>
-#ifdef __cpp_concepts
     requires ComplexArithmetic<_T>
-#endif
     [[nodiscard]] inline constexpr bool geq(_T x, _T y) noexcept                    { return x >= y; };
     template <>
     [[nodiscard]] inline bool geq(std::complex<double> x, std::complex<double> y) noexcept  { return std::real(x) >= std::real(y); };
@@ -524,14 +513,10 @@ namespace algebra
     [[nodiscard]] inline bool geq(std::complex<double> x, double y) noexcept        { return std::real(x) >= y; };
 
     template <typename _T1, typename _T2>
-#ifdef __cpp_concepts
     requires (ComplexArithmetic<_T1> && ComplexArithmetic<_T2>)
-#endif
     [[nodiscard]] inline constexpr bool leq(_T1 x, _T2 y) noexcept                  { return x <= y; };
     template <typename _T>
-#ifdef __cpp_concepts
     requires ComplexArithmetic<_T>
-#endif
     [[nodiscard]] inline constexpr bool leq(_T x, _T y) noexcept                    { return x <= y; };
     template <>
     [[nodiscard]] inline bool leq(std::complex<double> x, std::complex<double> y) noexcept  { return std::real(x) <= std::real(y); };
@@ -542,14 +527,20 @@ namespace algebra
     
     // ###################################################################### CAST #####################################################################
 
+    /**
+    * @brief Casts a value to the type _T. A complex value cast to double keeps its real part.
+    * @param x value to cast
+    * @return the value as _T
+    */
     template <typename _T, typename _Tin>
-    inline auto cast(_Tin x)                                                        -> _T                               { return static_cast<_T>(x); };
+    [[nodiscard]] inline auto cast(_Tin x)                                          -> _T                               { return static_cast<_T>(x); };
     template <typename _T>
-    inline auto cast(std::complex<double> x)                                        -> _T                               { return x; };
+    [[nodiscard]] inline auto cast(std::complex<double> x)                          -> _T                               { return x; };
     template <>
-    inline auto cast<double>(std::complex<double> x)                                -> double                           { return std::real(x); };
+    [[nodiscard]] inline auto cast<double>(std::complex<double> x)                  -> double                           { return std::real(x); };
 
 } // namespace algebra
 
-
-#endif
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

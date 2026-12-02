@@ -5,6 +5,8 @@
  *
  *  @project general_cpp
  *  @author Maksymilian Kliczkowski
+ *  @copyright (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
  *
  *  @details This header provides STL-only statistical resampling utilities.
  *  It is independent of any simulation or physics model. Streaming

@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file cpp/maths.cpp
+ *  @file cpp/maths/maths.cpp
  *  @brief Implementations for mathematical operations and ThreadPool.
  *
  *  @project general_cpp
@@ -17,7 +17,7 @@
 // #################################################################################################################################################
 
 /**
-* @brief Defines an euclidean modulo denoting also the negative sign
+* @brief Euclidean modulo, $m = a \bmod b$, folded into the non-negative range for $b > 0$.
 * @param a left side of modulo
 * @param b right side of modulo
 * @return euclidean a % b
@@ -37,20 +37,6 @@ template long long modEUC(long long a, long long b);
 template unsigned int modEUC(unsigned int a, unsigned int b);
 template unsigned long modEUC(unsigned long a, unsigned long b);
 template unsigned long long modEUC(unsigned long long a, unsigned long long b);
-
-// #################################################################################################################################################
-
-/**
-* @brief Algebraic operations and functions for the library...
-*/
-namespace algebra
-{
-
-
-
-    // #################################################################################################################################################
-
-};
 
 // #################################################################################################################################################
 
@@ -178,4 +164,6 @@ namespace Threading
 
 };
 
-// #####################################################################################################################################
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

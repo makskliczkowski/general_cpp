@@ -1,16 +1,26 @@
-/*
-* This file contains all the important methods for the Machine Learning part of the library.
-*/
+/******************************************************************************
+ *
+ *  @file src/maths/ml.h
+ *  @brief Learning-rate schedulers and early stopping for iterative optimization.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
 
-#ifndef ML_H
-#define ML_H
+#pragma once
 
+#include <algorithm>
 #include <cmath>
+#include <complex>
 #include <cstddef>
 #include <limits>
-#include <string>
-#include <complex>
 #include <memory>
+#include <numbers>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -20,6 +30,12 @@ namespace MachineLearning {
 
         // ##########################################################################################################################################
 
+        /**
+        * @brief Early stopping on a plateau of a monitored metric.
+        * @details The metric counts as improved when $m < m_\mathrm{best} - \delta$, with $\delta$ the minimum delta.
+        * Training stops after `patience` epochs without improvement, or at once for a NaN or infinite metric.
+        * A patience of zero disables the plateau criterion.
+        */
         struct EarlyStopping
         {
             size_t patience_            = 0;                   // number of epochs to wait before reducing the learning rate or stopping the training
@@ -75,14 +91,20 @@ namespace MachineLearning {
 
             // ##########################
 
+            /**
+            * @brief Registers the metric of one epoch.
+            * @param epoch current epoch (unused)
+            * @param _metric monitored metric, lower is better
+            * @return true when the training should stop
+            */
             bool operator()(size_t epoch, double _metric = 0.0)
             {
                 // check if the metric is nan or inf
                 if (std::isnan(_metric) || std::isinf(_metric))
                     return true;
-                
-                // consider the early stopping only after the patience (zero means no early stopping) 
-                if (patience_ == 0) 
+
+                // consider the early stopping only after the patience (zero means no early stopping)
+                if (patience_ == 0)
                     return false;
 
                 // Check if current_metric has improved
@@ -106,6 +128,11 @@ namespace MachineLearning {
 
     // ##########################################################################################################################################
 
+    /**
+    * @brief Base class of the learning-rate schedulers.
+    * @details A scheduler maps an epoch to a learning rate $\eta(t)$, stores the history of the rates
+    * and owns an early-stopping criterion.
+    */
     struct Parameters
     {
     public:
@@ -130,19 +157,19 @@ namespace MachineLearning {
         virtual ~Parameters()   = default;
         Parameters()            = default;
         Parameters(double lr, double decay, size_t max_epochs, size_t patience = 5)
-            : max_epochs_(max_epochs), lrini_(lr), lr_(lr), lr_decay_(decay), patience_(patience) 
+            : max_epochs_(max_epochs), lrini_(lr), lr_(lr), lr_decay_(decay), patience_(patience)
         {
             this->early_stopping_ = EarlyStoppings::EarlyStopping();
         }
 
         Parameters(const Parameters& other)
-            : typek_(other.typek_), max_epochs_(other.max_epochs_), 
+            : typek_(other.typek_), max_epochs_(other.max_epochs_),
             lrini_(other.lr_), lr_(other.lr_),
             lrh_(other.lrh_), lr_decay_(other.lr_decay_), patience_(other.patience_),
             early_stopping_(other.early_stopping_) {}
 
         Parameters(Parameters&& other) noexcept
-            : typek_(other.typek_), max_epochs_(other.max_epochs_), 
+            : typek_(other.typek_), max_epochs_(other.max_epochs_),
             lrini_(other.lr_), lr_(other.lr_),
             lrh_(std::move(other.lrh_)), lr_decay_(other.lr_decay_), patience_(other.patience_),
             early_stopping_(std::move(other.early_stopping_)) {}
@@ -181,13 +208,13 @@ namespace MachineLearning {
 
         // --------------------------------------------------------------------------------------------
 
-        virtual std::unique_ptr<Parameters> clone() const = 0;
+        [[nodiscard]] virtual std::unique_ptr<Parameters> clone() const = 0;
         virtual std::unique_ptr<Parameters> move() = 0;
-        virtual std::shared_ptr<Parameters> shared() = 0;
+        [[nodiscard]] virtual std::shared_ptr<Parameters> shared() = 0;
 
         // --------------------------------------------------------------------------------------------
 
-        const std::vector<double>& hist() const { return this->lrh_; }
+        [[nodiscard]] const std::vector<double>& hist() const { return this->lrh_; }
 
         // --------------------------------------------------------------------------------------------
 
@@ -196,20 +223,20 @@ namespace MachineLearning {
         auto set_early_stopping(size_t patience, double minDelta = 1e-3) -> void    { this->early_stopping_ = EarlyStoppings::EarlyStopping(patience, minDelta); }
         auto stop(size_t epoch, double _metric = 0.0) -> bool                       { return this->early_stopping_(epoch, _metric); }
         auto stop(size_t epoch, std::complex<double> _metric) -> bool               { return this->early_stopping_(epoch, std::real(_metric)); }
-        auto best() const -> double                                                 { return this->early_stopping_.best_metric_; }
-    
+        [[nodiscard]] auto best() const -> double                                   { return this->early_stopping_.best_metric_; }
+
         // getters
-        auto get_lr() const -> double                                               { return this->lr_; }
-        auto get_decay() const -> double                                            { return this->lr_decay_; }
-        auto get_max_epochs() const -> size_t                                       { return this->max_epochs_; }
-        auto get_patience() const -> size_t                                         { return this->patience_; }
-        auto get_type() const -> int                                                { return this->typek_; }
+        [[nodiscard]] auto get_lr() const -> double                                 { return this->lr_; }
+        [[nodiscard]] auto get_decay() const -> double                              { return this->lr_decay_; }
+        [[nodiscard]] auto get_max_epochs() const -> size_t                         { return this->max_epochs_; }
+        [[nodiscard]] auto get_patience() const -> size_t                           { return this->patience_; }
+        [[nodiscard]] auto get_type() const -> int                                  { return this->typek_; }
     };
 
-        
+
     // ---------- S C H E D U L E S ----------
     namespace Schedulers {
-        
+
         enum class SchedulerType
         {
             Constant    = 0,
@@ -220,7 +247,10 @@ namespace MachineLearning {
         };
 
         // ##########################################################################################################################################
-        
+
+        /**
+        * @brief Constant rate, $\eta(t) = \eta$.
+        */
         struct ConstantScheduler : public Parameters
         {
             ConstantScheduler(double initial_lr, double decay_rate = 0.1, size_t max_epochs = 100)
@@ -228,9 +258,9 @@ namespace MachineLearning {
 
             // --------------
 
-            double operator()(size_t epoch, double _metric = 0.0) override final 
-            { 
-                return this->append(this->lr_); 
+            double operator()(size_t epoch, double _metric = 0.0) override final
+            {
+                return this->append(this->lr_);
             }
 
             // --------------
@@ -241,19 +271,23 @@ namespace MachineLearning {
 
             // --------------
         };
-        
+
         // ##########################################################################################################################################
 
+        /**
+        * @brief Exponential decay, $\eta(t) = \eta_\mathrm{cur}\, e^{-\gamma t}$ with the decay rate $\gamma$.
+        * @details The factor multiplies the current rate, not the initial one.
+        */
         struct ExponentialDecayScheduler : public Parameters
         {
             ExponentialDecayScheduler(double initial_lr, double decay_rate = 0.1, size_t max_epochs = 100)
                 : Parameters(initial_lr, decay_rate, max_epochs) { typek_ = 1; };
-            
+
             // --------------
-            
-            double operator()(size_t epoch, double _metric = 0.0) override final 
-            { 
-                return this->append(this->lr_ * std::exp(-this->lr_decay_ * epoch)); 
+
+            double operator()(size_t epoch, double _metric = 0.0) override final
+            {
+                return this->append(this->lr_ * std::exp(-this->lr_decay_ * epoch));
             }
 
             // --------------
@@ -264,19 +298,23 @@ namespace MachineLearning {
         };
 
         // ##########################################################################################################################################
-        
+
+        /**
+        * @brief Step decay, $\eta(t) = \eta_\mathrm{cur}\, \gamma^{\lfloor t / s \rfloor}$ with the step size $s$.
+        * @details The factor multiplies the current rate, not the initial one.
+        */
         struct StepDecayScheduler : public Parameters
         {
             size_t step_size_ = 10;
 
             StepDecayScheduler(double initial_lr, double decay_rate = 0.1, size_t max_epochs = 100, size_t step_size = 10)
                 : Parameters(initial_lr, decay_rate, max_epochs), step_size_(step_size) { typek_ = 2; };
-            
+
             // --------------
 
-            double operator()(size_t epoch, double _metric = 0.0) override final 
-            { 
-                return this->append(this->lr_ * std::pow(this->lr_decay_, std::floor(epoch / this->step_size_))); 
+            double operator()(size_t epoch, double _metric = 0.0) override final
+            {
+                return this->append(this->lr_ * std::pow(this->lr_decay_, std::floor(epoch / this->step_size_)));
             }
 
             // --------------
@@ -288,15 +326,18 @@ namespace MachineLearning {
             // --------------
         };
 
+        /**
+        * @brief Cosine annealing, $\eta(t) = \tfrac{\eta_\mathrm{cur}}{2} \left[1 + \cos(\pi t / T)\right]$ with $T$ the maximum number of epochs.
+        */
         struct CosineAnnealingScheduler : public Parameters
         {
             CosineAnnealingScheduler(double initial_lr, double decay_rate = 0.1, size_t max_epochs = 100)
                 : Parameters(initial_lr, decay_rate, max_epochs) { typek_ = 3; };
             // --------------
 
-            double operator()(size_t epoch, double _metric = 0.0) override final 
-            { 
-                return this->append(this->lr_ / 2.0 * (1.0 + std::cos(M_PI * epoch / this->max_epochs_))); 
+            double operator()(size_t epoch, double _metric = 0.0) override final
+            {
+                return this->append(this->lr_ / 2.0 * (1.0 + std::cos(std::numbers::pi * epoch / this->max_epochs_)));
             }
 
             // --------------
@@ -308,6 +349,10 @@ namespace MachineLearning {
             // --------------
         };
 
+        /**
+        * @brief Reduce on plateau, $\eta \to \max(\eta_\mathrm{min}, \gamma\,\eta)$ after `patience` epochs without a new best metric.
+        * @details After each reduction the rate is held for `cooldown` epochs.
+        */
         struct AdaptiveScheduler : public Parameters
         {
             size_t cooldown_;                       // Number of epochs to wait after a reduction
@@ -317,7 +362,7 @@ namespace MachineLearning {
             double best_metric_;
 
             AdaptiveScheduler(double initial_lr, double decay_rate = 0.1, size_t max_epochs = 100, double min_lr = 1e-5, size_t _patience = 5, size_t _cooldown = 5)
-                : Parameters(initial_lr, decay_rate, max_epochs, _patience), 
+                : Parameters(initial_lr, decay_rate, max_epochs, _patience),
                 cooldown_(_cooldown), min_lr_(min_lr), best_metric_(std::numeric_limits<double>::max())
             { typek_ = 4; };
 
@@ -359,16 +404,18 @@ namespace MachineLearning {
         // ##########################################################################################################################################
 
         /**
-        * @brief Creates a scheduler based on the type of scheduler requested by the user. Remember to delete the scheduler after use.
-        * @param scheduler The type of scheduler to be used.
+        * @brief Creates a scheduler based on the name requested by the user.
+        * @details The names are "exponential", "step", "cosine", "adaptive" and "constant". Any other name gives the exponential scheduler.
+        * The caller owns the returned pointer and must delete it.
+        * @param scheduler The name of the scheduler to be used.
         * @param lr The initial learning rate.
-        * @param decay The decay rate of the learning rate.
         * @param max_epochs The maximum number of epochs.
+        * @param decay The decay rate of the learning rate.
         * @param patience The number of epochs to wait before reducing the learning rate.
         * @param cooldown The number of epochs to wait after a reduction.
         * @return A pointer to the scheduler.
         */
-        inline Parameters* get_scheduler(const std::string& scheduler, double lr, size_t max_epochs = 100, double decay = 0.9, size_t patience = 10, size_t cooldown = 10)
+        [[nodiscard]] inline Parameters* get_scheduler(std::string_view scheduler, double lr, size_t max_epochs = 100, double decay = 0.9, size_t patience = 10, size_t cooldown = 10)
         {
             if (scheduler == "exponential")
                 return new ExponentialDecayScheduler(lr, decay, max_epochs);
@@ -384,7 +431,18 @@ namespace MachineLearning {
                 return new ExponentialDecayScheduler(lr, decay, max_epochs);
         }
 
-        inline Parameters* get_scheduler(int scheduler, double lr, size_t max_epochs = 100, double decay = 0.9, size_t patience = 10, size_t cooldown = 10)
+        /**
+        * @brief Creates a scheduler based on the SchedulerType code requested by the user.
+        * @details An unknown code gives the exponential scheduler. The caller owns the returned pointer and must delete it.
+        * @param scheduler The scheduler type code.
+        * @param lr The initial learning rate.
+        * @param max_epochs The maximum number of epochs.
+        * @param decay The decay rate of the learning rate.
+        * @param patience The number of epochs to wait before reducing the learning rate.
+        * @param cooldown The number of epochs to wait after a reduction.
+        * @return A pointer to the scheduler.
+        */
+        [[nodiscard]] inline Parameters* get_scheduler(int scheduler, double lr, size_t max_epochs = 100, double decay = 0.9, size_t patience = 10, size_t cooldown = 10)
         {
             switch (SchedulerType(scheduler))
             {
@@ -406,323 +464,7 @@ namespace MachineLearning {
         // ##########################################################################################################################################
     };
 };
-#endif
 
-//#ifndef COMMON_H
-//#include "../src/common.h"
-//#endif
-//
-//#ifndef ML_H
-//#define ML_H
-//
-//template<typename _type>
-//class Adam {
-//private:
-//  uint size;                              // size of the gradient
-//  uint current_time = 0;                  // current iteration - starts from zero
-//  double beta1_0 = 0.9;                       // 1st order exponential decay starting parameter
-//  double beta1 = 0.9;                         // 1st order exponential decay
-//  double beta2_0 = 0.99;                      // 2nd order exponential decay starting parameter
-//  double beta2 = 0.99;                        // 2nd order exponential decay
-//  double eps = 1e-8;                          // prevent zero-division
-//  double lr;                                  // learning step rate
-//  cpx alpha = 0;                              // true learning step
-//  arma::Col<_type> m;                         // moment vector
-//  arma::Col<_type> v;                         // norm
-//  arma::Col<_type> gradient;                  // gradient
-//public:
-//  // ---------------------------
-//  ~Adam() = default;
-//  Adam() = default;
-//  Adam(double lr, uint size)
-//      : lr(lr), size(size)
-//  {
-//      this->beta1 = this->beta1_0;
-//      this->beta2 = this->beta2_0;
-//      this->alpha = lr;
-//      this->initialize();
-//  };
-//  Adam(double beta1, double beta2, double lr, double eps, uint size)
-//      : beta1(beta1), beta2(beta2), lr(lr), eps(eps), size(size)
-//  {
-//      this->beta1_0 = beta1;
-//      this->beta2_0 = beta2;
-//      this->alpha = lr;
-//      this->initialize();
-//  };
-//  /*
-//  * resets Adam
-//  */
-//  void reset() {
-//      this->current_time = 0;
-//      this->beta1 = this->beta1_0;
-//      this->beta2 = this->beta2_0;
-//      this->m.zeros();
-//      this->v.zeros();
-//      this->gradient.zeros();
-//  }
-//  /*
-//  * initialize Adam
-//  */
-//  void initialize() {
-//      // initialize to zeros
-//      this->m = arma::Col<_type>(size, arma::fill::zeros);
-//      this->v = arma::Col<_type>(size, arma::fill::zeros);
-//      this->gradient = arma::Col<_type>(size, arma::fill::zeros);
-//  }
-//
-//  /*
-//  * updates Adam
-//  */
-//  void update(const arma::Col<_type>& grad) {
-//      this->current_time += 1;
-//      this->m = this->beta1_0 * this->m + (1.0 - this->beta1_0) * grad;
-//      this->v = this->beta2_0 * this->v + (1.0 - this->beta2_0) * arma::square(grad);
-//      // update decays
-//      this->beta1 *= this->beta1_0;
-//      this->beta2 *= this->beta2_0;
-//
-//      this->alpha = this->lr * (1.0 - this->beta2) / (1.0 - this->beta1);
-//      // calculate the new gradient according to Adam
-//      this->gradient = this->alpha * this->m / (arma::sqrt(this->v) + this->eps);
-//  };
-//  /*
-//  * get the gradient :)
-//  */
-//  const arma::Col<_type>& get_grad()              const { return this->gradient; };
-//  arma::Col<_type> get_grad_cpy()                 const { return this->gradient; };
-//};
-//
-//
-//
-//template<typename _type>
-//class RMSprop_mod {
-//private:
-//  uint size;                              // size of the gradient
-//  uint current_time = 0;                  // current iteration - starts from zero
-//  double beta_0 = 0.9;                        // exponential decay starting parameter
-//  double beta = 0.9;                          // exponential decay
-//  double eps = 1e-8;                          // prevent zero-division
-//  double lr;                                  // learning step rate
-//
-//  arma::Col<_type> v;                         // norm
-//  arma::Col<_type> gradient;                  // gradient
-//public:
-//  // ---------------------------
-//  ~RMSprop_mod() = default;
-//  RMSprop_mod() = default;
-//  RMSprop_mod(double lr, uint size)
-//      : lr(lr), size(size)
-//  {
-//      this->beta_0 = 0.9;
-//      this->beta = 0.9;
-//      this->initialize();
-//  };
-//  RMSprop_mod(double beta, double lr, double eps, uint size)
-//      : beta(beta), lr(lr), eps(eps), size(size)
-//  {
-//      this->beta_0 = beta;
-//      this->initialize();
-//  };
-//  /*
-//  * resets Adam
-//  */
-//  void reset() {
-//      this->current_time = 0;
-//      this->beta = this->beta_0;
-//      this->v.zeros();
-//      this->gradient.zeros();
-//  }
-//  /*
-//  * initialize Adam
-//  */
-//  void initialize() {
-//      // initialize to zeros
-//      this->v = arma::Col<_type>(size, arma::fill::zeros);
-//      this->gradient = arma::Col<_type>(size, arma::fill::zeros);
-//  }
-//
-//  /*
-//  * updates Adam
-//  */
-//  void update(const arma::Col<_type>& grad, const arma::Col<_type>& O) {
-//      this->current_time += 1;
-//      this->v = this->beta * this->v + (1.0 - this->beta) * O % arma::conj(O);
-//
-//      //this->v.print("v");
-//      // calculate the new gradient according to RMSProp arXiv:1910.11163v2
-//      this->gradient = this->lr * grad / (arma::sqrt(this->v) + this->eps);
-//      //this->gradient.print("grad");
-//  };
-//  /*
-//  * get the gradient :)
-//  */
-//  const arma::Col<_type>& get_grad()              const { return this->gradient; };
-//  arma::Col<_type> get_grad_cpy()                 const { return this->gradient; };
-//};
-//
-//
-//
-//
-//
-//
-//#endif#pragma once
-//#ifndef COMMON_H
-//#include "../src/common.h"
-//#endif
-//
-//#ifndef ML_H
-//#define ML_H
-//
-//template<typename _type>
-//class Adam {
-//private:
-//  uint size;                              // size of the gradient
-//  uint current_time = 0;                  // current iteration - starts from zero
-//  double beta1_0 = 0.9;                       // 1st order exponential decay starting parameter
-//  double beta1 = 0.9;                         // 1st order exponential decay
-//  double beta2_0 = 0.99;                      // 2nd order exponential decay starting parameter
-//  double beta2 = 0.99;                        // 2nd order exponential decay
-//  double eps = 1e-8;                          // prevent zero-division
-//  double lr;                                  // learning step rate
-//  cpx alpha = 0;                              // true learning step
-//  arma::Col<_type> m;                         // moment vector
-//  arma::Col<_type> v;                         // norm
-//  arma::Col<_type> gradient;                  // gradient
-//public:
-//  // ---------------------------
-//  ~Adam() = default;
-//  Adam() = default;
-//  Adam(double lr, uint size)
-//      : lr(lr), size(size)
-//  {
-//      this->beta1 = this->beta1_0;
-//      this->beta2 = this->beta2_0;
-//      this->alpha = lr;
-//      this->initialize();
-//  };
-//  Adam(double beta1, double beta2, double lr, double eps, uint size)
-//      : beta1(beta1), beta2(beta2), lr(lr), eps(eps), size(size)
-//  {
-//      this->beta1_0 = beta1;
-//      this->beta2_0 = beta2;
-//      this->alpha = lr;
-//      this->initialize();
-//  };
-//  /*
-//  * resets Adam
-//  */
-//  void reset() {
-//      this->current_time = 0;
-//      this->beta1 = this->beta1_0;
-//      this->beta2 = this->beta2_0;
-//      this->m.zeros();
-//      this->v.zeros();
-//      this->gradient.zeros();
-//  }
-//  /*
-//  * initialize Adam
-//  */
-//  void initialize() {
-//      // initialize to zeros
-//      this->m = arma::Col<_type>(size, arma::fill::zeros);
-//      this->v = arma::Col<_type>(size, arma::fill::zeros);
-//      this->gradient = arma::Col<_type>(size, arma::fill::zeros);
-//  }
-//
-//  /*
-//  * updates Adam
-//  */
-//  void update(const arma::Col<_type>& grad) {
-//      this->current_time += 1;
-//      this->m = this->beta1_0 * this->m + (1.0 - this->beta1_0) * grad;
-//      this->v = this->beta2_0 * this->v + (1.0 - this->beta2_0) * arma::square(grad);
-//      // update decays
-//      this->beta1 *= this->beta1_0;
-//      this->beta2 *= this->beta2_0;
-//
-//      this->alpha = this->lr * (1.0 - this->beta2) / (1.0 - this->beta1);
-//      // calculate the new gradient according to Adam
-//      this->gradient = this->alpha * this->m / (arma::sqrt(this->v) + this->eps);
-//  };
-//  /*
-//  * get the gradient :)
-//  */
-//  const arma::Col<_type>& get_grad()              const { return this->gradient; };
-//  arma::Col<_type> get_grad_cpy()                 const { return this->gradient; };
-//};
-//
-//
-//
-//template<typename _type>
-//class RMSprop_mod {
-//private:
-//  uint size;                              // size of the gradient
-//  uint current_time = 0;                  // current iteration - starts from zero
-//  double beta_0 = 0.9;                        // exponential decay starting parameter
-//  double beta = 0.9;                          // exponential decay
-//  double eps = 1e-8;                          // prevent zero-division
-//  double lr;                                  // learning step rate
-//
-//  arma::Col<_type> v;                         // norm
-//  arma::Col<_type> gradient;                  // gradient
-//public:
-//  // ---------------------------
-//  ~RMSprop_mod() = default;
-//  RMSprop_mod() = default;
-//  RMSprop_mod(double lr, uint size)
-//      : lr(lr), size(size)
-//  {
-//      this->beta_0 = 0.9;
-//      this->beta = 0.9;
-//      this->initialize();
-//  };
-//  RMSprop_mod(double beta, double lr, double eps, uint size)
-//      : beta(beta), lr(lr), eps(eps), size(size)
-//  {
-//      this->beta_0 = beta;
-//      this->initialize();
-//  };
-//  /*
-//  * resets Adam
-//  */
-//  void reset() {
-//      this->current_time = 0;
-//      this->beta = this->beta_0;
-//      this->v.zeros();
-//      this->gradient.zeros();
-//  }
-//  /*
-//  * initialize Adam
-//  */
-//  void initialize() {
-//      // initialize to zeros
-//      this->v = arma::Col<_type>(size, arma::fill::zeros);
-//      this->gradient = arma::Col<_type>(size, arma::fill::zeros);
-//  }
-//
-//  /*
-//  * updates Adam
-//  */
-//  void update(const arma::Col<_type>& grad, const arma::Col<_type>& O) {
-//      this->current_time += 1;
-//      this->v = this->beta * this->v + (1.0 - this->beta) * O % arma::conj(O);
-//
-//      //this->v.print("v");
-//      // calculate the new gradient according to RMSProp arXiv:1910.11163v2
-//      this->gradient = this->lr * grad / (arma::sqrt(this->v) + this->eps);
-//      //this->gradient.print("grad");
-//  };
-//  /*
-//  * get the gradient :)
-//  */
-//  const arma::Col<_type>& get_grad()              const { return this->gradient; };
-//  arma::Col<_type> get_grad_cpy()                 const { return this->gradient; };
-//};
-//
-//
-//
-//
-//
-//
-//#endif
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

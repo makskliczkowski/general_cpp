@@ -1,14 +1,29 @@
+/******************************************************************************
+ *
+ *  @file cpp/maths/montecarlo.cpp
+ *  @brief Monte Carlo solver base class and parallel tempering implementation.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #include "../../src/maths/random.h"
 #include "../../src/common/flog.h"
 #include "../../src/common.h"
+#include <format>
 #include <limits>
 #include <memory>
 
-#ifdef MC_ENABLE_MPI
+#ifdef USE_MPI
 #   include <mpi.h>
 #endif
 
-#define MC_PT_SWAP_CONFIG_ONLY 1
+// swap only the configurations of two replicas (true) or the betas, losses and counters (false)
+static constexpr bool MC_PT_SWAP_CONFIG_ONLY = true;
 
 // ##########################################################################################################################################
 
@@ -42,9 +57,8 @@ template void MonteCarlo::MonteCarloSolver<std::complex<double>, arma::Col<std::
 template <typename _T, typename _stateType, typename _CT>
 MonteCarlo::MonteCarloSolver<_T, _stateType, _CT>::MonteCarloSolver(const MonteCarloSolver<_T, _stateType, _CT>& _n)
 {
-    // copy the random generator - !TODO: should copy the seed???
-    size_t seed_ [[maybe_unused]] = _n.ran_->seed();
-    this->ran_          = std::make_shared<randomGen>(*_n.ran_.get());
+    // copy the random generator
+    this->ran_         = std::make_shared<randomGen>(*_n.ran_.get());
     this->info_         = _n.info_;
     this->accepted_     = _n.accepted_;
     this->total_        = _n.total_;
@@ -96,9 +110,8 @@ MonteCarlo::MonteCarloSolver<_T, _stateType, _CT>& MonteCarlo::MonteCarloSolver<
 {
     if (this != &_n)
     {
-        // copy the random generator - !TODO: should copy the seed???
-        size_t seed_ [[maybe_unused]] = _n.ran_->seed();
-        this->ran_          = std::make_shared<randomGen>(*_n.ran_.get());
+        // copy the random generator
+        this->ran_         = std::make_shared<randomGen>(*_n.ran_.get());
         this->info_         = _n.info_;
         this->accepted_     = _n.accepted_;
         this->total_        = _n.total_;
@@ -612,11 +625,11 @@ namespace MonteCarlo
                                             const bool randomStart,
                                             Timer* _timer)
     {
-        const size_t local_start    = 0;
-        const size_t local_end      = this->nSolvers_;
+        size_t local_start          = 0;
+        size_t local_end            = this->nSolvers_;
         if constexpr (useMPI)
         {
-#ifndef MC_ENABLE_MPI
+#ifndef USE_MPI
             throw std::runtime_error("MPI is not enabled in this build.");
 #else
         int rank, size;
@@ -706,26 +719,25 @@ namespace MonteCarlo
         // Calculate the acceptance probability
         const _T _loss_i                = this->MCSs_[i]->getLastLoss();
         const _T _loss_j                = this->MCSs_[j]->getLastLoss();
-        // const _T _delta              = (_loss_i - _loss_j) * (this->betas_[i] - this->betas_[j]);
         const _T temp_scaled_loss_diff  = (_loss_i / this->betas_[i]) - (_loss_j / this->betas_[j]);
         const _T _delta                 = temp_scaled_loss_diff * (this->betas_[i] - this->betas_[j]);
         const double _absprob           = std::exp(algebra::real(_delta));
-        // const double _absprob   = algebra::real(std::exp(_delta));
         if (this->MCSs_[i]->getRandomVal() < _absprob)
         {
             std::lock_guard<std::mutex> lock(this->swapMutex_); // use the mutex to protect the swap operation
-#ifdef MC_PT_SWAP_CONFIG_ONLY
-            this->MCSs_[i]->swapConfig(this->MCSs_[j]);         // swap the configurations
-#else
-            std::swap(this->betas_[i], this->betas_[j]);        // swap the beta values
-            this->MCSs_[i]->setBeta(this->betas_[i]);           // set the beta value for the swapped solver
-            this->MCSs_[j]->setBeta(this->betas_[j]);           // set the beta value for the swapped solver
-            // swap losses
-            std::swap(this->lastLosses_[i], this->lastLosses_[j]); // swap the last losses
-            // swap counters
-            std::swap(this->total_[i], this->total_[j]);         // swap the total counts
-            std::swap(this->accepted_[i], this->accepted_[j]);   // swap the accepted counts
-#endif
+            if constexpr (MC_PT_SWAP_CONFIG_ONLY)
+                this->MCSs_[i]->swapConfig(this->MCSs_[j]);         // swap the configurations
+            else
+            {
+                std::swap(this->betas_[i], this->betas_[j]);        // swap the beta values
+                this->MCSs_[i]->setBeta(this->betas_[i]);           // set the beta value for the swapped solver
+                this->MCSs_[j]->setBeta(this->betas_[j]);           // set the beta value for the swapped solver
+                // swap losses
+                std::swap(this->lastLosses_[i], this->lastLosses_[j]); // swap the last losses
+                // swap counters
+                std::swap(this->total_[i], this->total_[j]);         // swap the total counts
+                std::swap(this->accepted_[i], this->accepted_[j]);   // swap the accepted counts
+            }
             LOGINFO(std::format("Swapped solvers {} and {} with p={:.2f}", i, j, _absprob), LOG_TYPES::DEBUG, 5);
         }
     }
@@ -856,7 +868,7 @@ namespace MonteCarlo
         // Initialize MPI if useMPI is true
         if constexpr (useMPI) 
         {
-            #ifdef MC_ENABLE_MPI
+            #ifdef USE_MPI
                 MPI_Init(nullptr, nullptr);                                 // Initialize MPI environment
             #else
                 throw std::runtime_error("MPI is not enabled in this build.");
@@ -969,7 +981,18 @@ namespace MonteCarlo
 
                 std::string _prog = std::format("Iter {}/{}, Best Loss: ({:.3e},{:.3e})+-{:.3e}, Best Acc: {:.2f}%, Best Solver: {}(β={:.2e}), Best Acc Solver: {}",
                     i, _par.MC_sam_, _bestLoss, algebra::imag(_bestLossT), std::abs(_bestStd), _bestAcc * 100, _bestIdx, betas_[_bestIdx], _bestAccIdx);
-                PROGRESS_UPD_Q(i, (*this->pBar_), _prog, !quiet);           // update the progress bar
+                if (!quiet)                                                 // update the progress bar
+                {
+                    try
+                    {
+                        if (i % this->pBar_->percentageSteps == 0)
+                            this->pBar_->printWithTime(LOG_LVL1 + _prog);
+                    }
+                    catch (...)
+                    {
+                        ExceptionHandler::handleExceptions(std::current_exception(), "Couldn't print progress: ");
+                    }
+                }
             }
 
             // ---------------------------------------------------------
@@ -992,7 +1015,7 @@ namespace MonteCarlo
 
         if constexpr (useMPI) 
         {                                                                   // Finalize MPI if useMPI is true
-            #ifdef MC_ENABLE_MPI
+            #ifdef USE_MPI
                 MPI_Finalize();  // Finalize MPI environment
             #else
                 throw std::runtime_error("MPI is not enabled in this build.");
@@ -1015,7 +1038,9 @@ namespace MonteCarlo
     template void ParallelTempering<std::complex<double>, double, arma::Col<double>>::train<true>(const MCS_train_t&, bool, bool, clk::time_point, uint);
 
     // ######################################################################################################################################
-    
+
 };
 
-// ##########################################################################################################################################
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------
