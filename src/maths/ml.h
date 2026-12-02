@@ -10,6 +10,9 @@
 #include <limits>
 #include <string>
 #include <complex>
+#include <memory>
+#include <utility>
+#include <vector>
 
 namespace MachineLearning {
 
@@ -102,8 +105,6 @@ namespace MachineLearning {
     };
 
     // ##########################################################################################################################################
-
-    #include <vector>
 
     struct Parameters
     {

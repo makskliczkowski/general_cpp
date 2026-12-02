@@ -1,17 +1,28 @@
+/******************************************************************************
+ *
+ *  @file src/algebra/diagonalizers.h
+ *  @brief Dense diagonalization front end (method choice by memory use, change of basis).
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *  @details Needs the Armadillo backend.
+ *
+ *  @copyright (c) 2023-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #pragma once
-/*******************************
-* Definitions for the linalg and
-* and the diagonalizers.
-* Lanczos's method etc.
-* Maksymilian Kliczkowski, 2023
-*******************************/
+#ifndef GENUTILS_DIAGONALIZERS_H
+#define GENUTILS_DIAGONALIZERS_H
 
 #include "../common/flog.h"
 #include "../common/containers.h"
 #include "../maths/random.h"
-#include "armadillo"
+#include "backend_config.h"
 #include <complex>
 #include <string>
+#include <tuple>
 
 // #####################################################################################################################
 
@@ -525,3 +536,4 @@ inline arma::Col<_T> LanczosMethod<_T>::trueState(const arma::Col<_T>& _eigenVec
 }
 
 // ######################################################################################################################
+#endif // !GENUTILS_DIAGONALIZERS_H

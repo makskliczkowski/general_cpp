@@ -9,6 +9,7 @@
 #include <numeric>
 #include <type_traits>
 #include <vector>
+#include "montecarlo_blocks.hpp"
 #ifdef USE_MPI
 #   define MC_ENABLE_MPI 1
 #endif
@@ -16,27 +17,6 @@
 // #################################################################################################################################
 
 // ------------------------------------------------------- MONTE CARLO SAMPLING --------------------------------------------------------
-
-namespace MonteCarlo 
-{
-	// #################################################################################################################################
-
-	template <typename _T = double, typename COLTYPE = arma::Col<_T>>
-	void mean(const COLTYPE& _data, _T* _mean, _T* _std = nullptr);
-
-    template <typename _T>
-    void mean(const std::vector<_T>& _data, _T* _mean, _T* _std = nullptr);
-    
-	// #################################################################################################################################
-
-	template <typename _T = double, typename COLTYPE = arma::Col<_T>>
-	void blockmean(const COLTYPE& _data, size_t _blockSize, _T* _mean, _T* _std = nullptr);
-
-    template <typename _T>
-    void blockmean(const std::vector<_T>& _data, size_t _blockSize, _T* _mean, _T* _std = nullptr);
-
-	// #################################################################################################################################
-};
 
 // forward declaration
 class randomGen;

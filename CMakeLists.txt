@@ -57,8 +57,16 @@ set(GENUTILS_ARMA_SOURCES
     cpp/algebra/ode.cpp
     cpp/algebra/pfaffian.cpp
     cpp/algebra/preconditioners.cpp
-    cpp/algebra/solvers.cpp
+    cpp/algebra/solvers/solvers.cpp
+    cpp/algebra/solvers/arma.cpp
+    cpp/algebra/solvers/arnoldi.cpp
+    cpp/algebra/solvers/cg.cpp
+    cpp/algebra/solvers/direct.cpp
+    cpp/algebra/solvers/minres.cpp
+    cpp/algebra/solvers/minresqlp.cpp
+    cpp/algebra/solvers/pseudo.cpp
     cpp/maths/montecarlo.cpp
+    cpp/maths/montecarlo_blocks.cpp
 )
 
 set(GENUTILS_SOURCES ${GENUTILS_CORE_SOURCES})
@@ -209,6 +217,13 @@ if(BUILD_TESTING)
     add_executable(genutils_statistics_tests tests/statistics.cpp)
     target_link_libraries(genutils_statistics_tests PRIVATE genutils::genutils)
     add_test(NAME genutils.statistics COMMAND genutils_statistics_tests)
+
+    # iterative solvers (needs Armadillo)
+    if(GENUTILS_USE_ARMADILLO)
+        add_executable(genutils_solvers_tests tests/solvers_test.cpp)
+        target_link_libraries(genutils_solvers_tests PRIVATE genutils::genutils)
+        add_test(NAME genutils.solvers COMMAND genutils_solvers_tests)
+    endif()
 
     # header-only coloured-graph / plaquette helpers (STL only)
     add_executable(genutils_colored_graph_tests tests/colored_graph_test.cpp)

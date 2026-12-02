@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file hdf5_manager.h
+ *  @file src/common/hdf5_manager.h
  *  @brief HDF5 collection management: save / load / list named matrices.
  *
  *  @project general_cpp
@@ -11,8 +11,9 @@
  *  whole map<name, matrix> to one file, listing the datasets in a file,
  *  appending new datasets and overwriting individual fields.
  *
- *  Requires the Armadillo + HDF5 backend (GENUTILS_HAS_ARMADILLO and the
- *  HDF5 feature). Without them the header is empty.
+ *  Requires the Armadillo and HDF5 backends: the build defines
+ *  GENUTILS_HAS_ARMADILLO and GENUTILS_HAS_HDF5 when it finds them. Without
+ *  both macros the header is empty.
  *
  ******************************************************************************/
 
@@ -22,13 +23,15 @@
 
 #include "../algebra/backend_config.h"
 
-#if defined(GENUTILS_HAS_ARMADILLO) && defined(ARMA_USE_HDF5)
+#if defined(GENUTILS_HAS_ARMADILLO) && defined(GENUTILS_HAS_HDF5)
 
 #include <hdf5.h>
 
+#include <cstddef>
 #include <map>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace HDF5
@@ -171,6 +174,6 @@ public:
 
 } // namespace HDF5
 
-#endif // GENUTILS_HAS_ARMADILLO && ARMA_USE_HDF5
+#endif // GENUTILS_HAS_ARMADILLO && GENUTILS_HAS_HDF5
 
 #endif // GENUTILS_HDF5_MANAGER_H

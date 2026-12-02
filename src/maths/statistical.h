@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file src/Include/statistical.h
+ *  @file src/maths/statistical.h
  *  @brief Statistical analysis utilities (binning, means, variances, correlation).
  *
  *  @project general_cpp
@@ -11,10 +11,18 @@
  *
  ******************************************************************************/
 #pragma once
+#ifndef MATHS_STATISTICAL_H
+#define MATHS_STATISTICAL_H
 
-#ifndef ALG_H
-#include "../common/containers.h"
-#endif // !ALG_H
+#include <algorithm>
+#include <cmath>
+#include <complex>
+#include <iterator>
+#include <stdexcept>
+#include <vector>
+
+#include "../algebra/lin_alg.h"
+#include "vector_statistics.h"
 
 // ######################################################## binning ########################################################
 
@@ -209,7 +217,7 @@ public:
 
 		// get the histogram of counts
 		auto _binCounts		= arma::hist(_values, this->binEdges_);
-		this->binCounts_	= arma::conv_to<v_1d<u64>>::from(_binCounts);
+		this->binCounts_	= arma::conv_to<std::vector<u64>>::from(_binCounts);
 	}
 
 	template<typename _T>
@@ -226,19 +234,17 @@ public:
 
 		// get the histogram of counts
 		auto _binCounts		= arma::hist(_values, this->binEdges_);
-		this->binCounts_	= arma::conv_to<v_1d<u64>>::from(_binCounts);
+		this->binCounts_	= arma::conv_to<std::vector<u64>>::from(_binCounts);
 	}
 
-	template<>
-	void setHistogramCounts(const arma::Col<std::complex<double>>& _values, bool _setBins)
+	void setHistogramCounts(const arma::Col<std::complex<double>>& _values, bool _setBins = true)
 	{
 		// get the bin edges - those are determined by the minimum and maximum values
 		arma::Col<double> _valuesr = arma::real(_values);
 		this->setHistogramCounts(_valuesr, _setBins);
 	}
 
-	template<>
-	void setHistogramCounts(const arma::subview_col<std::complex<double>>& _values, bool _setBins)
+	void setHistogramCounts(const arma::subview_col<std::complex<double>>& _values, bool _setBins = true)
 	{
 		// get the bin edges - those are determined by the minimum and maximum values
 		arma::Col<double> _valuesr = arma::real(_values);
@@ -533,3 +539,5 @@ public:
 	}
 
 };
+
+#endif // !MATHS_STATISTICAL_H

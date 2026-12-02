@@ -1,7 +1,7 @@
-#include "../../src/algebra/lin_alg.h"
-#include "../../src/maths/maths.h"
-#include "../../src/common/str.h"
-#include "../../src/common/flog.h"
+#include "../../../src/algebra/lin_alg.h"
+#include "../../../src/maths/maths.h"
+#include "../../../src/common/str.h"
+#include "../../../src/common/flog.h"
 #include "armadillo"
 #include <cassert>
 #include <complex>
@@ -123,15 +123,6 @@ namespace algebra
         // the template specializations
         template void sym_ortho<double>(double a, double b, double& c, double& s, double& r);
         // #################################################################################################################################################
-    
-		namespace Preconditioners
-		{
-			// template specializations of the preconditioner class
-			template class Preconditioner<double, true>;
-			template class Preconditioner<std::complex<double>, true>;
-			template class Preconditioner<double, false>;
-			template class Preconditioner<std::complex<double>, false>;
-		};
 	};
 };
 

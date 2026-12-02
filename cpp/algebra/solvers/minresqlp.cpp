@@ -1,6 +1,5 @@
-#include "../../../src/lin_alg.h"
-#include "../../../src/flog.h"
-#include "../../../src/common.h"
+#include "../../../src/algebra/lin_alg.h"
+#include "../../../src/common/flog.h"
 #include <cmath>
 
 // #################################################################################################################################################
@@ -103,7 +102,7 @@ namespace algebra
 						// check if M is indefinite
 						if (algebra::real(_beta1) < 0.0)
 							_flag		= MINRES_QLP_FLAGS::INDEFINITE_PREC;
-						else if (EQP(algebra::real(_beta1), 0.0, MINNORM)) 						// if beta_k = 0			
+						else if (std::abs(algebra::real(_beta1)) <= MINNORM) 						// if beta_k = 0			
 							_flag 	= MINRES_QLP_FLAGS::VALUE_BETA_ZERO;						// beta_k = 0 - F and X are eigenvectors of (A - sigma*I)
 						else	
 							_beta1	= std::sqrt(_beta1);										// beta_k = sqrt(F'*inv(M)*F)
@@ -185,9 +184,9 @@ namespace algebra
 								// check if we already have the solution
 								if (k == 0)
 								{
-									if (EQP(algebra::real(_beta_k), 0.0, MINNORM))							// if beta_k = 0
+									if (std::abs(algebra::real(_beta_k)) <= MINNORM)							// if beta_k = 0
 									{
-										if (EQP(algebra::real(_alpha), 0, MINNORM)){
+										if (std::abs(algebra::real(_alpha)) <= MINNORM){
 											_flag 	= MINRES_QLP_FLAGS::SOLUTION_X_ZERO;					// X = 0 was found as F = 0 (beta_km1 = 0)
 											break;
 										}																	// if alpha_k = 0
@@ -538,7 +537,7 @@ namespace algebra
 						// check if M is indefinite
 						if (algebra::real(this->_beta1) < 0.0)
 							this->flag_		= (int)MINRES_QLP_FLAGS::INDEFINITE_PREC;
-						else if (EQP(algebra::real(this->_beta1), 0.0, MINNORM)) 						// if beta_k = 0			
+						else if (std::abs(algebra::real(this->_beta1)) <= MINNORM) 						// if beta_k = 0			
 							this->flag_ 	= (int)MINRES_QLP_FLAGS::VALUE_BETA_ZERO;					// beta_k = 0 - F and X are eigenvectors of (A - sigma*I)
 						else	
 							this->_beta1	= std::sqrt(this->_beta1);									// beta_k = sqrt(F'*inv(M)*F)
@@ -642,9 +641,9 @@ namespace algebra
 								// check if we already have the solution
 								if (k == 0)
 								{
-									if (EQP(algebra::real(_beta_k), 0.0, MINNORM))							// if beta_k = 0
+									if (std::abs(algebra::real(_beta_k)) <= MINNORM)							// if beta_k = 0
 									{
-										if (EQP(algebra::real(_alpha), 0, MINNORM)){
+										if (std::abs(algebra::real(_alpha)) <= MINNORM){
 											_flag 	= MINRES_QLP_FLAGS::SOLUTION_X_ZERO;					// X = 0 was found as F = 0 (beta_km1 = 0)
 											break;
 										}																	// if alpha_k = 0

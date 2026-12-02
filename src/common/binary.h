@@ -1,658 +1,394 @@
+/******************************************************************************
+ *
+ *  @file src/common/binary.h
+ *  @brief Bit-string helpers for basis states stored as integers or as site vectors.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *  @details Each operation is one generic template. Integer words use the
+ *  word-level primitives of bit_ops.h. Containers (std::vector, std::array,
+ *  arma::Col, ...) hold one site per element. Bit k counts from the right
+ *  (least significant bit). Container versions use the spin convention:
+ *  a site is +s or -s, and flipping a site changes its sign.
+ *
+ *  @copyright (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #pragma once
-
-/************************************
-* Defines the most general methods 
-* for binary representation numbers
-* manipulation for the simulation use
-************************************/
-
 #ifndef BINARY_H
 #define BINARY_H
 
-#ifndef COMMON_H
-#	include "../common.h"
-#endif
-
-// --- BIT ---
-#ifdef __has_include
-#	if __has_include(<bit>)
-#		include <bit>
-#   	define have_bit 1
-#	elif __has_include(<experimental/bit>)
-#		include <experimental/bit>
-#    	define have_bit 1
-#    	define experimental_bit
-#	else
-#		define have_bit 0
-#	endif
-#endif
-
-// #include <bit>
-#include <bitset>
+#include <complex>
+#include <concepts>
+#include <cstddef>
 #include <cstdint>
-#include <iostream>
+#include <iterator>
+#include <type_traits>
+#include <utility>
 
-// --------------------------------------------------------				SUPPRESS WARNINGS				--------------------------------------------------------
-#if defined(_MSC_VER)
-#define DISABLE_WARNING_PUSH								 __pragma(warning( push ))
-#define DISABLE_WARNING_POP									__pragma(warning( pop )) 
-#define DISABLE_WARNING(warningNumber)						__pragma(warning( disable : warningNumber ))
-
-#define DISABLE_OVERFLOW									DISABLE_WARNING(26451)
-#define DISABLE_WARNING_UNREFERENCED_FORMAL_PARAMETER		DISABLE_WARNING(4100)
-#define DISABLE_WARNING_UNREFERENCED_FUNCTION				DISABLE_WARNING(4505)
-// other warnings you want to deactivate...
-
-#elif defined(__GNUC__) || defined(__clang__)
-#define DO_PRAGMA(X) _Pragma(#X)
-#define DISABLE_WARNING_PUSH           DO_PRAGMA(GCC diagnostic push)
-#define DISABLE_WARNING_POP            DO_PRAGMA(GCC diagnostic pop) 
-#define DISABLE_WARNING(warningName)   DO_PRAGMA(GCC diagnostic ignored #warningName)
-
-#define DISABLE_OVERFLOW								 DISABLE_WARNING(-Wstrict-overflow)
-#define DISABLE_WARNING_UNREFERENCED_FORMAL_PARAMETER    DISABLE_WARNING(-Wunused-parameter)
-#define DISABLE_WARNING_UNREFERENCED_FUNCTION            DISABLE_WARNING(-Wunused-function)
-// other warnings you want to deactivate... 
-
-#else
-	// another compiler: intel,...
-#define DISABLE_WARNING_PUSH
-#define DISABLE_WARNING_POP
-#define DISABLE_WARNING_UNREFERENCED_FORMAL_PARAMETER
-#define DISABLE_WARNING_UNREFERENCED_FUNCTION
-// other warnings you want to deactivate... 
-#endif
-
-#define NO_OVERFLOW(X)\
-	DISABLE_WARNING_PUSH;\
-	DISABLE_OVERFLOW;\
-	X;\
-	DISABLE_WARNING_POP;
-
-//#include <mkl.h>
-DISABLE_WARNING_PUSH // include <armadillo> and suppress its warnings, cause developers suck
-
-// ########################################################				 Macros to generate the lookup table (at compile-time) 				########################################################
-
-#define R2(n) n, n + 2*64, n + 1*64, n + 3*64
-#define R4(n) R2(n), R2(n + 2*16), R2(n + 1*16), R2(n + 3*16)
-#define R6(n) R4(n), R4(n + 2*4 ), R4(n + 1*4 ), R4(n + 3*4 )
-#define REVERSE_BITS R6(0), R6(2), R6(1), R6(3)
-#define ULLPOW(k) 1ULL << k
-
-#define SPIN
-
-// use binary representation 0/1 instead of -1/1
-#ifdef USE_BINARY
-	#undef SPIN
-#endif
-
-#ifdef SPIN
-	#define INT_TO_BASE intToBaseSpin
-	#define BASE_TO_INT baseToIntSpin
-#else
-	#define INT_TO_BASE_BIT intToBase
-	#define BASE_TO_INT baseToInt
-#endif // SPIN
-
-// The macro `REVERSE_BITS` generates the table
-const ull lookup[256] = { REVERSE_BITS };
-
-// Vector containing powers of 2 from 2^0 to 2^(L-1) - after 32 lattice sites we need to handle it with vectors
-const v_1d<ull> BinaryPowers = { ULLPOW(0) , ULLPOW(1) , ULLPOW(2) , ULLPOW(3),
-								 ULLPOW(4) , ULLPOW(5) , ULLPOW(6) , ULLPOW(7),
-								 ULLPOW(8) , ULLPOW(9) , ULLPOW(10), ULLPOW(11),
-								 ULLPOW(12), ULLPOW(13), ULLPOW(14), ULLPOW(15),
-								 ULLPOW(16), ULLPOW(17), ULLPOW(18), ULLPOW(19),
-								 ULLPOW(20), ULLPOW(21), ULLPOW(22), ULLPOW(23),
-								 ULLPOW(24), ULLPOW(25), ULLPOW(26), ULLPOW(27),
-								 ULLPOW(28), ULLPOW(29), ULLPOW(30), ULLPOW(31),
-								 ULLPOW(32), ULLPOW(33), ULLPOW(34), ULLPOW(35),
-								 ULLPOW(36), ULLPOW(37), ULLPOW(38), ULLPOW(39)};
+#include "bit_ops.h"
 
 namespace Binary
 {
-	// ######################################################################################
+	// #########################################################################
+	// Concepts
+	// #########################################################################
 
-	template<typename _T>
-	static inline bool isPowOf2(_T x) { return (x != 0) && ((x & (x - 1)) == 0); }
+	/// Integer word that holds a bit string.
+	template<typename T>
+	concept BitWord = std::integral<T>;
 
-	// ###################################### HELPERS ######################################
+	/// Site container: any type that is not an integer and has a size.
+	template<typename T>
+	concept SiteContainer = (!std::integral<T>) && (
+		requires(const T& c) { c.size(); } ||
+		requires(const T& c) { c.n_elem; } ||
+		requires(const T& c) { std::size(c); });
 
+	// #########################################################################
+	// Container access helpers
+	// #########################################################################
+
+	/**
+	* @brief Number of elements of a container (size(), n_elem or std::size).
+	*/
 	template<typename Container>
-	constexpr std::size_t get_size(const Container& container)
+	[[nodiscard]] constexpr std::size_t get_size(const Container& container)
 	{
-		if constexpr (requires { container.size(); }) {
+		if constexpr (requires { container.size(); })
 			return container.size();
-		} else if constexpr (requires { container.n_elem; }) {
+		else if constexpr (requires { container.n_elem; })
 			return container.n_elem;
-		} else {
+		else
 			return std::size(container);
-		}
 	}
 
+	/**
+	* @brief Element access through [], () or at().
+	*/
 	template<typename Container>
-	constexpr decltype(auto) get_element(const Container& container, std::size_t index)
+	[[nodiscard]] constexpr decltype(auto) get_element(const Container& container, std::size_t index)
 	{
-		if constexpr (requires { container[index]; }) {
+		if constexpr (requires { container[index]; })
 			return container[index];
-		} else if constexpr (requires { container(index); }) {
+		else if constexpr (requires { container(index); })
 			return container(index);
-		} else {
+		else
 			return container.at(index);
-		}
 	}
 
+	/**
+	* @brief Element assignment through [], () or at().
+	*/
 	template<typename Container, typename Value>
 	constexpr void set_element(Container& container, std::size_t index, Value&& val)
 	{
-		if constexpr (requires { container[index] = std::forward<Value>(val); }) {
+		if constexpr (requires { container[index] = std::forward<Value>(val); })
 			container[index] = std::forward<Value>(val);
-		} else if constexpr (requires { container(index) = std::forward<Value>(val); }) {
+		else if constexpr (requires { container(index) = std::forward<Value>(val); })
 			container(index) = std::forward<Value>(val);
-		} else {
+		else
 			container.at(index) = std::forward<Value>(val);
-		}
 	}
 
-	// ###################################### CHECK BIT ######################################
+	// #########################################################################
+	// Single-bit tests and flips
+	// #########################################################################
 
-	template<typename _T>
-	typename std::enable_if<!std::is_arithmetic<_T>::value, bool>::type
-	check(const _T& n, const int k)	{ return get_element(n, k) > 0; };
-	
-	template<typename _T>
-	typename std::enable_if<std::is_arithmetic<_T>::value, bool>::type
-	check(const _T& n, const int k)	{ return static_cast<bool>(n & (_T(1) << k)); };
-
-	// ##################################### INT TO BASE #####################################
-
-	template<typename _T, class _VectorType, bool _customSpin = true>
-	typename std::enable_if<std::is_arithmetic<_T>::value, void>::type
-	int2base(const _T& n, _VectorType& _vec, double _spin = 1.0)
+	/**
+	* @brief Whether a word is a positive power of two.
+	*/
+	template<BitWord T>
+	[[nodiscard]] constexpr bool isPowOf2(T x) noexcept
 	{
-		auto _size = get_size(_vec);
-		for (int k = 0; k < _size; ++k)
+		return x > 0 && BitOps::has_single_bit_64(static_cast<uint64_t>(x));
+	}
+
+	/**
+	* @brief Check the k-th bit of a word (k counts from the right).
+	* @param n word
+	* @param k bit index in [0, 63]
+	* @param base local dimension: for base > 2 the k-th digit spans base / 2 bits and is returned as a number
+	*/
+	template<BitWord T>
+	[[nodiscard]] constexpr T checkBit(T n, int k, int base = 2) noexcept
+	{
+		if(base == 2)
+			return static_cast<T>((static_cast<uint64_t>(n) >> k) & 1u);
+		T val = 0;
+		T exp = 1;
+		for(int i = 0; i < base / 2; ++i)
 		{
-			set_element(_vec, k, Binary::check(n, k) ? _spin : -_spin);
+			val += checkBit(n, k + i) * exp;
+			exp *= 2;
 		}
-	}
-
-	template<typename _T, class _VectorType>
-	typename std::enable_if<std::is_arithmetic<_T>::value, void>::type
-	int2base(const _T& n, _VectorType& _vec)
-	{
-		auto _size = get_size(_vec);
-		for (int k = 0; k < _size; ++k)
-		{
-			set_element(_vec, k, Binary::check(n, k));
-		}
-	}
-
-	// ##################################### BASE TO INT #####################################
-
-	template<typename _T, class _VectorType, bool _customSpin = true>
-	typename std::enable_if<std::is_arithmetic<_T>::value, _T>::type
-	base2int(const _VectorType& _vec, double _spin = 1.0)
-	{
-		auto _size	=	get_size(_vec);
-		_T val		=	0;
-		for (int k = 0; k < _size; ++k)
-			val += static_cast<_T>((get_element(_vec, k) / _spin + 1.0) / 2.0) * BinaryPowers[k];
 		return val;
 	}
 
-	template<typename _T, class _VectorType>
-	typename std::enable_if<std::is_arithmetic<_T>::value, _T>::type
-	base2int(const _VectorType& _vec, double _spin)
-	{
-		auto _size	=	get_size(_vec);
-		_T val		=	0;
-		for (int k = 0; k < _size; ++k)
-			val		+=	static_cast<_T>(get_element(_vec, k)) * BinaryPowers[k];
-		return val;
-	}
-
-	// ##################################### FLIP ALL #####################################
-
-	template <typename _T = double>
-	typename std::enable_if<std::is_arithmetic<_T>::value, _T>::type
-	flipAll(const _T& n, const size_t L) { return BinaryPowers[L] - n - 1; };
-
-	template <typename _T>
-	typename std::enable_if<std::is_arithmetic<_T>::value, void>::type
-	flipAll(std::vector<_T>& vec, double spin = 1.0) {
-		for (auto& elem : vec) {
-#ifdef SPIN
-			elem *= -1;
-#else
-			elem = (elem == spin) ? 0 : spin;
-#endif
-		}
-	}
-
-	template <typename _T>
-	typename std::enable_if<std::is_arithmetic<_T>::value, void>::type
-	flipAll(arma::Col<_T>& vec, double spin = 1.0) {
-		for (auto& elem : vec) {
-#ifdef SPIN
-			elem *= -1;
-#else
-			elem = (elem == spin) ? 0 : spin;
-#endif
-		}
-	}
-
-	// ##################################### ROTATE LEFT #####################################
-
-
-
-	// ##################################### FLIP SINGLE BIT #####################################
-
-	template<typename _T>
-	typename std::enable_if<std::is_arithmetic<_T>::value, _T>::type
-	flip(const _T& n, const int k) { return Binary::check(n, k) ? (_T(n) - (_T)BinaryPowers[k]) : (n + BinaryPowers[k]); };
-
-	// ################################## REVERSE ALL BITS ###################################
-
-	/*
-	* @brief Function that calculates the bit reverse, note that 64 bit representation
-	* is now taken and one has to be sure that it doesn't exceede it (which it doesn't, we sure)
-	* @param L We need to know how many bits does the number really take because the function can take up to 64
-	* @returns number with reversed bits moved to be maximally of size L again
+	/**
+	* @brief Check a site of a container: true when the element is positive.
 	*/
-	template <typename _T = u64>
-	typename std::enable_if<std::is_arithmetic<_T>::value, _T>::type
-	rev(const _T& n, size_t L) 
+	template<SiteContainer C>
+	[[nodiscard]] constexpr bool checkBit(const C& n, int k)
 	{
-		_T _rev = (lookup[n & 0xffULL] << 56)	|				// consider the first 8 bits
-			(lookup[(n >> 8) & 0xffULL] << 48)	|				// consider the next 8 bits
-			(lookup[(n >> 16) & 0xffULL] << 40) |				// consider the next 8 bits
-			(lookup[(n >> 24) & 0xffULL] << 32) |				// consider the next 8 bits
-			(lookup[(n >> 32) & 0xffULL] << 24) |				// consider the next 8 bits
-			(lookup[(n >> 40) & 0xffULL] << 16) |				// consider the next 8 bits
-			(lookup[(n >> 48) & 0xffULL] << 8)	|				// consider the next 8 bits
-			(lookup[(n >> 54) & 0xffULL]);						// consider last 8 bits
-		return (_rev >> (64 - L));								// get back to the original maximal number
+		return get_element(n, k) > 0;
 	}
 
-	// #################################### EXTRACT BITS #####################################
-
-	/*
-	* @brief Extracts the leftmost _sizeL bits from the number n according to the mask. Then it creates an integer out of it.
+	/**
+	* @brief Flip the k-th bit of a word.
 	*/
-	template<size_t _size, typename _T, bool _left = true>
-	typename std::enable_if<std::is_arithmetic<_T>::value, _T>::type
-	extract_ord(const _T& n, const _T& _sizeL)
+	template<BitWord T>
+	[[nodiscard]] constexpr T flip(T n, int k) noexcept
 	{
-		return n >> (_size - _sizeL);
+		return static_cast<T>(static_cast<uint64_t>(n) ^ (uint64_t(1) << k));
 	}
 
-	template<size_t _size, typename _T>
-	typename std::enable_if<std::is_arithmetic<_T>::value, _T>::type
-	extract_ord(const _T& n, const _T& _sizeR)
-	{
-		return n & (BinaryPowers[_sizeR] - 1);
-	}
-
-	/*
-	* @brief Extracts the bits from the number n according to the mask. Then it creates an integer out of it.
-	* The mask gives the positions of the bits to be extracted. The bits are extracted from the right to the left.
-	* This looks at the integer state and extracts the bits according to the mask. After that, it creates a new integer
-	* out of the extracted bits (2^0 * bit_0 + 2^1 * bit_1 + ... + 2^(size - 1) * bit_(size - 1)).
-	* @param n Number from which the bits shall be extracted
-	* @param _mask Mask for the extraction
-	* @returns The extracted number
+	/**
+	* @brief Flip site k of a container in place (sign change).
 	*/
-	template<typename _T>
-	typename std::enable_if<std::is_arithmetic<_T>::value, _T>::type
-	extract(const _T& n, u64 _mask)
+	template<SiteContainer C>
+	constexpr void flip(C& n, int k)
 	{
-		_T _res			= 0;
-		uint _pos_mask	= 0;
-		uint _pos_res	= 0;
+		set_element(n, k, get_element(n, k) * -1);
+	}
 
-		// go through mask elements
-		while (_mask)
+	// #########################################################################
+	// Flip all
+	// #########################################################################
+
+	/**
+	* @brief Flip the lowest L bits of a word.
+	*/
+	template<BitWord T>
+	[[nodiscard]] constexpr T flipAll(T n, int L) noexcept
+	{
+		return static_cast<T>(static_cast<uint64_t>(n) ^ BitOps::low_mask_64(static_cast<std::size_t>(L)));
+	}
+
+	/**
+	* @brief Flip every site of a container in place (sign change).
+	*/
+	template<SiteContainer C>
+	constexpr void flipAll(C& n)
+	{
+		const auto size = get_size(n);
+		for(std::size_t i = 0; i < size; ++i)
+			set_element(n, i, get_element(n, i) * -1);
+	}
+
+	// #########################################################################
+	// Reversal and rotation
+	// #########################################################################
+
+	/**
+	* @brief Reverse the lowest L bits of a word.
+	* @param n word
+	* @param L number of active bits (1 <= L <= 64)
+	* @param base local dimension: the window width is L * (base / 2) bits
+	*/
+	template<BitWord T>
+	[[nodiscard]] constexpr T revBits(T n, int L, int base = 2) noexcept
+	{
+		return static_cast<T>(BitOps::reverse_bits_64(static_cast<uint64_t>(n), static_cast<std::size_t>(L * (base / 2))));
+	}
+
+	/**
+	* @brief Reverse the order of the sites of a container in place.
+	*/
+	template<SiteContainer C>
+	constexpr void revBits(C& n)
+	{
+		const auto size = get_size(n);
+		for(std::size_t i = 0; i < size / 2; ++i)
 		{
-			// extract the least significant bit
-			if (_mask & 1)
-			{
-				_res		|= ((n >> _pos_mask) & 1) << _pos_res;
-				_pos_res	+= 1;
-			}
-			_mask		>>= 1;
-			_pos_mask	+=	1;
+			auto val1 = get_element(n, i);
+			auto val2 = get_element(n, size - 1 - i);
+			set_element(n, i, val2);
+			set_element(n, size - 1 - i, val1);
 		}
-		return _res;
 	}
 
-	/*
-	* @brief Prepare the mask for the extraction of bits
-	* @param _vec Vector of bit positions to extract. Positions are counted from 0 to maximal value (should be 63). 
-	* Indices are counted from 0. 
-	* @returns The mask for the extraction
+	/**
+	* @brief Rotate the lowest L bits of a word by one site toward higher bits.
+	* @param base local dimension: the rotation shifts by base / 2 bits
 	*/
-	template<typename _T, class _VectorType, bool _Inv = false>
-	typename std::enable_if<std::is_arithmetic<_T>::value, _T>::type
-	prepareMask(_VectorType& _vec, size_t _size)
+	template<BitWord T>
+	[[nodiscard]] constexpr T rotateLeft(T n, int L, int base = 2) noexcept
 	{
-		_T _mask = 0;
-		for (const auto& _pos : _vec)
-			_mask |= 1 << (_size - 1 - _pos);
-		return _mask;
+		return static_cast<T>(BitOps::rotate_left_64(static_cast<uint64_t>(n), static_cast<std::size_t>(L),
+			static_cast<std::size_t>(base / 2)));
 	}
 
-	template<typename _T, class _VectorType>
-	typename std::enable_if<std::is_arithmetic<_T>::value, _T>::type
-	prepareMask(_VectorType& _vec, size_t _size)
+	// #########################################################################
+	// Word <-> site vector conversions
+	// #########################################################################
+
+	/**
+	* @brief Write the digits of a word into a container (0/1 for base 2, digits otherwise).
+	*/
+	template<BitWord T, typename Container>
+	constexpr void intToBase(T idx, Container& vec, int base = 2)
 	{
-		return Binary::flipAll(prepareMask<_T, _VectorType, false>(_vec, _size), _size);
-	}
-};
-
-using Binary::get_size;
-using Binary::get_element;
-using Binary::set_element;
-
-// ########################################################				 binary search				 ########################################################
-
-// ---------------------------------- check bit ----------------------------------
-
-/*
-* @brief Check the k'th bit
-* @param n Number on which the bit shall be checked
-* @param k Number of bit (from 0 to 63) - count from right!!!
-* @returns Bool on if the bit is set or not
-*/
-inline bool checkBit(ull n, int k)
-{
-	return static_cast<bool>(n & (ull(1) << k));
-}
-
-inline bool checkBit(ull n, int k, int base) {
-	if (base == 2)
-		return checkBit(n, k);
-	// iterate more than 1 bit to get the real number at that position
-	ull val = 0;
-	ull exp = 1;
-	for (auto i = 0; i < base / 2; i++) {
-		val += checkBit(n, k + i) * exp;	
-		exp *= 2;
-	}
-	return val;
-}
-
-template<typename Container>
-typename std::enable_if<!std::is_arithmetic<Container>::value, bool>::type
-inline checkBit(const Container& n, uint L) {
-	return get_element(n, L) > 0;
-}
-
-// ########################################################  				  transformations   				 ########################################################
-
-template<typename _T1, typename Container>
-inline void intToBase(_T1 idx, Container& vec, float _spin = 1.0) {
-	const auto size = get_size(vec);
-	for (std::size_t k = 0; k < size; k++)
-		set_element(vec, k, checkBit(idx, k));
-}
-
-template<typename _T1, typename Container>
-inline void intToBaseSpin(_T1 idx, Container& vec, float _spin = 1.0) {
-	const auto size = get_size(vec);
-	for (std::size_t k = 0; k < size; k++)
-		set_element(vec, k, checkBit(idx, k) ? _spin : -_spin);
-}
-
-/*
-* @brief Translates the integer to a vector in a given base (with bitwise check)
-* @param idx index (integer) of a state
-* @param vec vector to be transformed onto
-* @param base base of the int
-*/
-template<typename _T1, typename Container>
-inline void intToBase(_T1 idx, Container& vec, int base) {
-	if (base == 2)
-		INT_TO_BASE(idx, vec);
-	else
-	{
-		auto iter = 0;
-		while (idx) {
+		if(base == 2)
+		{
+			const auto size = get_size(vec);
+			for(std::size_t k = 0; k < size; ++k)
+				set_element(vec, k, checkBit(idx, static_cast<int>(k)));
+			return;
+		}
+		std::size_t iter = 0;
+		while(idx)
+		{
 			set_element(vec, iter++, idx % base);
 			idx /= base;
 		}
 	}
-}
 
-// ########################################################  				  base change
-
-template <typename _T1, typename Container>
-inline _T1 baseToInt(const Container& vec, float _spin = 1.0) {
-	const auto size = get_size(vec);
-	_T1 val = 0;
-	for (std::size_t k = 0; k < size; k++)
-		val += static_cast<_T1>(get_element(vec, k)) * BinaryPowers[k];
-	return val;
-}
-
-template <typename _T1, typename Container>
-inline _T1 baseToIntSpin(const Container& vec, float _spin = 1.0) {
-	const auto size = get_size(vec);
-	_T1 val = 0;
-	for (std::size_t k = 0; k < size; k++)
-		val += static_cast<_T1>((get_element(vec, k) / _spin + 1.0) / 2.0) * BinaryPowers[k];
-	return val;
-}
-
-/*
-*@brief Conversion from base vector to an integer
-*@param vec container
-*@param base base to covert to
-*@returns unsigned long long integer
-*/
-template <typename _T1, typename Container>
-inline _T1 baseToInt(const Container& vec, int base) {
-	if (base == 2)
-		return BASE_TO_INT(vec);
-
-	const auto size = get_size(vec);
-	_T1 val = 0;
-	_T1 exp = 1;
-	for (std::size_t k = 0; k < size; k++) {
-		val += static_cast<_T1>(get_element(vec, size - 1 - k)) * exp;
-		exp *= base;
+	/**
+	* @brief Write a word into a container in the spin convention (+spin for a set bit, -spin otherwise).
+	*/
+	template<BitWord T, typename Container>
+	constexpr void intToBaseSpin(T idx, Container& vec, double spin = 1.0)
+	{
+		const auto size = get_size(vec);
+		for(std::size_t k = 0; k < size; ++k)
+			set_element(vec, k, checkBit(idx, static_cast<int>(k)) ? spin : -spin);
 	}
-	return val;
-}
 
-// ########################################################   				 for states operation   				 ########################################################
-
-template<typename Container1, typename Container2>
-inline auto cdotm(const Container1& lv, const Container2& rv) {
-	using ResultType = std::decay_t<decltype(get_element(lv, 0) * get_element(rv, 0))>;
-	ResultType acc = 0;
-	const auto size = get_size(lv);
-	for (std::size_t i = 0; i < size; i++)
-		acc += std::conj(get_element(lv, i)) * get_element(rv, i);
-	return acc;
-}
-
-template<typename Container1, typename Container2>
-inline auto dotm(const Container1& lv, const Container2& rv) {
-	using ResultType = std::decay_t<decltype(get_element(lv, 0) * get_element(rv, 0))>;
-	ResultType acc = 0;
-	const auto size = get_size(lv);
-	for (std::size_t i = 0; i < size; i++)
-		acc += get_element(lv, i) * get_element(rv, i);
-	return acc;
-}
-
-// ########################################################    				 manipulations   				  ########################################################
-
-// ---------------------------------- rotate ----------------------------------
-
-/*
-*@brief Rotates the binary representation of the input decimal number by one left shift
-*@param n number to rotate
-*@returns rotated number
-*/
-template <typename _T>
-requires std::is_integral_v<_T>
-inline _T rotateLeft(_T n, uint L) {
-	_T maxPower = BinaryPowers[uint(L - 1)];
-	return (n >= maxPower) ? (((int64_t)n - (int64_t)maxPower) * 2 + 1) : n * 2;
-}
-
-template <typename _T>
-requires std::is_integral_v<_T>
-inline _T rotateLeft(_T n, uint L, int base) {
-	_T val = rotateLeft(n, L);
-	for (int i = 0; i < base / 2 - 1; i++)
-		val = rotateLeft(val, L);
-	return val;
-}
-
-template<typename Container>
-requires (!std::is_integral_v<Container>)
-inline void rotateLeft(Container& n, uint m) {
-}
-
-template<typename Container>
-requires (!std::is_integral_v<Container>)
-inline Container rotateLeft(const Container& n, uint m, int placeholder) {
-	Container tmp = n;
-	return tmp;
-}
-
-// ---------------------------------- flip all bits ----------------------------------
-
-/*
-*@brief Flip the bits in the number. The flipping is done via substracting the maximal number we can get for a given bitnumber
-*@param n number to be flipped
-*@param maxBinaryNum maximal power of 2 for given bit number(maximal length is 64 for ULL)
-*@returns flipped number
-*/
-template <typename _T>
-requires std::is_integral_v<_T>
-inline _T flipAll(_T n, int L) {
-	return BinaryPowers[L] - n - 1;
-}
-
-template <typename Container>
-requires (!std::is_integral_v<Container>)
-inline Container flipAll(const Container& n, int placeholder) {
-	Container tmp = n;
-	const auto size = get_size(tmp);
-	for (std::size_t i = 0; i < size; i++) {
-#ifdef SPIN
-		set_element(tmp, i, get_element(tmp, i) * -1);
-#else 
-		set_element(tmp, i, (get_element(tmp, i) == 1) ? 0 : 1);
-#endif
+	/**
+	* @brief Build a word from a container of 0/1 digits (base 2) or digits (base > 2, most significant first).
+	*/
+	template<BitWord T, typename Container>
+	[[nodiscard]] constexpr T baseToInt(const Container& vec, int base = 2)
+	{
+		const auto size = get_size(vec);
+		T val = 0;
+		if(base == 2)
+		{
+			for(std::size_t k = 0; k < size; ++k)
+				val += static_cast<T>(get_element(vec, k)) * (T(1) << k);
+			return val;
+		}
+		T exp = 1;
+		for(std::size_t k = 0; k < size; ++k)
+		{
+			val += static_cast<T>(get_element(vec, size - 1 - k)) * exp;
+			exp *= base;
+		}
+		return val;
 	}
-	return tmp;
-}
 
-template <typename Container>
-inline void flipAll(Container& n) {
-	const auto size = get_size(n);
-	for (std::size_t i = 0; i < size; i++) {
-#ifdef SPIN
-		set_element(n, i, get_element(n, i) * -1);
-#else 
-		set_element(n, i, (get_element(n, i) == 1) ? 0 : 1);
-#endif
+	/**
+	* @brief Build a word from a container in the spin convention (+spin is a set bit).
+	*/
+	template<BitWord T, typename Container>
+	[[nodiscard]] constexpr T baseToIntSpin(const Container& vec, double spin = 1.0)
+	{
+		const auto size = get_size(vec);
+		T val = 0;
+		for(std::size_t k = 0; k < size; ++k)
+			val += static_cast<T>((get_element(vec, k) / spin + 1.0) / 2.0) * (T(1) << k);
+		return val;
 	}
-}
 
-// ---------------------------------- flip single bit ----------------------------------
+	// #########################################################################
+	// Bit extraction
+	// #########################################################################
 
-/*
-*@brief Flip the bit on k'th site and return the number it belongs to. The bit is checked from right to left!
-*@param n number to be checked
-*@param k k'th site for flip to be checked
-*@returns number with k'th bit from the right flipped
-*/
-template <typename _T>
-requires std::is_integral_v<_T>
-inline _T flip(_T n, int k) {
-	return checkBit(n, k) ? (_T(n) - (_T)BinaryPowers[k]) : (n + BinaryPowers[k]);
-}
-
-template<typename Container>
-requires (!std::is_integral_v<Container>)
-inline Container flip(const Container& n, int k, float _spin = 1.0) {
-	auto tmp = n;
-#ifdef SPIN
-	set_element(tmp, k, get_element(tmp, k) * -1.0);
-#else 
-	set_element(tmp, k, (get_element(tmp, k) == _spin) ? 0 : _spin);
-#endif
-	return tmp;
-}
-
-template<typename Container>
-requires (!std::is_integral_v<Container>)
-inline void flip(Container& n, int k, int placeholder, float _spin = 1.0) {
-#ifdef SPIN
-	set_element(n, k, get_element(n, k) * -1.0);
-#else 
-	set_element(n, k, (get_element(n, k) > 0) ? 0.0 : 1.0);
-#endif
-}
-
-// ---------------------------------- revelse all bits ----------------------------------
-
-/*
-* @brief Function that calculates the bit reverse, note that 64 bit representation
-* is now taken and one has to be sure that it doesn't exceede it (which it doesn't, we sure)
-* @param L We need to know how many bits does the number really take because the function can take up to 64
-* @returns number with reversed bits moved to be maximally of size L again
-*/
-template <typename _T>
-requires std::is_integral_v<_T>
-inline _T revBits(_T n, int L, int base = 2) {
-	_T rev = (lookup[n & 0xffULL] << 56)	|				// consider the first 8 bits
-		(lookup[(n >> 8) & 0xffULL] << 48)	|				// consider the next 8 bits
-		(lookup[(n >> 16) & 0xffULL] << 40) |				// consider the next 8 bits
-		(lookup[(n >> 24) & 0xffULL] << 32) |				// consider the next 8 bits
-		(lookup[(n >> 32) & 0xffULL] << 24) |				// consider the next 8 bits
-		(lookup[(n >> 40) & 0xffULL] << 16) |				// consider the next 8 bits
-		(lookup[(n >> 48) & 0xffULL] << 8)	|				// consider the next 8 bits
-		(lookup[(n >> 54) & 0xffULL]);						// consider last 8 bits
-	return (rev >> (64 - L * (base / 2)));					// get back to the original maximal number
-}
-
-template <typename Container>
-requires (!std::is_integral_v<Container>)
-inline Container revBits(const Container& n, int placeholder) {
-	Container tmp = n;
-	const auto size = get_size(tmp);
-	for(std::size_t i = 0; i < size / 2; ++i) {
-		auto val1 = get_element(tmp, i);
-		auto val2 = get_element(tmp, size - 1 - i);
-		set_element(tmp, i, val2);
-		set_element(tmp, size - 1 - i, val1);
+	/**
+	* @brief Highest `count` bits of a size-bit word, as a number.
+	*/
+	template<BitWord T>
+	[[nodiscard]] constexpr T extractHigh(T n, std::size_t size, std::size_t count) noexcept
+	{
+		return static_cast<T>(static_cast<uint64_t>(n) >> (size - count));
 	}
-	return tmp;
-}
 
-template <typename Container>
-requires (!std::is_integral_v<Container>)
-inline void revBits(Container& n) {
-	const auto size = get_size(n);
-	for(std::size_t i = 0; i < size / 2; ++i) {
-		auto val1 = get_element(n, i);
-		auto val2 = get_element(n, size - 1 - i);
-		set_element(n, i, val2);
-		set_element(n, size - 1 - i, val1);
+	/**
+	* @brief Lowest `count` bits of a word, as a number.
+	*/
+	template<BitWord T>
+	[[nodiscard]] constexpr T extractLow(T n, std::size_t count) noexcept
+	{
+		return static_cast<T>(static_cast<uint64_t>(n) & BitOps::low_mask_64(count));
 	}
-}
 
-template <typename Container>
-inline Container reverseBitsV(const Container& n, int L) {
-	return revBits(n, 0);
-}
+	/**
+	* @brief Gather the bits of n selected by a mask into a compact number.
+	* The selected bits keep their order: the lowest selected bit becomes bit 0.
+	* @param n word
+	* @param mask positions of the bits to extract
+	*/
+	template<BitWord T>
+	[[nodiscard]] constexpr T extract(T n, uint64_t mask) noexcept
+	{
+		T res = 0;
+		unsigned pos_mask = 0;
+		unsigned pos_res = 0;
+		while(mask)
+		{
+			if(mask & 1)
+			{
+				res |= static_cast<T>(((static_cast<uint64_t>(n) >> pos_mask) & 1u) << pos_res);
+				++pos_res;
+			}
+			mask >>= 1;
+			++pos_mask;
+		}
+		return res;
+	}
 
-#endif
+	/**
+	* @brief Mask for extract(): position p of the container sets bit (size - 1 - p).
+	* @param positions container of site positions in [0, size)
+	* @param size number of sites
+	*/
+	template<BitWord T, typename Container>
+	[[nodiscard]] constexpr T prepareMask(const Container& positions, std::size_t size) noexcept
+	{
+		T mask = 0;
+		for(const auto& pos : positions)
+			mask |= static_cast<T>(T(1) << (size - 1 - pos));
+		return mask;
+	}
+
+	// #########################################################################
+	// Products of site vectors
+	// #########################################################################
+
+	/**
+	* @brief Conjugated dot product sum_i conj(l_i) r_i.
+	*/
+	template<SiteContainer C1, SiteContainer C2>
+	[[nodiscard]] constexpr auto cdotm(const C1& lv, const C2& rv)
+	{
+		using Result = std::decay_t<decltype(get_element(lv, 0) * get_element(rv, 0))>;
+		Result acc = 0;
+		const auto size = get_size(lv);
+		for(std::size_t i = 0; i < size; ++i)
+			acc += std::conj(get_element(lv, i)) * get_element(rv, i);
+		return acc;
+	}
+
+	/**
+	* @brief Dot product sum_i l_i r_i.
+	*/
+	template<SiteContainer C1, SiteContainer C2>
+	[[nodiscard]] constexpr auto dotm(const C1& lv, const C2& rv)
+	{
+		using Result = std::decay_t<decltype(get_element(lv, 0) * get_element(rv, 0))>;
+		Result acc = 0;
+		const auto size = get_size(lv);
+		for(std::size_t i = 0; i < size; ++i)
+			acc += get_element(lv, i) * get_element(rv, i);
+		return acc;
+	}
+} // namespace Binary
+
+#endif // !BINARY_H
+
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

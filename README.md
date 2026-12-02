@@ -93,6 +93,20 @@ delete-one-bin formula. `jackknife(samples, estimator)` is provided for simple
 nonlinear estimators; it materializes replicas and is intended for modest data
 sets rather than sweep hot paths.
 
+#### Headers included on demand
+
+These headers are not pulled in by `common.h`. Include them directly. Each one
+compiles on its own.
+
+| Header | Content | Needs |
+| --- | --- | --- |
+| `common/binary.h` | bit strings as integer words or site containers | STL |
+| `common/containers.h` | aggregator of `common/containers/*.h` (zip, vector helpers, states, data container) | Armadillo |
+| `maths/statistical.h` | histograms and sample measures on Armadillo columns | Armadillo |
+| `maths/vector_statistics.h` | mean, variance, frequency map, combinations of `std::vector` | Armadillo |
+| `algebra/diagonalizers.h` | dense diagonalization front end | Armadillo |
+| `common/hdf5_manager.h` | named matrix collections in one HDF5 file | Armadillo and HDF5 (`GENUTILS_HAS_HDF5`); empty otherwise |
+
 #### Backends are optional features
 
 All third-party backends are optional and selected by CMake feature flags;
