@@ -226,6 +226,11 @@ if(BUILD_TESTING)
         target_link_libraries(genutils_solvers_tests PRIVATE genutils::genutils)
         add_test(NAME genutils.solvers COMMAND genutils_solvers_tests)
 
+        # Monte Carlo reseeding, block means and matrix variance
+        add_executable(genutils_montecarlo_tests tests/montecarlo_test.cpp)
+        target_link_libraries(genutils_montecarlo_tests PRIVATE genutils::genutils)
+        add_test(NAME genutils.montecarlo COMMAND genutils_montecarlo_tests)
+
         # lattice geometry, boundary flux, k space and regions
         add_executable(genutils_lattices_tests tests/lattices_test.cpp)
         target_link_libraries(genutils_lattices_tests PRIVATE genutils::genutils)

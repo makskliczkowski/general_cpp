@@ -143,9 +143,9 @@ namespace MonteCarlo
             sumSquareBlockMeans     += blockMean * blockMean;
         }
 
-        *_mean = sumBlockMeans * invBlockSize;              // Calculate the overall mean
-        if (_std) {                                         // Calculate the standard deviation of block means, if requested
-            _T _var = (sumSquareBlockMeans * invBlockSize) - (*_mean) * (*_mean);
+        *_mean = sumBlockMeans / (double)_nBlocks;          // Calculate the overall mean
+        if (_std) {                                         // Calculate the sample standard deviation of block means (as the arma overload), if requested
+            _T _var = _nBlocks > 1 ? (sumSquareBlockMeans - (double)_nBlocks * (*_mean) * (*_mean)) / (double)(_nBlocks - 1) : _T(0.0);
             *_std   = std::sqrt(_var);
         }
     }

@@ -38,7 +38,7 @@ template <typename _T, typename _stateType, typename _CT>
 void MonteCarlo::MonteCarloSolver<_T, _stateType, _CT>::resetRandom(size_t _seed)
 {
     if (this->ran_) 
-        this->ran_->seedInit(_seed);
+        this->ran_->newSeed(_seed);
     else
         this->ran_ = std::make_shared<randomGen>(_seed);
 }
@@ -46,6 +46,9 @@ void MonteCarlo::MonteCarloSolver<_T, _stateType, _CT>::resetRandom(size_t _seed
 template void MonteCarlo::MonteCarloSolver<double, arma::Col<double>, arma::Mat<double>>::resetRandom(size_t);
 template void MonteCarlo::MonteCarloSolver<float, arma::Col<float>, arma::Mat<float>>::resetRandom(size_t);
 template void MonteCarlo::MonteCarloSolver<std::complex<double>, arma::Col<std::complex<double>>, arma::Mat<std::complex<double>>>::resetRandom(size_t);
+template void MonteCarlo::MonteCarloSolver<double, double, arma::Col<double>>::resetRandom(size_t);
+template void MonteCarlo::MonteCarloSolver<float, float, arma::Col<float>>::resetRandom(size_t);
+template void MonteCarlo::MonteCarloSolver<std::complex<double>, std::complex<double>, arma::Col<std::complex<double>>>::resetRandom(size_t);
 // mix
 template void MonteCarlo::MonteCarloSolver<double, arma::Col<double>, arma::Mat<float>>::resetRandom(size_t);
 template void MonteCarlo::MonteCarloSolver<float, arma::Col<float>, arma::Mat<double>>::resetRandom(size_t);

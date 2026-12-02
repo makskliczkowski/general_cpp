@@ -88,7 +88,7 @@ namespace Vectors
     {
         if (_v.empty())
             return arma::Mat<_T>(1, 1, arma::fill::zeros);
-        arma::Mat<_T> _out = arma::Mat<_T>(_v[0].n_rows, _v[1].n_cols, arma::fill::zeros);
+        arma::Mat<_T> _out = arma::Mat<_T>(_v[0].n_rows, _v[0].n_cols, arma::fill::zeros);
         arma::Mat<_T> _mean= Vectors::mean<_T>(_v);
         for (uint i = 0; i < _v.size(); i++)
             _out += _v[i] * _v[i];
