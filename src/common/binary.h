@@ -55,12 +55,18 @@ namespace Binary
     template<typename Container>
     [[nodiscard]] constexpr std::size_t get_size(const Container& container)
     {
-        if constexpr (requires { container.size(); })
+        if constexpr(requires { container.size(); })
+        {
             return container.size();
-        else if constexpr (requires { container.n_elem; })
+        }
+        else if constexpr(requires { container.n_elem; })
+        {
             return container.n_elem;
+        }
         else
+        {
             return std::size(container);
+        }
     }
 
     /**
@@ -69,12 +75,18 @@ namespace Binary
     template<typename Container>
     [[nodiscard]] constexpr decltype(auto) get_element(const Container& container, std::size_t index)
     {
-        if constexpr (requires { container[index]; })
+        if constexpr(requires { container[index]; })
+        {
             return container[index];
-        else if constexpr (requires { container(index); })
+        }
+        else if constexpr(requires { container(index); })
+        {
             return container(index);
+        }
         else
+        {
             return container.at(index);
+        }
     }
 
     /**
@@ -83,12 +95,18 @@ namespace Binary
     template<typename Container, typename Value>
     constexpr void set_element(Container& container, std::size_t index, Value&& val)
     {
-        if constexpr (requires { container[index] = std::forward<Value>(val); })
+        if constexpr(requires { container[index] = std::forward<Value>(val); })
+        {
             container[index] = std::forward<Value>(val);
-        else if constexpr (requires { container(index) = std::forward<Value>(val); })
+        }
+        else if constexpr(requires { container(index) = std::forward<Value>(val); })
+        {
             container(index) = std::forward<Value>(val);
+        }
         else
+        {
             container.at(index) = std::forward<Value>(val);
+        }
     }
 
     // #########################################################################
@@ -114,7 +132,9 @@ namespace Binary
     [[nodiscard]] constexpr T checkBit(T n, int k, int base = 2) noexcept
     {
         if(base == 2)
+        {
             return static_cast<T>((static_cast<uint64_t>(n) >> k) & 1u);
+        }
         T val = 0;
         T exp = 1;
         for(int i = 0; i < base / 2; ++i)
@@ -173,7 +193,9 @@ namespace Binary
     {
         const auto size = get_size(n);
         for(std::size_t i = 0; i < size; ++i)
+        {
             set_element(n, i, get_element(n, i) * -1);
+        }
     }
 
     // #########################################################################
@@ -233,7 +255,9 @@ namespace Binary
         {
             const auto size = get_size(vec);
             for(std::size_t k = 0; k < size; ++k)
+            {
                 set_element(vec, k, checkBit(idx, static_cast<int>(k)));
+            }
             return;
         }
         std::size_t iter = 0;
@@ -252,7 +276,9 @@ namespace Binary
     {
         const auto size = get_size(vec);
         for(std::size_t k = 0; k < size; ++k)
+        {
             set_element(vec, k, checkBit(idx, static_cast<int>(k)) ? spin : -spin);
+        }
     }
 
     /**
@@ -266,7 +292,9 @@ namespace Binary
         if(base == 2)
         {
             for(std::size_t k = 0; k < size; ++k)
+            {
                 val += static_cast<T>(get_element(vec, k)) * (T(1) << k);
+            }
             return val;
         }
         T exp = 1;
@@ -287,7 +315,9 @@ namespace Binary
         const auto size = get_size(vec);
         T val = 0;
         for(std::size_t k = 0; k < size; ++k)
+        {
             val += static_cast<T>((get_element(vec, k) / spin + 1.0) / 2.0) * (T(1) << k);
+        }
         return val;
     }
 
@@ -348,7 +378,9 @@ namespace Binary
     {
         T mask = 0;
         for(const auto& pos : positions)
+        {
             mask |= static_cast<T>(T(1) << (size - 1 - pos));
+        }
         return mask;
     }
 
@@ -366,7 +398,9 @@ namespace Binary
         Result acc = 0;
         const auto size = get_size(lv);
         for(std::size_t i = 0; i < size; ++i)
+        {
             acc += std::conj(get_element(lv, i)) * get_element(rv, i);
+        }
         return acc;
     }
 
@@ -380,11 +414,13 @@ namespace Binary
         Result acc = 0;
         const auto size = get_size(lv);
         for(std::size_t i = 0; i < size; ++i)
+        {
             acc += get_element(lv, i) * get_element(rv, i);
+        }
         return acc;
     }
 } // namespace Binary
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

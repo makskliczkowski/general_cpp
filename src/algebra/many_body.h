@@ -128,7 +128,9 @@ template<typename MatrixType>
     using ElementType = typename MatrixType::elem_type;
     const auto n = M.n_rows;
     if(n == 0)
+    {
         return ElementType{1.0};
+    }
 
     ElementType total = ElementType{0.0};
     const auto limit = 1U << n;
@@ -188,9 +190,13 @@ template<typename MatrixType>
     using ElementType = typename MatrixType::elem_type;
     const auto N = A_in.n_rows;
     if(N == 0)
+    {
         return ElementType{1.0};
+    }
     if(N % 2 != 0)
+    {
         return ElementType{0.0};
+    }
 
     MatrixType A = A_in;
     ElementType pfaffian_val = ElementType{1.0};
@@ -272,7 +278,9 @@ template<typename MatrixType>
 {
     using ElementType = typename MatrixType::elem_type;
     if(mask == 0)
+    {
         return ElementType{1.0};
+    }
 
     std::uint32_t lsb = mask & (-static_cast<int>(mask));
     std::size_t i = 0;

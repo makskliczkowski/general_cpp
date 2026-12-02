@@ -41,7 +41,9 @@ template <typename Container, typename T>
                                             double tolerance = kSearchTolerance)
 {
     if(std::empty(arr) || low > high || high >= std::size(arr))
+    {
         return -1;
+    }
 
     auto first  = std::begin(arr) + low;
     auto last   = std::begin(arr) + high + 1;
@@ -50,13 +52,17 @@ template <typename Container, typename T>
     {
         auto it = std::lower_bound(first, last, elem - tolerance);
         if(it != last && std::abs(*it - elem) <= tolerance)
+        {
             return std::distance(std::begin(arr), it);
+        }
     }
     else
     {
         auto it = std::lower_bound(first, last, elem);
         if(it != last && *it == elem)
+        {
             return std::distance(std::begin(arr), it);
+        }
     }
     return -1;
 }
@@ -72,10 +78,12 @@ template <typename Container, typename T>
 [[nodiscard]] inline long long binarySearch(const Container& arr, const T& elem, double tolerance = kSearchTolerance)
 {
     if(std::empty(arr))
+    {
         return -1;
+    }
     return binarySearch(arr, 0, std::size(arr) - 1, elem, tolerance);
 }
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

@@ -12,8 +12,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef GENUTILS_BACKEND_CONFIG_H
-#define GENUTILS_BACKEND_CONFIG_H
 
 #ifndef GENUTILS_NO_ARMADILLO
 
@@ -72,8 +70,6 @@
 #include <armadillo>
 
 #endif // !GENUTILS_NO_ARMADILLO
-
-#endif // !GENUTILS_BACKEND_CONFIG_H
 
 // ------------------------------------------------------------------------------
 //! EOF

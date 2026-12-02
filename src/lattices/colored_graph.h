@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file src/Lattices/colored_graph.h
+ *  @file src/lattices/colored_graph.h
  *  @brief Colour-labelled graph utilities for lattice models.
  *
  *  Header-only, dependency-free (STL only) helpers for reasoning about lattices
@@ -74,7 +74,9 @@ namespace lattices::coloured
         for(const auto& e : edges)
         {
             if(e.i >= sites || e.j >= sites)
+            {
                 continue;
+            }
             adj[e.i].push_back({e.j, e.colour});
             adj[e.j].push_back({e.i, e.colour});
         }
@@ -89,10 +91,16 @@ namespace lattices::coloured
         const ColouredAdjacency& adj, SiteIndex a, SiteIndex b)
     {
         if(a >= adj.size())
+        {
             return no_colour;
+        }
         for(const auto& [nbr, colour] : adj[a])
+        {
             if(nbr == b)
+            {
                 return colour;
+            }
+        }
         return no_colour;
     }
 
@@ -120,7 +128,9 @@ namespace lattices::coloured
         const std::size_t sites = adj.size();
         std::vector<std::vector<SiteIndex>> rings;
         if(ring_length == 0)
+        {
             return rings;
+        }
 
         std::set<std::vector<SiteIndex>> seen;
         std::vector<SiteIndex> path;
@@ -135,7 +145,9 @@ namespace lattices::coloured
                     std::vector<SiteIndex> key(path);
                     std::sort(key.begin(), key.end());
                     if(seen.insert(key).second)
+                    {
                         rings.push_back(path);
+                    }
                 }
                 return;
             }
@@ -143,7 +155,10 @@ namespace lattices::coloured
             {
                 (void)colour;
                 if(nbr == start || on_path[nbr] || nbr < start)
-                    continue;   // nbr < start roots each ring at its minimum vertex
+                {
+                    // nbr < start roots each ring at its minimum vertex
+                    continue;
+                }
                 on_path[nbr] = 1;
                 path.push_back(nbr);
                 self(self, start, nbr);
@@ -185,7 +200,9 @@ namespace lattices::coloured
     {
         const std::size_t n = ring.size();
         if(n == 0 || n_colours == 0 || n % n_colours != 0)
+        {
             return std::nullopt;
+        }
 
         // each colour must appear the same number of times around the perimeter
         std::vector<int> edge_count(n_colours, 0);
@@ -193,13 +210,19 @@ namespace lattices::coloured
         {
             const Colour c = edge_colour(adj, ring[k], ring[(k + 1) % n]);
             if(c >= n_colours)
+            {
                 return std::nullopt;
+            }
             ++edge_count[c];
         }
         const int expected = static_cast<int>(n / n_colours);
         for(int count : edge_count)
+        {
             if(count != expected)
+            {
                 return std::nullopt;
+            }
+        }
 
         // the spoke of a vertex is the colour missing from its two ring edges;
         // this is well defined only for three colours (c1 + c2 + spoke = 0+1+2)
@@ -213,9 +236,13 @@ namespace lattices::coloured
             const Colour    c1   = edge_colour(adj, v, prev);
             const Colour    c2   = edge_colour(adj, v, next);
             if(c1 == c2 || c1 >= n_colours || c2 >= n_colours)
+            {
                 return std::nullopt;
+            }
             if(n_colours == 3)
+            {
                 spokes.push_back({v, 3u - c1 - c2});
+            }
             else
             {
                 // general case: the unique colour not equal to c1 or c2 only if
@@ -244,21 +271,31 @@ namespace lattices::coloured
     {
         std::set<std::array<SiteIndex, 3>> canonical;
         for(const auto& e : edges)
+        {
             canonical.insert({std::min(e.i, e.j), std::max(e.i, e.j),
                               static_cast<SiteIndex>(e.colour)});
+        }
         for(const auto& e : edges)
         {
             if(e.i >= destination.size() || e.j >= destination.size())
+            {
                 return false;
+            }
             const SiteIndex pi = destination[e.i];
             const SiteIndex pj = destination[e.j];
             const std::array<SiteIndex, 3> mapped {
                 std::min(pi, pj), std::max(pi, pj),
                 static_cast<SiteIndex>(e.colour)};
             if(!canonical.count(mapped))
+            {
                 return false;
+            }
         }
         return true;
     }
 
 } // namespace lattices::coloured
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

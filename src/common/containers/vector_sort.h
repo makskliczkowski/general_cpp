@@ -29,7 +29,9 @@ namespace Vectors
         auto _distance  = std::distance(_b, _e);
         // return already
         if (_distance <= 0)
+        {
             return;
+        }
 
         // access each element
         for (auto i = 0; i < _distance; i++)
@@ -40,7 +42,9 @@ namespace Vectors
                 if (compare(*(_b + i), (*(_b + j))))
                 {
                     if(_comparisons)
+                    {
                         *_comparisons += 1;
+                    }
                     // swap 'em
                     std::swap(*(_b + i), (*(_b + j)));
                 }
@@ -49,6 +53,6 @@ namespace Vectors
     };
 };
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

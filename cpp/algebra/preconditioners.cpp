@@ -26,8 +26,8 @@ namespace algebra
         namespace Preconditioners
         {
             // #####################################################################################################################################
-            
-            // define the template specializations 
+
+            // define the template specializations
             // double, false
             template class Preconditioner<double, false>;
             // double, true
@@ -41,7 +41,7 @@ namespace algebra
 
             /**
             * @brief Chooses and returns a preconditioner based on the specified type.
-            * 
+            *
             * @tparam T The data type used in the preconditioner.
             * @tparam _symmetric A boolean indicating whether the preconditioner is symmetric.
             * @param i The type of the preconditioner to be chosen.
@@ -49,8 +49,10 @@ namespace algebra
             *         Returns nullptr if the specified type is not recognized.
             */
             template <typename T, bool _symmetric>
-            inline Preconditioner<T, _symmetric>* choose(Symmetric::PreconditionerType i) {
-                switch (i) {
+            inline Preconditioner<T, _symmetric>* choose(Symmetric::PreconditionerType i)
+            {
+                switch (i)
+                {
                 case Symmetric::PreconditionerType::Identity:
                     return new IdentityPreconditioner<T, _symmetric>;
                 case Symmetric::PreconditionerType::Jacobi:

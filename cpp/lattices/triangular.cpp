@@ -69,11 +69,16 @@ void TriangularLattice::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
 {
     auto _bc = [](int _i, int _L, bool _pbc) -> int
     {
-        if (_pbc)   return modEUC<int>(_i, _L);
+        if(_pbc)
+        {
+            return modEUC<int>(_i, _L);
+        }
         return (_i >= _L || _i < 0) ? -1 : _i;
     };
     auto _site = [&](int _x, int _y) -> int
-    { return (_x < 0 || _y < 0) ? -1 : _y * this->Lx + _x; };
+    {
+        return (_x < 0 || _y < 0) ? -1 : _y * this->Lx + _x;
+    };
 
     // six NN cell offsets: +a1, -a1, +a2, -a2, +(a1-a2), -(a1-a2)
     static const int _dx[6] = { +1, -1,  0,  0, +1, -1 };
@@ -104,11 +109,16 @@ void TriangularLattice::calculate_nnn(bool pbcx, bool pbcy, bool pbcz)
 {
     auto _bc = [](int _i, int _L, bool _pbc) -> int
     {
-        if (_pbc)   return modEUC<int>(_i, _L);
+        if(_pbc)
+        {
+            return modEUC<int>(_i, _L);
+        }
         return (_i >= _L || _i < 0) ? -1 : _i;
     };
     auto _site = [&](int _x, int _y) -> int
-    { return (_x < 0 || _y < 0) ? -1 : _y * this->Lx + _x; };
+    {
+        return (_x < 0 || _y < 0) ? -1 : _y * this->Lx + _x;
+    };
 
     // six NNN cell offsets (the second shell of the triangular lattice)
     static const int _dx[6] = { +1, -1, +2, -2, +1, -1 };
@@ -173,12 +183,14 @@ void TriangularLattice::calculate_kVec()
 
 void TriangularLattice::calculate_rVec()
 {
-    for (int y = 0; y < this->Ly; ++y)
+    for(int y = 0; y < this->Ly; ++y)
+    {
         for (int x = 0; x < this->Lx; ++x)
         {
             const auto _iter = this->Lx * y + x;
             this->rVec.row(_iter) = this->getRealVec(x, y, 0).st();
         }
+    }
 }
 
 // --------------------------------------------------------------------------

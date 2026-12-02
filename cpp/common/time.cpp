@@ -61,7 +61,9 @@ template<typename _T1>
 clk::time_point Timer::point(_T1 _idx)
 {
     if (_idx >= this->_timestamps.size())
+    {
         throw std::runtime_error("Not enough timestamps in the vector.");
+    }
     return this->_timestamps[_idx];
 }
 
@@ -165,8 +167,10 @@ _R Timer::elapsed(_T1 _point, _T1 _start, TimePrecision _prec)
             break;
         }
     }
-    else 
+    else
+    {
         throw std::runtime_error("Unknown return type.");
+    }
 }
 
 template std::string Timer::elapsed(size_t _point, size_t _start, TimePrecision _prec);
@@ -184,7 +188,7 @@ template long Timer::elapsed(long long _point, long long _start, TimePrecision _
 
 /**
 * @brief Measures the elapsed time from a given timestamp to the current time.
-* 
+*
 * @tparam _T1 Type of the timestamp identifier.
 * @tparam _R Return type of the elapsed time (either std::string or an arithmetic type).
 * @param _point Identifier for the timestamp to measure from.
@@ -233,8 +237,10 @@ _R Timer::elapsed(_T1 _point, TimePrecision _prec)
             break;
         }
     }
-    else 
+    else
+    {
         throw std::runtime_error("Unknown return type.");
+    }
 }
 
 // size_t
@@ -262,7 +268,7 @@ _R Timer::elapsed(const std::string& _point, const std::string& _since, TimePrec
 {
     if constexpr (std::is_same_v<_R, std::string>)
     {
-        switch (_prec) 
+        switch (_prec)
         {
         case TimePrecision::MICROSECONDS:
             return StrParser::colorize(TMUS(this->_timestamps[this->_timestampNames[_since]], this->_timestamps[this->_timestampNames[_point]]), "red");
@@ -280,7 +286,7 @@ _R Timer::elapsed(const std::string& _point, const std::string& _since, TimePrec
     }
     else if constexpr (std::is_arithmetic<_R>::value)
     {
-        switch (_prec) 
+        switch (_prec)
         {
         case TimePrecision::MICROSECONDS:
             return std::chrono::duration_cast<std::chrono::microseconds>(this->_timestamps[this->_timestampNames[_point]] - this->_timestamps[this->_timestampNames[_since]]).count();
@@ -296,8 +302,10 @@ _R Timer::elapsed(const std::string& _point, const std::string& _since, TimePrec
             break;
         }
     }
-    else 
+    else
+    {
         throw std::runtime_error("Unknown return type.");
+    }
 }
 
 template std::string Timer::elapsed(const std::string& _point, const std::string& _since, TimePrecision _prec);
@@ -310,7 +318,7 @@ _R Timer::elapsed(const std::string& _point, TimePrecision _prec)
 {
     if constexpr (std::is_same_v<_R, std::string>)
     {
-        switch (_prec) 
+        switch (_prec)
         {
         case TimePrecision::MICROSECONDS:
             return StrParser::colorize(TMUS(NOW, this->_timestamps[this->_timestampNames[_point]]), "red");
@@ -328,7 +336,7 @@ _R Timer::elapsed(const std::string& _point, TimePrecision _prec)
     }
     else if constexpr (std::is_arithmetic<_R>::value)
     {
-        switch (_prec) 
+        switch (_prec)
         {
         case TimePrecision::MICROSECONDS:
             return std::chrono::duration_cast<std::chrono::microseconds>(NOW - this->_timestamps[this->_timestampNames[_point]]).count();
@@ -344,8 +352,10 @@ _R Timer::elapsed(const std::string& _point, TimePrecision _prec)
             break;
         }
     }
-    else 
+    else
+    {
         throw std::runtime_error("Unknown return type.");
+    }
 }
 
 template std::string Timer::elapsed(const std::string& _point, TimePrecision _prec);
@@ -366,6 +376,6 @@ std::string prettyTime(std::time_t now)
     return std::string(buf);
 }
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

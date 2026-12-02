@@ -32,29 +32,39 @@ void ExceptionHandler::printException(const std::string& _what, const std::strin
 */
 void ExceptionHandler::handleExceptions(std::exception_ptr _ePtr, const std::string& _msg)
 {
-    try {
-        if (_ePtr) std::rethrow_exception(_ePtr);
+    try
+    {
+        if (_ePtr)
+        {
+            std::rethrow_exception(_ePtr);
+        }
     }
-    catch (const std::runtime_error& err) {
+    catch (const std::runtime_error& err)
+    {
         printException(err.what(), _msg, EXCEPTIONENUM::EXCEPTIONS::RUNTIME);
     }
-    catch (const std::bad_alloc& err) {
+    catch (const std::bad_alloc& err)
+    {
         printException(err.what(), _msg, EXCEPTIONENUM::EXCEPTIONS::BAD_ALOC);
     }
-    catch (const std::exception& err) {
+    catch (const std::exception& err)
+    {
         printException(err.what(), _msg, EXCEPTIONENUM::EXCEPTIONS::EXCEPTION);
     }
-    catch (const std::string& err) {
+    catch (const std::string& err)
+    {
         printException(err, _msg, EXCEPTIONENUM::EXCEPTIONS::RUNTIME);
     }
-    catch (const char* err) {
+    catch (const char* err)
+    {
         printException(err, _msg, EXCEPTIONENUM::EXCEPTIONS::RUNTIME);
     }
-    catch (...) {
+    catch (...)
+    {
         printException("UNKNOWN EXCEPTION", _msg, EXCEPTIONENUM::EXCEPTIONS::BAD_ALOC);
     };
 }
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

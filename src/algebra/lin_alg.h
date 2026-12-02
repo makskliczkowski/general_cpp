@@ -125,25 +125,31 @@ public:
     VMAT() = default;
 
     template <typename _ft>
-    VMAT(const arma::uword in_z, const arma::uword in_n_rows, const arma::uword in_n_cols, const arma::fill::fill_class<_ft>& f)    
+    VMAT(const arma::uword in_z, const arma::uword in_n_rows, const arma::uword in_n_cols, const arma::fill::fill_class<_ft>& f)
     {
         this->mats_ = std::vector <arma::Mat<_T>>(in_z, arma::Mat<_T>(in_n_rows, in_n_cols, f));
     };
 
     template <typename _ft>
-    VMAT(const arma::uword in_z, const arma::uword in_n_rows, const arma::uword in_n_cols, const arma::fill::fill_class<_ft>& f, _T _mult)  
+    VMAT(const arma::uword in_z, const arma::uword in_n_rows, const arma::uword in_n_cols, const arma::fill::fill_class<_ft>& f, _T _mult)
     {
         this->mats_ = std::vector<arma::Mat<_T>>(in_z, _mult * arma::Mat<_T>(in_n_rows, in_n_cols, f));
     };
 
     // Constructor taking a vector of matrices
-    VMAT(const std::vector<MatType>& _mats) : mats_(_mats) {}
+    VMAT(const std::vector<MatType>& _mats) : mats_(_mats)
+    {
+    }
 
     // Copy constructor
-    VMAT(const VMAT<_T>& other) : mats_(other.mats_) {}
+    VMAT(const VMAT<_T>& other) : mats_(other.mats_)
+    {
+    }
 
     // Move constructor
-    VMAT(VMAT<_T>&& other) noexcept : mats_(std::move(other.mats_)) {}
+    VMAT(VMAT<_T>&& other) noexcept : mats_(std::move(other.mats_))
+    {
+    }
 
     // Destructor
     ~VMAT() = default;
@@ -152,8 +158,10 @@ public:
 
     // Copy assignment operator
     template<typename _T2, typename _MatType2>
-    VMAT<typename std::common_type<_T, _T2>>& operator=(const VMAT<_T2, _MatType2>& other) {
-        if (this != &other) {
+    VMAT<typename std::common_type<_T, _T2>>& operator=(const VMAT<_T2, _MatType2>& other)
+    {
+        if (this != &other)
+        {
             this->mats_ = other.mats_;
         }
         return *this;
@@ -162,8 +170,11 @@ public:
     // Move assignment operator
     template<typename _T2, typename _MatType2>
     VMAT<typename std::common_type<_T, _T2>::type, arma::Mat<typename std::common_type<_T, _T2>::type>>&
-    operator=(VMAT<_T2, _MatType2>&& other) noexcept { // No const here, as we are moving
-        if (this != &other) {
+    // No const here, as we are moving
+    operator=(VMAT<_T2, _MatType2>&& other) noexcept
+    {
+        if (this != &other)
+        {
             this->mats_ = std::move(other.mats_); // Move the internal mats_ from other
         }
         return *this;
@@ -172,7 +183,7 @@ public:
     // #######################################################################################################################
 
     // ############ GETTERS ############
-    
+
     // Get the matrix at index i
     [[nodiscard]] const MatType& matrix(const arma::uword index) const
     {
@@ -210,7 +221,7 @@ public:
     // ############# SETTERS #############
 
     // Add a matrix to the container
-    void add(const MatType& matrix) 
+    void add(const MatType& matrix)
     {
         mats_.push_back(matrix);
     }
@@ -224,7 +235,7 @@ public:
     {
         (this->mats_[in_z])(in_n_rows, in_n_cols) += val;
     }
-    
+
     void divide(const arma::uword in_z, const arma::uword in_n_rows, const arma::uword in_n_cols, const double val)
     {
         (this->mats_[in_z])(in_n_rows, in_n_cols) /= val;
@@ -238,7 +249,8 @@ public:
     // ############ OPERATORS ############
 
     // Get the matrix at index i
-    MatType& operator[](size_t index) {
+    MatType& operator[](size_t index)
+    {
         return mats_[index];
     }
 
@@ -262,22 +274,22 @@ public:
     using iterator          = typename std::vector<MatType>::iterator;
     using const_iterator    = typename std::vector<MatType>::const_iterator;
 
-    iterator begin() 
+    iterator begin()
     {
         return mats_.begin();
     }
 
-    iterator end() 
+    iterator end()
     {
         return mats_.end();
     }
 
-    const_iterator begin() const 
+    const_iterator begin() const
     {
         return mats_.begin();
     }
 
-    const_iterator end() const 
+    const_iterator end() const
     {
         return mats_.end();
     }
@@ -305,7 +317,7 @@ public:
 #include "../maths/maths.h"
 #include "../common/files.h"
 
-namespace algebra 
+namespace algebra
 {
     // Element-type conversion between real and complex Armadillo containers (complex -> real keeps the real part).
 
@@ -368,11 +380,12 @@ namespace algebra
         }
         else if constexpr (HasArmaVectorType<_VecType>)
         {
-            if constexpr (std::is_same_v<_VecType, arma::Col<CommonType>> || std::is_same_v<_VecType, arma::Row<CommonType>>) 
+            if constexpr (std::is_same_v<_VecType, arma::Col<CommonType>> || std::is_same_v<_VecType, arma::Row<CommonType>>)
             {
                 return unitaryMatrix * stateVector;
-            } 
-            else {
+            }
+            else
+            {
                 arma::Col<CommonType> transformedVec = unitaryMatrix * arma::conv_to<arma::Col<CommonType>>::from(stateVector);
                 return arma::conv_to<_VecType>::from(transformedVec);
             }
@@ -407,21 +420,27 @@ namespace algebra
         // if are the same inner types
         if constexpr (std::is_same<MatElemType1, MatElemType2>::value)
         {
-            if (!back)
+            if(!back)
+            {
                 return (unitaryMatrix * matrix) * unitaryMatrix.t();
+            }
             else
+            {
                 return (unitaryMatrix.t() * matrix) * unitaryMatrix;
+            }
         }
         else
         {
-            if (!back)
+            if(!back)
+            {
                 return (unitaryMatrix * arma::conv_to<arma::Mat<CommonType>>::from(matrix)) * unitaryMatrix.t();
+            }
             return (unitaryMatrix.t() * arma::conv_to<arma::Mat<CommonType>>::from(matrix)) * unitaryMatrix;
         }
     }
 
     // #################################################################################################################################################
-    
+
 
 #include "matmul.h"
 #include "solvers/solvers.h"
@@ -455,12 +474,18 @@ namespace algebra_io
     */
     [[nodiscard]] inline FileFormat fileFormat(const std::string& file)
     {
-        if (file.ends_with(".h5"))
+        if(file.ends_with(".h5"))
+        {
             return FileFormat::HDF5;
-        if (file.ends_with(".bin"))
+        }
+        if(file.ends_with(".bin"))
+        {
             return FileFormat::Binary;
-        if (file.ends_with(".txt") || file.ends_with(".dat"))
+        }
+        if(file.ends_with(".txt") || file.ends_with(".dat"))
+        {
             return FileFormat::Text;
+        }
         return FileFormat::Unknown;
     }
 
@@ -488,8 +513,10 @@ namespace algebra_io
             isSaved = toSave.save(path + file);
             break;
         case FileFormat::Text:
-            if (!app)
+            if(!app)
+            {
                 isSaved = toSave.save(path + file, arma::arma_ascii);
+            }
             else
             {
                 std::ofstream out(path + file, std::ios::app);
@@ -549,10 +576,14 @@ requires HasMatrixType<_T>
 inline bool saveAlgebraic(const std::string& _path, const std::string& _file, const _T& _toSave, const std::string& _db = "weights", bool _app = false)
 {
     // Copy the subview to a new matrix if it is a subview, otherwise use the original matrix as-is (no copy)
-    if constexpr (arma::is_subview<_T>::value || arma::is_subview_cols<_T>::value)
+    if constexpr(arma::is_subview<_T>::value || arma::is_subview_cols<_T>::value)
+    {
         return algebra_io::save(_path, _file, arma::Mat<typename _T::elem_type>(_toSave), _db, _app);
+    }
     else
+    {
         return algebra_io::save(_path, _file, _toSave, _db, _app);
+    }
 }
 
 /**

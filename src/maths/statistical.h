@@ -33,9 +33,14 @@
 */
 template<typename _T>
 inline void binning(const _T& seriesData, _T& bins, uint binSize) {
-    if (binSize * bins.size() > seriesData.size()) throw std::invalid_argument("Cannot create bins of insufficient elements");
+    if (binSize * bins.size() > seriesData.size())
+    {
+        throw std::invalid_argument("Cannot create bins of insufficient elements");
+    }
     for (int i = 0; i < bins.size(); i++)
+    {
         bins[i] = arma::mean(seriesData.subvec(binSize * i, binSize * (i + 1) - 1));
+    }
 }
 
 
@@ -79,7 +84,7 @@ namespace StatisticalMeasures
     }
 
     // ##########################################################################################################################################
-    
+
     /**
     * @brief Calculate the Binder ratio of the samples, $\langle x^4 \rangle / (3 \langle x^2 \rangle^2)$.
     * @param _mean2 the mean of the square of the samples
@@ -98,7 +103,7 @@ namespace StatisticalMeasures
     */
     template<typename _T>
     [[nodiscard]] inline double binder_cumulant(const arma::Col<_T>& _samples)
-    {   
+    {
         auto _square    = arma::square(_samples);
         auto _mean4     = arma::mean(arma::square(_square));
         auto _mean2     = arma::mean(_square);
@@ -117,7 +122,9 @@ namespace StatisticalMeasures
     [[nodiscard]] inline double kurtosis(double _var, double _skew, bool fisher = true)
     {
         if (fisher)
+        {
             return _skew / _var / _var - 3.0;
+        }
         return _skew / _var / _var;
     }
 
@@ -179,7 +186,7 @@ public:
 
 
     // ######## Setters ########
-    
+
     // -------------------------
 
     /**
@@ -245,12 +252,21 @@ public:
 
     // ######## Getters ########
 
-    [[nodiscard]] const arma::vec& edges()                const { return this->binEdges_;     }
-    [[nodiscard]] const arma::vec& edgesCol()             const { return edges();             }
+    [[nodiscard]] const arma::vec& edges()                const
+    {
+        return this->binEdges_;
+    }
+    [[nodiscard]] const arma::vec& edgesCol()             const
+    {
+        return edges();
+    }
 
     // -------------------------
 
-    [[nodiscard]] u64 counts(u64 i)                       const { return this->binCounts_[i];                                     }
+    [[nodiscard]] u64 counts(u64 i)                       const
+    {
+        return this->binCounts_[i];
+    }
 
 
     // -------------------------
@@ -259,7 +275,9 @@ public:
     {
         arma::Col<u64> _out(this->binCounts_.size(), arma::fill::zeros);
         for (u64 i = 0; i < this->binCounts_.size(); i++)
+        {
             _out(i) = this->binCounts_[i];
+        }
         return _out;
     }
 
@@ -310,7 +328,7 @@ public:
         binEdges_   =   arma::zeros(_N);
         binCounts_  =   std::vector<u64>(_N + 1, 0);
     }
-    
+
     // -------------------------
 
     /**
@@ -324,9 +342,11 @@ public:
 
         // create the bin edges
         for (u64 i = 0; i < this->nBins_; i++)
+        {
             this->binEdges_(i) = _min + i * binWidth;
+        }
     }
-    
+
     /**
     * @brief Create a logarithmic distribution of the bins
     * @details The exponents of the limits are rounded away from zero to integers and the edges are
@@ -390,7 +410,7 @@ public:
     }
 
     // -------------------------
-    
+
     /**
     * @brief Merge two histograms together. The histograms must have the same bin sizes
     * @param _hist the histogram to merge
@@ -399,12 +419,15 @@ public:
     void merge(const Histogram& _hist)
     {
         if (this->nBins_ != _hist.nBins_)
+        {
             throw std::invalid_argument("Cannot merge histograms of different bin sizes");
-
+        }
 
         // merge the bin counts
         for (u64 i = 0; i <= this->nBins_; i++)
+        {
             this->binCounts_[i] += _hist.binCounts_[i];
+        }
     }
 
     // -------------------------
@@ -412,11 +435,15 @@ public:
     void merge( Histogram& _hist)
     {
         if (this->nBins_ != _hist.nBins_)
+        {
             throw std::invalid_argument("Cannot merge histograms of different bin sizes");
+        }
 
         // merge the bin counts
         for (u64 i = 0; i <= this->nBins_; i++)
+        {
             this->binCounts_[i] += _hist.counts(i);
+        }
     }
 
 };
@@ -437,16 +464,31 @@ protected:
 public:
 
     ~HistogramAverage() = default;
-    HistogramAverage()                      { binAverages_ = arma::Col<_T>(this->nBins_ + 1, arma::fill::zeros); }
+    HistogramAverage()
+    {
+        binAverages_ = arma::Col<_T>(this->nBins_ + 1, arma::fill::zeros);
+    }
     explicit HistogramAverage(u64 _N)
-        : Histogram(_N)                    { binAverages_ = arma::Col<_T>(_N + 1, arma::fill::zeros); }
+        : Histogram(_N)
+    {
+        binAverages_ = arma::Col<_T>(_N + 1, arma::fill::zeros);
+    }
     HistogramAverage(const std::vector<double>& _edges)
-        : Histogram(_edges)                 { binAverages_ = arma::Col<_T>(_edges.size() + 1, arma::fill::zeros); }
+        : Histogram(_edges)
+    {
+        binAverages_ = arma::Col<_T>(_edges.size() + 1, arma::fill::zeros);
+    }
 
     // ######## Getters ########
 
-    [[nodiscard]] const arma::Col<_T>& averages()         const { return this->binAverages_;      }
-    [[nodiscard]] _T averages(u64 i)                      const { return this->binAverages_[i];   }
+    [[nodiscard]] const arma::Col<_T>& averages()         const
+    {
+        return this->binAverages_;
+    }
+    [[nodiscard]] _T averages(u64 i)                      const
+    {
+        return this->binAverages_[i];
+    }
 
     // -------------------------
 
@@ -455,7 +497,7 @@ public:
     * as the values are summed over in the bin.
     * @param _isTypical if true, return the typical value $e^{\bar{f}_i}$, as the averages hold logarithms
     */
-    [[nodiscard]] arma::Col<_T> averages_av(bool _isTypical = false) 
+    [[nodiscard]] arma::Col<_T> averages_av(bool _isTypical = false)
     {
         arma::Col<_T> _out = this->binAverages_;
 
@@ -467,18 +509,20 @@ public:
                 _out(i) /= (long double)this->binCounts_[i];
             }
         }
-        // if the average shall hold a typical value, then exponentiate the average as the 
+        // if the average shall hold a typical value, then exponentiate the average as the
         // average is of the logarithms
-        if (_isTypical) 
+        if (_isTypical)
+        {
             return arma::exp(_out);
+        }
         return _out;
     }
 
     // ######## Setters ########
 
-    void reset() override final 
-    { 
-        Histogram::reset(); 
+    void reset() override final
+    {
+        Histogram::reset();
         this->binAverages_.zeros();
     };
 
@@ -492,13 +536,17 @@ public:
 
     // -------------------------
 
-    void average()                          
-    { 
-        for (u64 i = 0; i <= this->nBins_; i++) 
-            if(this->binCounts_[i] != 0) 
-                this->binAverages_(i) /= this->binCounts_[i]; 
+    void average()
+    {
+        for (u64 i = 0; i <= this->nBins_; i++)
+        {
+            if (this->binCounts_[i] != 0)
+            {
+                this->binAverages_(i) /= this->binCounts_[i];
+            }
+        }
     }
-    
+
     // ######## Methods ########
 
     /**

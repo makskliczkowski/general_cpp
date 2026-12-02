@@ -54,7 +54,8 @@ namespace Simulation
         template<typename... Args>
         ContainerHolder(Args&&... args)
             : data(std::forward<Args>(args)...)
-        { }
+        {
+        }
     };
 
     //────────────────────────────────────────────────────────────────────────────
@@ -92,11 +93,20 @@ namespace Simulation
         // ---------------------------------------------------------------------
 
         using iterator                          = map_t::const_iterator;
-        iterator begin()                        const { return name_to_index_.begin();  };
-        iterator end()                          const { return name_to_index_.end();    };
+        iterator begin()                        const
+        {
+            return name_to_index_.begin();
+        };
+        iterator end()                          const
+        {
+            return name_to_index_.end();
+        };
 
         //! how many containers you have
-        size_t size()                           const { return container_list_.size(); }
+        size_t size()                           const
+        {
+            return container_list_.size();
+        }
 
         // ---------------------------------------------------------------------
         //! FIND
@@ -116,7 +126,9 @@ namespace Simulation
         {
             auto it = name_to_index_.find(name);
             if (it == name_to_index_.end())
+            {
                 throw std::runtime_error("No container named '" + name + "'");
+            }
             return it;
         }
 
@@ -137,26 +149,37 @@ namespace Simulation
             name_to_index_.erase(it);
 
             // decrement all indices > idx
-            for (auto &kv : name_to_index_)
-                if (kv.second > idx)  --kv.second;
+            for (auto& kv : name_to_index_)
+            {
+                if (kv.second > idx)
+                {
+                    --kv.second;
+                }
+            }
         }
 
         // erase by insertion index
         void erase(size_t idx)
         {
             if (idx >= container_list_.size())
+            {
                 throw std::out_of_range("Index out of range");
+            }
 
             // find the name
             std::string name;
-            for (auto &kv : name_to_index_)
+            for (auto& kv : name_to_index_)
+            {
                 if (kv.second == idx)
                 {
                     name = kv.first;
                     break;
                 }
+            }
             if (name.empty())
+            {
                 throw std::runtime_error("No name found for index " + std::to_string(idx));
+            }
 
             erase(name);
         }
@@ -171,7 +194,9 @@ namespace Simulation
         {
             // check if name is already in use
             if (name_to_index_.count(name))
+            {
                 throw std::runtime_error("Container '" + name + "' already exists");
+            }
 
             size_t idx                             = container_list_.size();
             name_to_index_[name]                   = idx;
@@ -290,7 +315,9 @@ namespace Simulation
             auto ptr    = container_list_[it->second].get();
             auto ph     = dynamic_cast<ContainerHolder<C>*>(ptr);
             if (!ph)
+            {
                 throw std::runtime_error("Type mismatch for container '" + name + "'");
+            }
             return ph->data;
         }
 
@@ -299,12 +326,16 @@ namespace Simulation
         C& get(size_t idx)
         {
             if (idx >= container_list_.size())
+            {
                 throw std::out_of_range("Container index out of range");
+            }
 
             auto ptr = container_list_[idx].get();
             auto ph  = dynamic_cast<ContainerHolder<C>*>(ptr);
             if (!ph)
+            {
                 throw std::runtime_error("Type mismatch for container index " + std::to_string(idx));
+            }
             return ph->data;
         }
 
@@ -317,6 +348,6 @@ namespace Simulation
 
 };
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

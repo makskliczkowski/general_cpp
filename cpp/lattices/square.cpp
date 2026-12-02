@@ -29,7 +29,8 @@ SquareLattice::SquareLattice(int Lx, int Ly, int Lz, int dim, int _BC)
     switch (this->dim)
     {
     case 1:
-        this->Ly = 1; this->Lz = 1;
+        this->Ly = 1;
+        this->Lz = 1;
         this->nnForward     = { 0 };
         this->nnnForward    = { 0 };
         break;
@@ -75,7 +76,7 @@ SquareLattice::SquareLattice(int Lx, int Ly, int Lz, int dim, int _BC)
 */
 int SquareLattice::get_nn(int site, Lattice::direction d) const
 {
-    switch (d) 
+    switch (d)
     {
     case X:
         return this->nn[site][0];
@@ -98,12 +99,15 @@ void SquareLattice::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
 {
     auto _bcfun = [](int _i, int _L, bool _pbc) -> int
     {
-        if (_pbc)
+        if(_pbc)
+        {
             return modEUC<int>(_i, _L);
+        }
         else
+        {
             return (_i >= _L) ? -1 : ((_i < 0) ? -1 : _i);
+        }
     };
-
 
     switch (this->dim)
     {
@@ -132,7 +136,9 @@ void SquareLattice::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
                 const int x     = i % this->Lx;
                 const int y     = i / this->Lx;
                 auto _site      = [&](int _x, int _y) -> int
-                { return (_x < 0 || _y < 0) ? -1 : _y * this->Lx + _x; };
+                {
+                    return (_x < 0 || _y < 0) ? -1 : _y * this->Lx + _x;
+                };
 
                 // right
                 this->nn[i][0] = _site(_bcfun(x + 1, this->Lx, pbcx), y);
@@ -162,7 +168,9 @@ void SquareLattice::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
             const int y     = (i / this->Lx) % this->Ly;
             const int z     = i / (this->Lx * this->Ly);
             auto _site      = [&](int _x, int _y, int _z) -> int
-            { return (_x < 0 || _y < 0 || _z < 0) ? -1 : (_z * this->Ly + _y) * this->Lx + _x; };
+            {
+                return (_x < 0 || _y < 0 || _z < 0) ? -1 : (_z * this->Ly + _y) * this->Lx + _x;
+            };
 
             // right
             this->nn[i][0] = _site(_bcfun(x + 1, this->Lx, pbcx), y, z);
@@ -188,7 +196,7 @@ void SquareLattice::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
     default:
         break;
     }
-    stoutd(this->nn);    
+    stoutd(this->nn);
 }
 
 // ------------------------------------------------------------- next nearest neighbors -------------------------------------------------------------
@@ -198,12 +206,15 @@ void SquareLattice::calculate_nnn(bool pbcx, bool pbcy, bool pbcz)
 {
     auto _bcfun = [](int _i, int _L, bool _pbc) -> int
     {
-        if (_pbc)
+        if(_pbc)
+        {
             return modEUC<int>(_i, _L);
+        }
         else
+        {
             return (_i >= _L) ? -1 : ((_i < 0) ? -1 : _i);
+        }
     };
-
 
     switch (this->dim)
     {
@@ -229,7 +240,7 @@ void SquareLattice::calculate_nnn(bool pbcx, bool pbcy, bool pbcz)
             this->nnnF  = v_2d<int>(this->Ns, v_1d<int>(4, 0));
             for (int i = 0; i < this->Ns; ++i)
             {
-                // right 
+                // right
                 this->nnn[i][0] = _bcfun(i + 1, this->Lx, pbcx);
                 // top
                 this->nnn[i][1] = _bcfun(i + this->Lx, this->Ns, pbcy);
@@ -243,8 +254,8 @@ void SquareLattice::calculate_nnn(bool pbcx, bool pbcy, bool pbcz)
                 this->nnnF[i][1] = this->nn[i][1];
                 this->nnnF[i][2] = -1;
                 this->nnnF[i][3] = -1;
-            }   
-        }   
+            }
+        }
         break;
     case 3:
         // in addition we have the z direction
@@ -276,7 +287,7 @@ void SquareLattice::calculate_nnn(bool pbcx, bool pbcy, bool pbcz)
     default:
         break;
     }
-    stoutd(this->nn);    
+    stoutd(this->nn);
 }
 
 // ------------------------------------------------------------- coordinates -------------------------------------------------------------
@@ -288,11 +299,11 @@ void SquareLattice::calculate_coordinates()
 {
     const int LxLy  = Lx * Ly;
     this->coord     = v_2d<int>(this->Ns, v_1d<int>(3, 0));
-    for (int i = 0; i < (int)this->Ns; i++) 
+    for (int i = 0; i < (int)this->Ns; i++)
     {
         this->coord[i][0] = i % Lx;                                             // x axis coordinate
         this->coord[i][1] = (static_cast<int>(1.0 * i / Lx)) % Ly;              // y axis coordinate
-        this->coord[i][2] = (static_cast<int>(1.0 * i / LxLy)) % Lz;            // z axis coordinate            
+        this->coord[i][2] = (static_cast<int>(1.0 * i / LxLy)) % Lz;            // z axis coordinate
     }
 }
 
@@ -308,11 +319,14 @@ void SquareLattice::calculate_kVec()
     const auto two_pi_over_Ly   = TWOPI / b / Ly;
     const auto two_pi_over_Lz   = TWOPI / c / Lz;
 
-    for (int qx = 0; qx < Lx; qx++) {
+    for (int qx = 0; qx < Lx; qx++)
+    {
         double kx = -PI + two_pi_over_Lx * qx;
-        for (int qy = 0; qy < Ly; qy++) {
+        for (int qy = 0; qy < Ly; qy++)
+        {
             double ky = -PI + two_pi_over_Ly * qy;
-            for (int qz = 0; qz < Lz; qz++) {
+            for (int qz = 0; qz < Lz; qz++)
+            {
                 double kz = -PI + two_pi_over_Lz * qz;
                 uint iter = qz * (Lx * Ly) + qy * Lx + qx;
                 this->kVec.row(iter) = { kx, ky, kz };

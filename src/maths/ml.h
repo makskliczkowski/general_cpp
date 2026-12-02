@@ -47,7 +47,9 @@ namespace MachineLearning {
             // ##########################
             EarlyStopping()             = default;
             EarlyStopping(size_t patience, double _minDelta = 1e-3)
-                : patience_(patience), minDelta_(_minDelta) {};
+                : patience_(patience), minDelta_(_minDelta)
+            {
+            };
 
             // ##########################
             EarlyStopping(const EarlyStopping& other)
@@ -55,18 +57,23 @@ namespace MachineLearning {
                 minDelta_(other.minDelta_),
                 best_metric_(other.best_metric_),
                 epoch_since_best_(other.epoch_since_best_),
-                stop_(other.stop_) {}
+                stop_(other.stop_)
+            {
+            }
 
             EarlyStopping(EarlyStopping&& other) noexcept
                 : patience_(std::move(other.patience_)),
                 minDelta_(std::move(other.minDelta_)),
                 best_metric_(std::move(other.best_metric_)),
                 epoch_since_best_(std::move(other.epoch_since_best_)),
-                stop_(std::move(other.stop_)) {}
+                stop_(std::move(other.stop_))
+            {
+            }
 
             EarlyStopping& operator=(const EarlyStopping& other)
             {
-                if (this != &other) {
+                if (this != &other)
+                {
                     patience_           = other.patience_;
                     minDelta_           = other.minDelta_;
                     best_metric_        = other.best_metric_;
@@ -79,7 +86,8 @@ namespace MachineLearning {
             // Move assignment operator
             EarlyStopping& operator=(EarlyStopping&& other) noexcept
             {
-                if (this != &other) {
+                if (this != &other)
+                {
                     patience_           = std::move(other.patience_);
                     minDelta_           = std::move(other.minDelta_);
                     best_metric_        = std::move(other.best_metric_);
@@ -101,22 +109,30 @@ namespace MachineLearning {
             {
                 // check if the metric is nan or inf
                 if (std::isnan(_metric) || std::isinf(_metric))
+                {
                     return true;
+                }
 
                 // consider the early stopping only after the patience (zero means no early stopping)
                 if (patience_ == 0)
+                {
                     return false;
+                }
 
                 // Check if current_metric has improved
-                if (_metric < this->best_metric_ - this->minDelta_) {
+                if (_metric < this->best_metric_ - this->minDelta_)
+                {
                     this->best_metric_              = _metric;
                     this->epoch_since_best_         = 0;
-                } else {
+                }
+                else
+                {
                     this->epoch_since_best_++;
                 }
 
                 // If we're on a plateau, reduce the learning rate
-                if (this->epoch_since_best_ >= this->patience_) {
+                if (this->epoch_since_best_ >= this->patience_)
+                {
                     this->stop_ = true;
                 }
                 return this->stop_;
@@ -145,13 +161,30 @@ namespace MachineLearning {
         size_t patience_        = 5;            // the number of epochs to wait before reducing the learning rate or stopping the training
 
         // setters
-        void set_lr(double lr)                  { this->lr_ = lr; }
-        void set_decay(double d)                { this->lr_decay_ = d; }
-        void set_max_epochs(size_t epochs)      { this->max_epochs_ = epochs; }
-        void set_patience(size_t p)             { this->patience_ = p; }
+        void set_lr(double lr)
+        {
+            this->lr_ = lr;
+        }
+        void set_decay(double d)
+        {
+            this->lr_decay_ = d;
+        }
+        void set_max_epochs(size_t epochs)
+        {
+            this->max_epochs_ = epochs;
+        }
+        void set_patience(size_t p)
+        {
+            this->patience_ = p;
+        }
 
         // learning rate scheduler
-        double append(double _lr)               { this->lr_ = _lr; this->lrh_.push_back(_lr); return _lr; }
+        double append(double _lr)
+        {
+            this->lr_ = _lr;
+            this->lrh_.push_back(_lr);
+            return _lr;
+        }
     public:
         virtual double operator()(size_t epoch, double _metric = 0.0) = 0;
         virtual ~Parameters()   = default;
@@ -166,13 +199,17 @@ namespace MachineLearning {
             : typek_(other.typek_), max_epochs_(other.max_epochs_),
             lrini_(other.lr_), lr_(other.lr_),
             lrh_(other.lrh_), lr_decay_(other.lr_decay_), patience_(other.patience_),
-            early_stopping_(other.early_stopping_) {}
+            early_stopping_(other.early_stopping_)
+        {
+        }
 
         Parameters(Parameters&& other) noexcept
             : typek_(other.typek_), max_epochs_(other.max_epochs_),
             lrini_(other.lr_), lr_(other.lr_),
             lrh_(std::move(other.lrh_)), lr_decay_(other.lr_decay_), patience_(other.patience_),
-            early_stopping_(std::move(other.early_stopping_)) {}
+            early_stopping_(std::move(other.early_stopping_))
+        {
+        }
 
         Parameters& operator=(const Parameters& other)
         {
@@ -214,23 +251,53 @@ namespace MachineLearning {
 
         // --------------------------------------------------------------------------------------------
 
-        [[nodiscard]] const std::vector<double>& hist() const { return this->lrh_; }
+        [[nodiscard]] const std::vector<double>& hist() const
+        {
+            return this->lrh_;
+        }
 
         // --------------------------------------------------------------------------------------------
 
         // for the early stopping
         EarlyStoppings::EarlyStopping early_stopping_;
-        auto set_early_stopping(size_t patience, double minDelta = 1e-3) -> void    { this->early_stopping_ = EarlyStoppings::EarlyStopping(patience, minDelta); }
-        auto stop(size_t epoch, double _metric = 0.0) -> bool                       { return this->early_stopping_(epoch, _metric); }
-        auto stop(size_t epoch, std::complex<double> _metric) -> bool               { return this->early_stopping_(epoch, std::real(_metric)); }
-        [[nodiscard]] auto best() const -> double                                   { return this->early_stopping_.best_metric_; }
+        auto set_early_stopping(size_t patience, double minDelta = 1e-3) -> void
+        {
+            this->early_stopping_ = EarlyStoppings::EarlyStopping(patience, minDelta);
+        }
+        auto stop(size_t epoch, double _metric = 0.0) -> bool
+        {
+            return this->early_stopping_(epoch, _metric);
+        }
+        auto stop(size_t epoch, std::complex<double> _metric) -> bool
+        {
+            return this->early_stopping_(epoch, std::real(_metric));
+        }
+        [[nodiscard]] auto best() const -> double
+        {
+            return this->early_stopping_.best_metric_;
+        }
 
         // getters
-        [[nodiscard]] auto get_lr() const -> double                                 { return this->lr_; }
-        [[nodiscard]] auto get_decay() const -> double                              { return this->lr_decay_; }
-        [[nodiscard]] auto get_max_epochs() const -> size_t                         { return this->max_epochs_; }
-        [[nodiscard]] auto get_patience() const -> size_t                           { return this->patience_; }
-        [[nodiscard]] auto get_type() const -> int                                  { return this->typek_; }
+        [[nodiscard]] auto get_lr() const -> double
+        {
+            return this->lr_;
+        }
+        [[nodiscard]] auto get_decay() const -> double
+        {
+            return this->lr_decay_;
+        }
+        [[nodiscard]] auto get_max_epochs() const -> size_t
+        {
+            return this->max_epochs_;
+        }
+        [[nodiscard]] auto get_patience() const -> size_t
+        {
+            return this->patience_;
+        }
+        [[nodiscard]] auto get_type() const -> int
+        {
+            return this->typek_;
+        }
     };
 
 
@@ -254,7 +321,10 @@ namespace MachineLearning {
         struct ConstantScheduler : public Parameters
         {
             ConstantScheduler(double initial_lr, double decay_rate = 0.1, size_t max_epochs = 100)
-                : Parameters(initial_lr, decay_rate, max_epochs) { typek_ = 0; };
+                : Parameters(initial_lr, decay_rate, max_epochs)
+            {
+                typek_ = 0;
+            };
 
             // --------------
 
@@ -265,9 +335,18 @@ namespace MachineLearning {
 
             // --------------
 
-            std::unique_ptr<Parameters> clone() const override final    { return std::make_unique<ConstantScheduler>(*this); }
-            std::unique_ptr<Parameters> move() override final           { return std::make_unique<ConstantScheduler>(std::move(*this)); }
-            std::shared_ptr<Parameters> shared() override final         { return std::make_shared<ConstantScheduler>(*this); }
+            std::unique_ptr<Parameters> clone() const override final
+            {
+                return std::make_unique<ConstantScheduler>(*this);
+            }
+            std::unique_ptr<Parameters> move() override final
+            {
+                return std::make_unique<ConstantScheduler>(std::move(*this));
+            }
+            std::shared_ptr<Parameters> shared() override final
+            {
+                return std::make_shared<ConstantScheduler>(*this);
+            }
 
             // --------------
         };
@@ -281,7 +360,10 @@ namespace MachineLearning {
         struct ExponentialDecayScheduler : public Parameters
         {
             ExponentialDecayScheduler(double initial_lr, double decay_rate = 0.1, size_t max_epochs = 100)
-                : Parameters(initial_lr, decay_rate, max_epochs) { typek_ = 1; };
+                : Parameters(initial_lr, decay_rate, max_epochs)
+            {
+                typek_ = 1;
+            };
 
             // --------------
 
@@ -292,9 +374,18 @@ namespace MachineLearning {
 
             // --------------
 
-            std::unique_ptr<Parameters> clone() const override final    { return std::make_unique<ExponentialDecayScheduler>(*this); }
-            std::unique_ptr<Parameters> move() override final           { return std::make_unique<ExponentialDecayScheduler>(std::move(*this)); }
-            std::shared_ptr<Parameters> shared() override final         { return std::make_shared<ExponentialDecayScheduler>(*this); }
+            std::unique_ptr<Parameters> clone() const override final
+            {
+                return std::make_unique<ExponentialDecayScheduler>(*this);
+            }
+            std::unique_ptr<Parameters> move() override final
+            {
+                return std::make_unique<ExponentialDecayScheduler>(std::move(*this));
+            }
+            std::shared_ptr<Parameters> shared() override final
+            {
+                return std::make_shared<ExponentialDecayScheduler>(*this);
+            }
         };
 
         // ##########################################################################################################################################
@@ -308,7 +399,10 @@ namespace MachineLearning {
             size_t step_size_ = 10;
 
             StepDecayScheduler(double initial_lr, double decay_rate = 0.1, size_t max_epochs = 100, size_t step_size = 10)
-                : Parameters(initial_lr, decay_rate, max_epochs), step_size_(step_size) { typek_ = 2; };
+                : Parameters(initial_lr, decay_rate, max_epochs), step_size_(step_size)
+            {
+                typek_ = 2;
+            };
 
             // --------------
 
@@ -319,9 +413,18 @@ namespace MachineLearning {
 
             // --------------
 
-            std::unique_ptr<Parameters> clone() const override final    { return std::make_unique<StepDecayScheduler>(*this); }
-            std::unique_ptr<Parameters> move() override final           { return std::make_unique<StepDecayScheduler>(std::move(*this)); }
-            std::shared_ptr<Parameters> shared() override final         { return std::make_shared<StepDecayScheduler>(*this); }
+            std::unique_ptr<Parameters> clone() const override final
+            {
+                return std::make_unique<StepDecayScheduler>(*this);
+            }
+            std::unique_ptr<Parameters> move() override final
+            {
+                return std::make_unique<StepDecayScheduler>(std::move(*this));
+            }
+            std::shared_ptr<Parameters> shared() override final
+            {
+                return std::make_shared<StepDecayScheduler>(*this);
+            }
 
             // --------------
         };
@@ -332,7 +435,10 @@ namespace MachineLearning {
         struct CosineAnnealingScheduler : public Parameters
         {
             CosineAnnealingScheduler(double initial_lr, double decay_rate = 0.1, size_t max_epochs = 100)
-                : Parameters(initial_lr, decay_rate, max_epochs) { typek_ = 3; };
+                : Parameters(initial_lr, decay_rate, max_epochs)
+            {
+                typek_ = 3;
+            };
             // --------------
 
             double operator()(size_t epoch, double _metric = 0.0) override final
@@ -342,9 +448,18 @@ namespace MachineLearning {
 
             // --------------
 
-            std::unique_ptr<Parameters> clone() const override final   { return std::make_unique<CosineAnnealingScheduler>(*this); }
-            std::unique_ptr<Parameters> move() override final          { return std::make_unique<CosineAnnealingScheduler>(std::move(*this)); }
-            std::shared_ptr<Parameters> shared() override final        { return std::make_shared<CosineAnnealingScheduler>(*this); }
+            std::unique_ptr<Parameters> clone() const override final
+            {
+                return std::make_unique<CosineAnnealingScheduler>(*this);
+            }
+            std::unique_ptr<Parameters> move() override final
+            {
+                return std::make_unique<CosineAnnealingScheduler>(std::move(*this));
+            }
+            std::shared_ptr<Parameters> shared() override final
+            {
+                return std::make_shared<CosineAnnealingScheduler>(*this);
+            }
 
             // --------------
         };
@@ -364,26 +479,33 @@ namespace MachineLearning {
             AdaptiveScheduler(double initial_lr, double decay_rate = 0.1, size_t max_epochs = 100, double min_lr = 1e-5, size_t _patience = 5, size_t _cooldown = 5)
                 : Parameters(initial_lr, decay_rate, max_epochs, _patience),
                 cooldown_(_cooldown), min_lr_(min_lr), best_metric_(std::numeric_limits<double>::max())
-            { typek_ = 4; };
+            {
+                typek_ = 4;
+            };
 
             double operator()(size_t epoch, double _metric = 0.0) override final
             {
                 // If we're cooling down, skip adjustment
-                if (this->cooldown_counter_ > 0) {
+                if (this->cooldown_counter_ > 0)
+                {
                     this->cooldown_counter_--;
                     return this->append(this->lr_);
                 }
 
                 // Check if current_metric has improved
-                if (_metric < this->best_metric_) {
+                if (_metric < this->best_metric_)
+                {
                     this->best_metric_              = _metric;
                     this->epoch_since_reduction_    = 0;
-                } else {
+                }
+                else
+                {
                     this->epoch_since_reduction_++;
                 }
 
                 // If we're on a plateau, reduce the learning rate
-                if (this->epoch_since_reduction_ >= this->patience_) {
+                if (this->epoch_since_reduction_ >= this->patience_)
+                {
                     this->lr_                       = std::max(this->min_lr_, this->lr_ * this->lr_decay_);
                     this->epoch_since_reduction_    = 0;
                     this->cooldown_counter_         = this->cooldown_;
@@ -393,9 +515,18 @@ namespace MachineLearning {
 
             // --------------
 
-            std::unique_ptr<Parameters> clone() const override final    { return std::make_unique<AdaptiveScheduler>(*this); }
-            std::unique_ptr<Parameters> move() override final           { return std::make_unique<AdaptiveScheduler>(std::move(*this)); }
-            std::shared_ptr<Parameters> shared() override final         { return std::make_shared<AdaptiveScheduler>(*this); }
+            std::unique_ptr<Parameters> clone() const override final
+            {
+                return std::make_unique<AdaptiveScheduler>(*this);
+            }
+            std::unique_ptr<Parameters> move() override final
+            {
+                return std::make_unique<AdaptiveScheduler>(std::move(*this));
+            }
+            std::shared_ptr<Parameters> shared() override final
+            {
+                return std::make_shared<AdaptiveScheduler>(*this);
+            }
 
             // --------------
 
@@ -418,17 +549,29 @@ namespace MachineLearning {
         [[nodiscard]] inline Parameters* get_scheduler(std::string_view scheduler, double lr, size_t max_epochs = 100, double decay = 0.9, size_t patience = 10, size_t cooldown = 10)
         {
             if (scheduler == "exponential")
+            {
                 return new ExponentialDecayScheduler(lr, decay, max_epochs);
+            }
             else if (scheduler == "step")
+            {
                 return new StepDecayScheduler(lr, decay, max_epochs);
+            }
             else if (scheduler == "cosine")
+            {
                 return new CosineAnnealingScheduler(lr, decay, max_epochs);
+            }
             else if (scheduler == "adaptive")
+            {
                 return new AdaptiveScheduler(lr, decay, max_epochs, 1e-5, patience, cooldown);
+            }
             else if (scheduler == "constant")
+            {
                 return new ConstantScheduler(lr, decay, max_epochs);
+            }
             else
+            {
                 return new ExponentialDecayScheduler(lr, decay, max_epochs);
+            }
         }
 
         /**

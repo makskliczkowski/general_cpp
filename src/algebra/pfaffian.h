@@ -18,7 +18,8 @@
     // #################################################################################################################################################
     namespace Pfaffian
     {
-        enum class PfaffianAlgorithms {
+        enum class PfaffianAlgorithms
+        {
             ParlettReid,
             Householder,
             Schur,
@@ -69,7 +70,9 @@
                 _out(i, j) += _dotProductInv * ((_d_i_alpha - _dots(i)) * _Ainv(_updIdx, j) + (_dots(j) - _d_j_alpha) * _Ainv(_updIdx, i));
                 // why????!!!!
                 if(_d_i_alpha || _d_j_alpha)
+                {
                     _out(i, j) *= -1;
+                }
             }
         }
         return _out;
@@ -77,7 +80,7 @@
 
     /**
     * @brief Efficiently calculate the inverse of a skew-symmetric matrix using the Sherman-Morrison formula.
-    * 
+    *
     * @tparam Matrix A generic matrix type supporting element access via `operator()` and `.size()`.
     * @tparam Vector A generic vector type supporting element access via `operator[]` and `.size()`.
     * @param _Ainv The inverse of the original skew-symmetric matrix.
@@ -86,29 +89,29 @@
     * @return The inverse of the updated skew-symmetric matrix.
     */
     template <typename Matrix, typename Vector>
-    Matrix scherman_morrison_skew(const Matrix& _Ainv, size_t _updIdx, const Vector& _updRow) 
+    Matrix scherman_morrison_skew(const Matrix& _Ainv, size_t _updIdx, const Vector& _updRow)
     {
-        const size_t n  = _Ainv.size();     // Assuming a square matrix with `size()` as rows or cols       
+        const size_t n  = _Ainv.size();     // Assuming a square matrix with `size()` as rows or cols
         auto _out       = _Ainv;            // Copy the current inverse to the output matrix
 
         // Precompute dot products of the inverse matrix with the updated row
         Vector _dots(n, 0.0);
         if constexpr (std::is_same_v<decltype(_Ainv), arma::Mat<typename decltype(_Ainv)::elem_type>>   &&
-            (std::is_same_v<Vector, arma::Col<typename decltype(_Ainv)::elem_type>>                     || 
-            std::is_same_v<Vector, arma::Row<typename decltype(_Ainv)::elem_type>>                      || 
-            std::is_same_v<Vector, arma::subview_col<typename decltype(_Ainv)::elem_type>>              || 
+            (std::is_same_v<Vector, arma::Col<typename decltype(_Ainv)::elem_type>>                     ||
+            std::is_same_v<Vector, arma::Row<typename decltype(_Ainv)::elem_type>>                      ||
+            std::is_same_v<Vector, arma::subview_col<typename decltype(_Ainv)::elem_type>>              ||
             std::is_same_v<Vector, arma::subview_row<typename decltype(_Ainv)::elem_type>>))
         {
             // Precompute dot products of the inverse matrix with the updated row
             _dots = _Ainv * _updRow.as_col();
-        } 
-        else 
+        }
+        else
         {
             // Precompute dot products of the inverse matrix with the updated row
             Vector _dots(n, 0.0);
-            for (size_t i = 0; i < n; ++i) 
+            for (size_t i = 0; i < n; ++i)
             {
-                for (size_t j = 0; j < n; ++j) 
+                for (size_t j = 0; j < n; ++j)
                 {
                     _dots[i] += _Ainv(i, j) * _updRow[j];
                 }
@@ -130,8 +133,10 @@
                 _out(i, j) += _dotProductInv * ((_d_i_alpha - _dots(i)) * _Ainv(_updIdx, j) + (_dots(j) - _d_j_alpha) * _Ainv(_updIdx, i));
 
                 // Enforce skew-symmetric property
-                if (_d_i_alpha > 0 || _d_j_alpha > 0)
+                if(_d_i_alpha > 0 || _d_j_alpha > 0)
+                {
                     _out(i, j) *= -1;
+                }
             }
         }
 

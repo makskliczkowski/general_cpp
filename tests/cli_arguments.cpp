@@ -1,3 +1,15 @@
+/******************************************************************************
+ *
+ *  @file tests/cli_arguments.cpp
+ *  @brief Checks command line argument parsing and the Slurm checkpoint signal helpers.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #include "user_interface/ui.h"
 #include "runtime/slurm.h"
 
@@ -8,16 +20,23 @@
 #include <string>
 #include <vector>
 
-namespace {
+namespace
+{
 
-void require(bool condition, const char* message) {
-    if (!condition) throw std::runtime_error(message);
+void require(bool condition, const char* message)
+{
+    if(!condition)
+    {
+        throw std::runtime_error(message);
+    }
 }
 
 } // namespace
 
-int main() {
-    try {
+int main()
+{
+    try
+    {
         using genutils::cli::Arguments;
         using genutils::cli::ParseError;
 
@@ -36,9 +55,12 @@ int main() {
         require(arguments.get_or<int>("missing", 7) == 7, "typed fallback");
 
         bool rejected = false;
-        try {
+        try
+        {
             static_cast<void>(Arguments({"--count", "bad"}).require<int>("count"));
-        } catch (const ParseError&) {
+        }
+        catch (const ParseError&)
+        {
             rejected = true;
         }
         require(rejected, "invalid typed value rejected");
@@ -69,8 +91,14 @@ int main() {
 
         std::cout << "GenUtils CLI tests passed\n";
         return 0;
-    } catch (const std::exception& error) {
+    }
+    catch (const std::exception& error)
+    {
         std::cerr << "GenUtils CLI test failure: " << error.what() << '\n';
         return 1;
     }
 }
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

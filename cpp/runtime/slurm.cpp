@@ -22,7 +22,10 @@
 
 namespace {
 volatile std::sig_atomic_t checkpoint_signal_value = 0;
-extern "C" void record_checkpoint_signal(int signal) { checkpoint_signal_value = signal; }
+extern "C" void record_checkpoint_signal(int signal)
+{
+    checkpoint_signal_value = signal;
+}
 }
 
 namespace Slurm
@@ -36,13 +39,25 @@ namespace Slurm
 #endif
     }
 
-    bool checkpoint_requested() noexcept { return checkpoint_signal_value != 0; }
-    int checkpoint_signal() noexcept { return checkpoint_signal_value; }
-    void clear_checkpoint_request() noexcept { checkpoint_signal_value = 0; }
+    bool checkpoint_requested() noexcept
+    {
+        return checkpoint_signal_value != 0;
+    }
+    int checkpoint_signal() noexcept
+    {
+        return checkpoint_signal_value;
+    }
+    void clear_checkpoint_request() noexcept
+    {
+        checkpoint_signal_value = 0;
+    }
 
     std::string checkpoint_signal_spec(int lead_seconds)
     {
-        if (lead_seconds <= 0) throw std::invalid_argument("checkpoint signal lead time must be positive");
+        if (lead_seconds <= 0)
+        {
+            throw std::invalid_argument("checkpoint signal lead time must be positive");
+        }
         return "B:USR1@" + std::to_string(lead_seconds);
     }
 
@@ -54,35 +69,50 @@ namespace Slurm
     int get_remaining_time()
     {
         if (!is_slurm())
+        {
             return -1;
+        }
 
         std::string command     = "scontrol show job $SLURM_JOB_ID";
         std::string output;
         std::array<char, 128> buffer;
 
         FILE* pipe              = popen(command.c_str(), "r");
-        if (!pipe) 
+        if (!pipe)
+        {
             return -1;
+        }
 
         while (fgets(buffer.data(), buffer.size(), pipe) != nullptr)
-            output              += buffer.data();
+        {
+            output += buffer.data();
+        }
         pclose(pipe);
-        
+
         std::string time_limit_key      = "TimeLimit=";
         std::string run_time_key        = "RunTime=";
         auto time_limit_pos             = output.find(time_limit_key);
-        auto run_time_pos               = output.find(run_time_key);        
-        
-        if (time_limit_pos != std::string::npos && run_time_pos != std::string::npos) 
+        auto run_time_pos               = output.find(run_time_key);
+
+        if (time_limit_pos != std::string::npos && run_time_pos != std::string::npos)
         {
             auto parse_time = [](const std::string& time_str) -> uint64_t {
-                uint64_t days = 0, hours = 0, minutes = 0, seconds = 0;
+                uint64_t days = 0;
+                uint64_t hours = 0;
+                uint64_t minutes = 0;
+                uint64_t seconds = 0;
                 if (sscanf(time_str.c_str(), "%lld-%lld:%lld:%lld", &days, &hours, &minutes, &seconds) == 4)
+                {
                     return days * 86400 + hours * 3600 + minutes * 60 + seconds;
+                }
                 else if (sscanf(time_str.c_str(), "%lld-%lld:%lld", &days, &hours, &minutes) == 3)
+                {
                     return days * 86400 + hours * 3600 + minutes * 60;
+                }
                 else if (sscanf(time_str.c_str(), "%lld:%lld:%lld", &hours, &minutes, &seconds) == 3)
+                {
                     return hours * 3600 + minutes * 60 + seconds;
+                }
                 return 0;
             };
 
@@ -91,7 +121,9 @@ namespace Slurm
                 auto val_start = start_pos + key.size();
                 auto val_end = out_str.find_first_of(" \n\r", val_start);
                 if (val_end == std::string::npos)
+                {
                     return out_str.substr(val_start);
+                }
                 return out_str.substr(val_start, val_end - val_start);
             };
 
@@ -113,19 +145,25 @@ namespace Slurm
     bool is_overtime(int limit_seconds)
     {
         if (!is_slurm())
+        {
             return false;
+        }
 
         int remaining_time = get_remaining_time();
         if (remaining_time == -1)
+        {
             return false;
-        
+        }
+
         return remaining_time < limit_seconds;
     }
 
     bool is_overtime(int limit_seconds, double start_time_seconds, double job_time_seconds, bool verbose)
     {
         if (!is_slurm() && (start_time_seconds < 0 || job_time_seconds < 0))
+        {
             return false;
+        }
 
         if (start_time_seconds >= 0 && job_time_seconds >= 0)
         {
@@ -150,7 +188,9 @@ namespace Slurm
         // SLURM path
         int remaining = get_remaining_time();
         if (remaining == -1)
+        {
             return false;
+        }
 
         if (verbose)
         {
@@ -170,7 +210,9 @@ namespace Slurm
         static int cached_remaining = -1;
 
         if (!is_slurm())
+        {
             return false;
+        }
 
         auto now = std::chrono::steady_clock::now();
         auto duration = now.time_since_epoch();
@@ -183,12 +225,14 @@ namespace Slurm
         }
 
         if (cached_remaining == -1)
+        {
             return false;
+        }
 
         return cached_remaining < limit_seconds;
     }
 }
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

@@ -27,7 +27,7 @@ HexagonalLattice::HexagonalLattice(int Lx, int Ly, int Lz, int dim, int _BC)
     switch (this->dim)
     {
     case 1:
-        this->Ly = 1; 
+        this->Ly = 1;
         this->Lz = 1;
         this->nnForward = { 0 };
         this->nnnForward    = { 0 };
@@ -59,7 +59,7 @@ HexagonalLattice::HexagonalLattice(int Lx, int Ly, int Lz, int dim, int _BC)
 
     this->kVec = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
     this->rVec = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
-    
+
     //! make vectors
     this->calculate_kVec();
     this->calculate_rVec();
@@ -72,7 +72,8 @@ HexagonalLattice::HexagonalLattice(int Lx, int Ly, int Lz, int dim, int _BC)
 */
 int HexagonalLattice::get_nn(int site, Lattice::direction d) const
 {
-    switch (d) {
+    switch (d)
+    {
     case X:
         return this->nn[site][0];
         break;
@@ -118,20 +119,23 @@ void HexagonalLattice::calculate_nn_pbc()
     case 1:
         // One dimension - just a chain of 2*Lx elems
         this->nn = v_2d<int>(this->Ns, v_1d<int>(2, 0));
-        for (uint i = 0; i < Ns; i++) {
+        for (uint i = 0; i < Ns; i++)
+        {
             // z bond only
             this->nn[i][0] = (i + 1) % this->Ns;                                        // this is the neighbor top
             this->nn[i][1] = modEUC<int>(i-1, this->Ns);                            // this is the neighbor bottom
         }
         break;
     case 2:
-        // Two dimensions 
+        // Two dimensions
         // numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
         this->nn = v_2d<int>(Ns, v_1d<int>(3, 0));
         // over Lx
-        for (int i = 0; i < Lx; i++) {
+        for (int i = 0; i < Lx; i++)
+        {
             // over big Y
-            for (int j = 0; j < Ly; j++) {
+            for (int j = 0; j < Ly; j++)
+            {
                 // current elements a corresponding to first site, b corresponding to the second one
                 auto current_elem_a = 2 * i + 2 * Lx * j;                               // lower
                 auto current_elem_b = 2 * i + 2 * Lx * j + 1;                           // upper
@@ -142,25 +146,28 @@ void HexagonalLattice::calculate_nn_pbc()
                 auto right = modEUC<int>(i + 1, this->Lx);
                 auto left = modEUC<int>(i - 1, this->Lx);
 
-                // y and x bonding depends on current y level as the hopping between sites changes 
-                
+                // y and x bonding depends on current y level as the hopping between sites changes
+
                 auto y_bond_a = -1;
                 auto y_bond_b = -1;
                 auto x_bond_a = -1;
                 auto x_bond_b = -1;
-                if (modEUC(j, 2) == 0) {
-                    // right 
+                if (modEUC(j, 2) == 0)
+                {
+                    // right
                     // neighbor x does not change for a but y changes -> y_bond
-                    y_bond_a = (2 * i + 2 * down * this->Lx + 1);                           // site b is the neighbor for a
+                    // site b is the neighbor for a
+                    y_bond_a = (2 * i + 2 * down * this->Lx + 1);
 
-                    // left 
+                    // left
                     // neighbor y does change for a and x changes -> x_bond
-                    x_bond_a = (2 * left + 2 * down * this->Lx + 1);                            // site b is the neighbor for a
+                    // site b is the neighbor for a
+                    x_bond_a = (2 * left + 2 * down * this->Lx + 1);
 
-                    // left 
+                    // left
                     // neighbor x does change for a and y changes -> x_bond
                     y_bond_b = (2 * left + 2 * up * this->Lx);
-                    // right 
+                    // right
                     // neighbor x does not change for a but y changes -> y_bond
                     x_bond_b = (2 * i + 2 * up * this->Lx);
                 }
@@ -207,18 +214,21 @@ void HexagonalLattice::calculate_nn_obc()
     case 1:
         // One dimension - just a chain of 2*Lx elems
         this->nn = v_2d<int>(this->Ns, v_1d<int>(2, 0));
-        for (uint i = 0; i < this->Ns; i++) {
+        for (uint i = 0; i < this->Ns; i++)
+        {
             // z bond only - open boundaries: no wrap at either end
             this->nn[i][0] = ((i + 1) < this->Ns) ? int(i + 1) : -1;                // this is the neighbor top
             this->nn[i][1] = (i >= 1) ? int(i - 1) : -1;                            // this is the neighbor bottom
         }
         break;
     case 2:
-        // Two dimensions 
+        // Two dimensions
         // numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
         this->nn = std::vector<std::vector<int>>(Ns, std::vector<int>(3, -1));
-        for (int i = 0; i < Lx; i++) {
-            for (int j = 0; j < Ly; j++) {
+        for (int i = 0; i < Lx; i++)
+        {
+            for (int j = 0; j < Ly; j++)
+            {
                 auto current_elem_a = 2 * i + 2 * Lx * j;
                 auto current_elem_b = 2 * i + 2 * Lx * j + 1;
 
@@ -231,24 +241,27 @@ void HexagonalLattice::calculate_nn_obc()
                 auto y_bond_b = -1;
                 auto x_bond_a = -1;
                 auto x_bond_b = -1;
-                if (modEUC(j, 2) == 0) {
-                    // right 
+                if (modEUC(j, 2) == 0)
+                {
+                    // right
                     // neighbor x does not change for a but y changes -> y_bond
-                    y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;                            // site b is the neighbor for a
+                    // site b is the neighbor for a
+                    y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;
 
-                    // left 
+                    // left
                     // neighbor y does change for a and x changes -> x_bond
-                    x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;            // site b is the neighbor for a
+                    // site b is the neighbor for a
+                    x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;
 
-                    // left 
+                    // left
                     // neighbor x does change for a and y changes -> x_bond
                     y_bond_b = left >= 0 && up < Ly ? (2 * left + 2 * up * Lx) : -1;
 
-                    // right 
+                    // right
                     // neighbor x does not change for a but y changes -> y_bond
                     x_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
                 }
-                else 
+                else
                 {
                     // right a - x changes for a, y changes for a
                     y_bond_a = right < Lx && down >= 0 ? (2 * right + 2 * down * Lx + 1) : -1;
@@ -291,20 +304,23 @@ void HexagonalLattice::calculate_nn_mbc()
     case 1:
         // One dimension - just a chain of 2*Lx elems
         this->nn = v_2d<int>(this->Ns, v_1d<int>(2, 0));
-        for (uint i = 0; i < Ns; i++) {
+        for (uint i = 0; i < Ns; i++)
+        {
             // z bond only
             this->nn[i][0] = (i + 1) % Ns;                          // this is the neighbor top
             this->nn[i][1] = modEUC<int>(i - 1, Ns);            // this is the neighbor bottom
         }
         break;
     case 2:
-        // Two dimensions 
+        // Two dimensions
         // numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
         this->nn = v_2d<int>(Ns, v_1d<int>(3, 0));
         // over Lx
-        for (int i = 0; i < Lx; i++) {
+        for (int i = 0; i < Lx; i++)
+        {
             // over big Y
-            for (int j = 0; j < Ly; j++) {
+            for (int j = 0; j < Ly; j++)
+            {
                 // current elements a corresponding to first site, b corresponding to the second one
                 auto current_elem_a = 2 * i + 2 * Lx * j;                               // lower
                 auto current_elem_b = 2 * i + 2 * Lx * j + 1;                           // upper
@@ -315,30 +331,33 @@ void HexagonalLattice::calculate_nn_mbc()
                 auto right = modEUC<int>(i + 1, Lx);
                 auto left = modEUC<int>(i - 1, Lx);
 
-                // y and x bonding depends on current y level as the hopping between sites changes 
+                // y and x bonding depends on current y level as the hopping between sites changes
 
                 auto y_bond_a = -1;
                 auto y_bond_b = -1;
                 auto x_bond_a = -1;
                 auto x_bond_b = -1;
-                if (modEUC(j, 2) == 0) {
-                    // right 
+                if (modEUC(j, 2) == 0)
+                {
+                    // right
                     // neighbor x does not change for a but y changes -> y_bond
-                    y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;                            // site b is the neighbor for a
+                    // site b is the neighbor for a
+                    y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;
 
-                    // left 
+                    // left
                     // neighbor y does change for a and x changes -> x_bond
-                    x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;            // site b is the neighbor for a
+                    // site b is the neighbor for a
+                    x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;
 
-                    // left 
+                    // left
                     // neighbor x does change for a and y changes -> x_bond
                     y_bond_b = left >= 0 && up < Ly ? (2 * left + 2 * up * Lx) : -1;
 
-                    // right 
+                    // right
                     // neighbor x does not change for a but y changes -> y_bond
                     x_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
                 }
-                else 
+                else
                 {
                     // right a - x changes for a, y changes for a
                     y_bond_a = right < Lx && down >= 0 ? (2 * right + 2 * down * Lx + 1) : -1;
@@ -381,7 +400,8 @@ void HexagonalLattice::calculate_nn_sbc()
     {
     case 1:
         // One dimension - just a chain of 2*Lx elems
-        for (uint i = 0; i < Ns; i++) {
+        for (uint i = 0; i < Ns; i++)
+        {
             this->nn[i] = v_1d<int>(2, 0);
             // z bond only
             this->nn[i][0] = (i + 1) % Ns;                                              // this is the neighbor top
@@ -389,13 +409,15 @@ void HexagonalLattice::calculate_nn_sbc()
         }
         break;
     case 2:
-        // Two dimensions 
+        // Two dimensions
         // numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
         this->nn = v_2d<int>(Ns, v_1d<int>(3, 0));
         // over Lx
-        for (int i = 0; i < Lx; i++) {
+        for (int i = 0; i < Lx; i++)
+        {
             // over big Y
-            for (int j = 0; j < Ly; j++) {
+            for (int j = 0; j < Ly; j++)
+            {
                 // current elements a corresponding to first site, b corresponding to the second one
                 auto current_elem_a = 2 * i + 2 * Lx * j;                               // lower
                 auto current_elem_b = 2 * i + 2 * Lx * j + 1;                           // upper
@@ -406,26 +428,29 @@ void HexagonalLattice::calculate_nn_sbc()
                 auto right = i + 1;
                 auto left = i - 1;
 
-                // y and x bonding depends on current y level as the hopping between sites changes 
+                // y and x bonding depends on current y level as the hopping between sites changes
 
                 auto y_bond_a = -1;
                 auto y_bond_b = -1;
                 auto x_bond_a = -1;
                 auto x_bond_b = -1;
-                if (modEUC(j, 2) == 0) {
-                    // right 
+                if (modEUC(j, 2) == 0)
+                {
+                    // right
                     // neighbor x does not change for a but y changes -> y_bond
-                    y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;                            // site b is the neighbor for a
+                    // site b is the neighbor for a
+                    y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;
 
-                    // left 
+                    // left
                     // neighbor y does change for a and x changes -> x_bond
-                    x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;            // site b is the neighbor for a
+                    // site b is the neighbor for a
+                    x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;
 
-                    // left 
+                    // left
                     // neighbor x does change for a and y changes -> x_bond
                     y_bond_b = left >= 0 && up < Ly ? (2 * left + 2 * up * Lx) : -1;
 
-                    // right 
+                    // right
                     // neighbor x does not change for a but y changes -> y_bond
                     x_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
                 }
@@ -517,16 +542,21 @@ void HexagonalLattice::calculate_coordinates()
     const int LxLy = Lx * Ly;
     this->coord = v_2d<int>(this->Ns, v_1d<int>(3, 0));
     // we must categorize elements by pairs
-    for (uint i = 0; i < Ns; i++) {
+    for (uint i = 0; i < Ns; i++)
+    {
         this->coord[i][0] = (int(1.0 * i / 2.0)) % Lx;                      // x axis coordinate
         this->coord[i][1] = (int(1.0 * i / (2.0 * Lx))) % Ly;               // y axis coordinate
-        this->coord[i][2] = (int(1.0 * i / (LxLy))) % Lz;                   // z axis coordinate            
+        this->coord[i][2] = (int(1.0 * i / (LxLy))) % Lz;                   // z axis coordinate
 
         // we calculate the big Y that is enumerated normally accordingly and then calculate the small y which is twice bigger or twice bigger + 1
-        if (i % 2 == 0)
+        if(i % 2 == 0)
+        {
             this->coord[i][1] = this->coord[i][1] * 2;
+        }
         else
+        {
             this->coord[i][1] = this->coord[i][1] * 2 + 1;
+        }
 
         //stout << VEQ(i) << "->(" << this->coordinates[i][0] << "," << this->coordinates[i][1] << "," << this->coordinates[i][2] << ")\n";
     }
@@ -547,11 +577,14 @@ void HexagonalLattice::calculate_kVec()
     const arma::vec b2 = { -1. / sqrt(3), 1. / 3., 0 };
     const arma::vec b3 = { 0, 0, 1 };
 
-    for (int qx = 0; qx < Lx; qx++) {
+    for (int qx = 0; qx < Lx; qx++)
+    {
         double kx = -PI + two_pi_over_Lx * qx;
-        for (int qy = 0; qy < Ly; qy++) {
+        for (int qy = 0; qy < Ly; qy++)
+        {
             double ky = -PI + two_pi_over_Ly * qy;
-            for (int qz = 0; qz < Lz; qz++) {
+            for (int qz = 0; qz < Lz; qz++)
+            {
                 double kz = -PI + two_pi_over_Lz * qz;
                 uint iter = qz * (Lx * Ly) + qy * Lx + qx;
                 this->kVec.row(iter) = (kx * b1 + ky * b2 + kz * b3).st();

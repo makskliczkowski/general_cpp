@@ -24,7 +24,7 @@
     // #################################################################################################################################################
 
     namespace Solvers
-    {   
+    {
         constexpr double TINY = 1.0e-16;        // a small number
 
         // #################################################################################################################################################
@@ -34,13 +34,14 @@
 
         // #################################################################################################################################################
 
-        namespace Preconditioners {
+        namespace Preconditioners
+        {
 
             /**
             * @brief Preconditioner interface for any method that can be used as a preconditioner for the conjugate gradient method.
             */
             template<typename T, bool _isPositiveSemidefinite = false>
-            class Preconditioner 
+            class Preconditioner
             {
             public:
                 const bool isPositiveSemidefinite_  = _isPositiveSemidefinite;  // is the matrix positive semidefinite
@@ -51,7 +52,7 @@
                 // -----------------------------------------------------------------------------------------------------------------------------------------
             public:
                 virtual ~Preconditioner() = default;
-                Preconditioner() 
+                Preconditioner()
                     : isGram_(false)
                 {};
                 Preconditioner(const arma::Mat<T>& A, bool isGram = true, double _sigma = 0.0)
@@ -66,25 +67,30 @@
                 }
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
-                
+
                 // Copy constructor
                 Preconditioner(const Preconditioner& other)
                     : isPositiveSemidefinite_(other.isPositiveSemidefinite_),
                     isGram_(other.isGram_),
                     sigma_(other.sigma_),
-                    type_(other.type_) {}
+                    type_(other.type_)
+                    {
+                    }
 
                 // Move constructor
                 Preconditioner(Preconditioner&& other) noexcept
                     : isPositiveSemidefinite_(other.isPositiveSemidefinite_),
                     isGram_(std::exchange(other.isGram_, false)),
                     sigma_(std::exchange(other.sigma_, 0.0)),
-                    type_(std::exchange(other.type_, 0)) {}
+                    type_(std::exchange(other.type_, 0))
+                    {
+                    }
 
                 // Copy assignment operator
                 Preconditioner& operator=(const Preconditioner& other)
                 {
-                    if (this != &other) {
+                    if (this != &other)
+                    {
                         isGram_ = other.isGram_;
                         sigma_ = other.sigma_;
                         type_ = other.type_;
@@ -95,7 +101,8 @@
                 // Move assignment operator
                 Preconditioner& operator=(Preconditioner&& other) noexcept
                 {
-                    if (this != &other) {
+                    if (this != &other)
+                    {
                         isGram_ = std::exchange(other.isGram_, false);
                         sigma_ = std::exchange(other.sigma_, 0.0);
                         type_ = std::exchange(other.type_, 0);
@@ -110,23 +117,35 @@
                 // -----------------------------------------------------------------------------------------------------------------------------------------
 
                 // set the preconditioner
-                void set(bool _isGram, double _sigma = 0.0) { this->isGram_ = _isGram; this->sigma_ = _sigma; }
+                void set(bool _isGram, double _sigma = 0.0)
+                {
+                    this->isGram_ = _isGram;
+                    this->sigma_ = _sigma;
+                }
                 virtual void set(const arma::Mat<T>& A, bool isGram = true, double _sigma = 0.0) = 0;       // set the preconditioner
                 virtual void set(const arma::Mat<T>& Sp, const arma::Mat<T>& S, double _sigma = 0.0) = 0;   // set the preconditioner
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
-                
-                int type() const { return this->type_; }                                                    // get the type of the preconditioner
+
+                // get the type of the preconditioner
+                int type() const
+                {
+                    return this->type_;
+                }
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
-                
+
                 // apply the preconditioner
-                virtual arma::Col<T> apply(const arma::Col<T>& r, double sigma = 0.0) const = 0;            // general matrix preconditioner
+                // general matrix preconditioner
+                virtual arma::Col<T> apply(const arma::Col<T>& r, double sigma = 0.0) const = 0;
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
-                
+
                 // operator overloading
-                arma::Col<T> operator()(const arma::Col<T>& r, double sigma = 0.0) const { return this->apply(r, sigma); } 
+                arma::Col<T> operator()(const arma::Col<T>& r, double sigma = 0.0) const
+                {
+                    return this->apply(r, sigma);
+                }
             };
 
             // #################################################################################################################################################
@@ -137,7 +156,7 @@
             * @tparam T The type of the matrix elements.
             */
             template <typename T, bool _F = false>
-            class IdentityPreconditioner : public Preconditioner<T, _F> 
+            class IdentityPreconditioner : public Preconditioner<T, _F>
             {
             public:
                 IdentityPreconditioner()
@@ -196,20 +215,21 @@
                 }
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
-            };  
-            
+            };
+
             // #################################################################################################################################################
 
             /**
-            * @brief Jacobi preconditioner for the conjugate gradient method. This preconditioner is used for symmetric positive definite matrices. 
-            * The Jacobi preconditioner is a diagonal matrix with the diagonal elements of the original matrix on the diagonal. 
+            * @brief Jacobi preconditioner for the conjugate gradient method. This preconditioner is used for symmetric positive definite matrices.
+            * The Jacobi preconditioner is a diagonal matrix with the diagonal elements of the original matrix on the diagonal.
             * The inverse of the diagonal elements is used as the preconditioner.
             * @tparam T The type of the matrix elements.
             */
             template <typename T, bool _T = true>
-            class JacobiPreconditioner : public Preconditioner<T, _T> {
+            class JacobiPreconditioner : public Preconditioner<T, _T>
+            {
             private:
-                arma::Col<T> diaginv_;          // diagonal inverse of the matrix 
+                arma::Col<T> diaginv_;          // diagonal inverse of the matrix
                 double tolBig_      = 1.0e10;   // if the value is bigger than this, then 1/value is small and we create cut-off
                 T  bigVal_          = 1e-10;    // treated as zero for 1/value
                 double tolSmall_    = 1.0e-10;  // if the value is smaller than this, then 1/value is big and we create cut-off
@@ -217,7 +237,7 @@
             public:
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
-                JacobiPreconditioner() 
+                JacobiPreconditioner()
                     : Preconditioner<T, _T>()
                 {
                     this->type_ = 1;
@@ -243,9 +263,9 @@
                     this->bigVal_   = std::exchange(other.bigVal_, 1e-10);
                     this->tolSmall_ = std::exchange(other.tolSmall_, 1.0e-10);
                     this->smallVal_ = std::exchange(other.smallVal_, 1e10);
-                }       
+                }
 
-                // -----------------------------------------------------------------------------------------------------------------------------------------                
+                // -----------------------------------------------------------------------------------------------------------------------------------------
 
                 // is any matrix A, not necessarily a Gram matrix. Otherwise, use isGram = true and A = S+ * S
                 JacobiPreconditioner(const arma::Mat<T>& A, bool isGram = true, double _sigma = 0.0)
@@ -267,13 +287,18 @@
                     if (!isGram)
                     {
                         arma::Col<T> diag   = arma::diagvec(A);
-                        if (_sigma > 0.0)
+                        if(_sigma > 0.0)
+                        {
                             diag += (T)this->sigma_;
+                        }
                         this->diaginv_      = 1.0 / diag;
                         this->diaginv_      = arma::clamp(this->diaginv_, -1.0e10, 1.0e10);
                     }
                     else
-                        this->set(A, A, _sigma); // setting A, as Aplus is not needed
+                    {
+                        // setting A, as Aplus is not needed
+                        this->set(A, A, _sigma);
+                    }
                 }
 
                 void set(const arma::Mat<T>& Sp, const arma::Mat<T>& S, double _sigma = 0.0) override
@@ -281,7 +306,7 @@
                     Preconditioner<T, _T>::set(true, _sigma < 0 ? 0 : _sigma);
 
                     this->diaginv_.set_size(S.n_cols);
-                    for (size_t i = 0; i < diaginv_.n_elem; ++i) 
+                    for (size_t i = 0; i < diaginv_.n_elem; ++i)
                     {
                         const T norm_val        = arma::norm(S.col(i)) + this->sigma_;
                         const double norm_abs   = std::abs(norm_val);
@@ -293,7 +318,10 @@
                 }
 
                 // apply the preconditioner
-                arma::Col<T> apply(const arma::Col<T>& r, double sigma = 0.0) const override { return this->diaginv_ % r; }
+                arma::Col<T> apply(const arma::Col<T>& r, double sigma = 0.0) const override
+                {
+                    return this->diaginv_ % r;
+                }
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -316,14 +344,15 @@
             };
 
             // #################################################################################################################################################
-            
-            
+
+
             /**
             * @brief Incomplete Cholesky preconditioner for the conjugate gradient method. This preconditioner is used for symmetric positive definite matrices.
             * @tparam T The type of the matrix elements.
             */
             template <typename T, bool _T = true>
-            class IncompleteCholeskyPreconditioner : public Preconditioner<T, _T> {
+            class IncompleteCholeskyPreconditioner : public Preconditioner<T, _T>
+            {
 
             private:
                 arma::Mat<T> L_;     // lower triangular incomplete Cholesky factor
@@ -352,7 +381,7 @@
                 }
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
-                
+
                 /**
                 * @brief Constructor to initialize the preconditioner with a given matrix.
                 * @param A The matrix to decompose.
@@ -381,15 +410,21 @@
                 {
                     Preconditioner<T, _T>::set(isGram, _sigma);
 
-                    if (!isGram) {
+                    if (!isGram)
+                    {
                         // Directly calculate incomplete Cholesky factor L
                         this->success_ = arma::chol(L_, A + arma::Mat<T>(A.n_cols, A.n_cols, arma::fill::eye)  * this->sigma_, "lower");
-                        if (!success_) {
+                        if (!success_)
+                        {
                             std::cerr << "Incomplete Cholesky decomposition failed.\n";
-                            L_.reset(); // Clear L_ if decomposition fails
+                            // Clear L_ if decomposition fails
+                            L_.reset();
                         }
-                    } else 
+                    }
+                    else
+                    {
                         this->set(A.t(), A, _sigma);
+                    }
                 }
 
                 /**
@@ -404,10 +439,12 @@
 
                     arma::Mat<T> A  = Sp * S;
                     A.diag()        += this->sigma_;
-                    
-                    if (this->success_  = arma::chol(L_, A, "lower"); !this->success_) {
+
+                    if (this->success_  = arma::chol(L_, A, "lower"); !this->success_)
+                    {
                         std::cerr << "Incomplete Cholesky decomposition failed.\n";
-                        L_.reset(); // Clear L_ if decomposition fails
+                        // Clear L_ if decomposition fails
+                        L_.reset();
                     }
                 }
 
@@ -421,27 +458,40 @@
                 */
                 arma::Col<T> apply(const arma::Col<T>& r, double sigma = 0.0) const override
                 {
-                    if (this->success_) {
-                        
+                    if (this->success_)
+                    {
+
                         arma::Col<T> y;
-                        
+
                         // Forward solve L*y = r
-                        try {
+                        try
+                        {
                             y = arma::solve(arma::trimatl(L_), r);
-                        } catch (const std::runtime_error& e) {
+                        }
+                        catch (const std::runtime_error& e)
+                        {
                             std::cerr << "Forward solve failed: " << e.what() << "\n";
-                            return r; // If forward solve fails, return r as is
+                            // If forward solve fails, return r as is
+                            return r;
                         }
 
                         // Backward solve L^T*z = y
-                        try {
+                        try
+                        {
                             return arma::solve(arma::trimatu(L_.t()), y);
-                        } catch (const std::runtime_error& e) {
-                            std::cerr << "Backward solve failed: " << e.what() << "\n";
-                            return r; // If backward solve fails, return r as is
                         }
-                    } else
-                        return r; // If decomposition failed, return r as is
+                        catch (const std::runtime_error& e)
+                        {
+                            std::cerr << "Backward solve failed: " << e.what() << "\n";
+                            // If backward solve fails, return r as is
+                            return r;
+                        }
+                    }
+                    else
+                    {
+                        // If decomposition failed, return r as is
+                        return r;
+                    }
                 }
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
@@ -471,7 +521,8 @@
             * Scale the matrix with a series of k diagonal matrices D1, D2, ..., Dk -> DAD = D_k ... D_2 D_1 A D_1 D_2 ... D_k
             */
             template <typename T, bool _T = true>
-            class BinormalizationPreconditioner : public Preconditioner<T, _T> {
+            class BinormalizationPreconditioner : public Preconditioner<T, _T>
+            {
             private:
                 bool success_   = false;
 
@@ -541,7 +592,8 @@
             // #################################################################################################################################################
 
             template <typename T, bool _T = true>
-            class IncompleteLUPreconditioner : public Preconditioner<T, _T> {
+            class IncompleteLUPreconditioner : public Preconditioner<T, _T>
+            {
             private:
                 arma::Mat<T> L_;     // lower triangular incomplete Cholesky factor
                 arma::Mat<T> U_;     // upper triangular incomplete Cholesky factor
@@ -595,7 +647,7 @@
                 }
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
-                
+
                 /**
                 * @brief Set the preconditioner with a given matrix.
                 * @param A The matrix to decompose.
@@ -648,22 +700,26 @@
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
             };
-            
+
 
             // #################################################################################################################################################
-            namespace Symmetric {
-                enum class PreconditionerType {
+            namespace Symmetric
+            {
+                enum class PreconditionerType
+                {
                     Identity,
                     Jacobi,
                     IncompleteCholesky,
                     IncompleteLU
-                }; 
+                };
             };
-            namespace NonSymmetric {
-                enum class PreconditionerType {
+            namespace NonSymmetric
+            {
+                enum class PreconditionerType
+                {
                     Identity
-                }; 
-            };      
+                };
+            };
 
             // -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -671,8 +727,11 @@
             Preconditioner<T, _symmetric>* choose(Symmetric::PreconditionerType i);
 
             template <typename T, bool _Sym = true>
-            inline Preconditioner<T, _Sym>* choose(int i = 0) { return choose<T, _Sym>(static_cast<Symmetric::PreconditionerType>(i)); };
-            
+            inline Preconditioner<T, _Sym>* choose(int i = 0)
+            {
+                return choose<T, _Sym>(static_cast<Symmetric::PreconditionerType>(i));
+            };
+
             // -----------------------------------------------------------------------------------------------------------------------------------------
 
             /**
@@ -687,8 +746,10 @@
             *         - "Incomplete LU" for Symmetric::PreconditionerType::IncompleteLU
             *         - "None" for any other value
             */
-            inline std::string name(Symmetric::PreconditionerType i) {
-                switch (i) {
+            inline std::string name(Symmetric::PreconditionerType i)
+            {
+                switch (i)
+                {
                 case Symmetric::PreconditionerType::Identity:
                     return "Identity";
                 case Symmetric::PreconditionerType::Jacobi:
@@ -701,10 +762,13 @@
                     return "None";
                 };
             }
-            inline std::string name(int i = 0) { return name(static_cast<Symmetric::PreconditionerType>(i)); };
-            
+            inline std::string name(int i = 0)
+            {
+                return name(static_cast<Symmetric::PreconditionerType>(i));
+            };
+
             // -----------------------------------------------------------------------------------------------------------------------------------------
-            
+
         };
 
         // #################################################################################################################################################
@@ -718,21 +782,21 @@
                                                     double _eps,                                                \
                                                     size_t _max_iter,                                           \
                                                     bool* _converged,                                           \
-                                                    double _reg                                             
+                                                    double _reg
         #define SOLVE_GENERAL_ARG_TYPES_PRECONDITIONER(_T1, _T2)const arma::Col<_T1>& _F,                       \
                                                                 arma::Col<_T1>* _x0,                            \
                                                                 Solvers::Precond<_T1, _T2>* _preconditioner,    \
                                                                 double _eps,                                    \
                                                                 size_t _max_iter,                               \
                                                                 bool* _converged,                               \
-                                                                double _reg         
-        // with default values          
+                                                                double _reg
+        // with default values
         #define SOLVE_GENERAL_ARG_TYPESD(_T1)       const arma::Col<_T1>& _F,                                   \
                                                     arma::Col<_T1>* _x0     = nullptr,                          \
                                                     double _eps             = 1e-10,                            \
                                                     size_t _max_iter        = 100,                              \
                                                     bool* _converged        = nullptr,                          \
-                                                    double _reg             = -1.0              
+                                                    double _reg             = -1.0
         #define SOLVE_GENERAL_ARG_TYPESD_PRECONDITIONER(_T1, _T2) const arma::Col<_T1>& _F,                     \
                                                                 arma::Col<_T1>* _x0,                            \
                                                                 Solvers::Precond<_T1, _T2>* _preconditioner = nullptr, \
@@ -747,10 +811,11 @@
         #define SOLVE_MATMUL_ARG_TYPESD_PRECONDITIONER(_T1, _T2) Solvers::_AX_fun<_T1> _matrixFreeMultiplication, SOLVE_GENERAL_ARG_TYPESD_PRECONDITIONER(_T1, _T2)
 
         // #################################################################################################################################################
-        namespace General 
+        namespace General
         {
             // #################################################################################################################################################
-            enum class Type {
+            enum class Type
+            {
                 ARMA                = 0,                // Armadillo solver
                 PseudoInverse       = 4,                // Pseudo Inverse - minimum norm solution
                 Direct              = 5,                // Direct solver - may not be s
@@ -760,9 +825,9 @@
                 MINRES_QLP          = 3                 // Minimum Residual Method with QLP
             };
             // #############################################################################################################################################
-                        
+
             template <typename _T, bool _symmetric = true>
-            class Solver 
+            class Solver
             {
             protected:
                 Type type_              = Type::Direct; // type of the solver
@@ -786,10 +851,14 @@
                 Solver(size_t _N, double _eps = 1e-10, size_t _max_iter = 1000, double _reg = -1.0, Precond<_T, _symmetric>* _preconditioner = nullptr);
                 // Copy constructor
                 Solver(const Solver& other)
-                    : type_(other.type_), isSymmetric_(other.isSymmetric_), converged_(other.converged_), isGram_(other.isGram_), N_(other.N_), iter_(other.iter_), max_iter_(other.max_iter_), eps_(other.eps_), reg_(other.reg_), precond_(other.precond_), isPreconditioned_(other.isPreconditioned_), matVecFun_(other.matVecFun_), x_(other.x_) {}
+                    : type_(other.type_), isSymmetric_(other.isSymmetric_), converged_(other.converged_), isGram_(other.isGram_), N_(other.N_), iter_(other.iter_), max_iter_(other.max_iter_), eps_(other.eps_), reg_(other.reg_), precond_(other.precond_), isPreconditioned_(other.isPreconditioned_), matVecFun_(other.matVecFun_), x_(other.x_)
+                    {
+                    }
                 // Move constructor
                 Solver(Solver&& other) noexcept
-                    : type_(std::exchange(other.type_, Type::Direct)), isSymmetric_(std::exchange(other.isSymmetric_, _symmetric)), converged_(std::exchange(other.converged_, false)), isGram_(std::exchange(other.isGram_, false)), N_(std::exchange(other.N_, 1)), iter_(std::exchange(other.iter_, 0)), max_iter_(std::exchange(other.max_iter_, 1000)), eps_(std::exchange(other.eps_, 1e-10)), reg_(std::exchange(other.reg_, -1.0)), precond_(std::exchange(other.precond_, nullptr)), isPreconditioned_(std::exchange(other.isPreconditioned_, false)), matVecFun_(std::exchange(other.matVecFun_, nullptr)), x_(std::move(other.x_)) {}
+                    : type_(std::exchange(other.type_, Type::Direct)), isSymmetric_(std::exchange(other.isSymmetric_, _symmetric)), converged_(std::exchange(other.converged_, false)), isGram_(std::exchange(other.isGram_, false)), N_(std::exchange(other.N_, 1)), iter_(std::exchange(other.iter_, 0)), max_iter_(std::exchange(other.max_iter_, 1000)), eps_(std::exchange(other.eps_, 1e-10)), reg_(std::exchange(other.reg_, -1.0)), precond_(std::exchange(other.precond_, nullptr)), isPreconditioned_(std::exchange(other.isPreconditioned_, false)), matVecFun_(std::exchange(other.matVecFun_, nullptr)), x_(std::move(other.x_))
+                    {
+                    }
                 // Copy assignment
                 Solver& operator=(const Solver& other)
                 {
@@ -833,7 +902,7 @@
                     return *this;
                 }
                 // -----------------------------------------------------------------------------------------------------------------------------------------
-                
+
                 virtual void init(const arma::Mat<_T>& _A, const arma::Col<_T>& _F, arma::Col<_T>* _x0 = nullptr);
                 virtual void init(const arma::SpMat<_T>& _A, const arma::Col<_T>& _F, arma::Col<_T>* _x0 = nullptr);
                 virtual void init(const arma::Mat<_T>& _S, const arma::Mat<_T>& _Sp, const arma::Col<_T>& _F, arma::Col<_T>* _x0 = nullptr);
@@ -843,23 +912,69 @@
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
                 // getters
-                inline const arma::Col<_T>& solution()                  const { return this->x_; };         
-                inline arma::Col<_T>&& moveSolution()                   { return std::move(this->x_); }
-                inline _T solution(size_t _i)                           const { return this->x_(_i); }
-                inline size_t getN()                                    const { return this->N_; }
-                inline size_t getIter()                                 const { return this->iter_; }
-                inline size_t getMaxIter()                              const { return this->max_iter_; }
-                inline double getEps()                                  const { return this->eps_; }
-                inline double getReg()                                  const { return this->reg_; }
-                inline bool isConverged()                               const { return this->converged_; }
-                inline bool isPreconditioned()                          const { return this->isPreconditioned_; }
-                inline Precond<_T, _symmetric>* getPreconditioner()     const { return this->precond_; }
+                inline const arma::Col<_T>& solution()                  const
+                {
+                    return this->x_;
+                };
+                inline arma::Col<_T>&& moveSolution()
+                {
+                    return std::move(this->x_);
+                }
+                inline _T solution(size_t _i)                           const
+                {
+                    return this->x_(_i);
+                }
+                inline size_t getN()                                    const
+                {
+                    return this->N_;
+                }
+                inline size_t getIter()                                 const
+                {
+                    return this->iter_;
+                }
+                inline size_t getMaxIter()                              const
+                {
+                    return this->max_iter_;
+                }
+                inline double getEps()                                  const
+                {
+                    return this->eps_;
+                }
+                inline double getReg()                                  const
+                {
+                    return this->reg_;
+                }
+                inline bool isConverged()                               const
+                {
+                    return this->converged_;
+                }
+                inline bool isPreconditioned()                          const
+                {
+                    return this->isPreconditioned_;
+                }
+                inline Precond<_T, _symmetric>* getPreconditioner()     const
+                {
+                    return this->precond_;
+                }
                 // -----------------------------------------------------------------------------------------------------------------------------------------
                 // setters
-                inline void setMaxIter(size_t _max_iter)                { this->max_iter_ = _max_iter; }
-                inline void setEps(double _eps)                         { this->eps_ = _eps; }
-                inline void setReg(double _reg)                         { this->reg_ = _reg; }
-                inline void setPreconditioner(Precond<_T, _symmetric>* _precond) { this->precond_ = _precond; isPreconditioned_ = (_precond != nullptr); }
+                inline void setMaxIter(size_t _max_iter)
+                {
+                    this->max_iter_ = _max_iter;
+                }
+                inline void setEps(double _eps)
+                {
+                    this->eps_ = _eps;
+                }
+                inline void setReg(double _reg)
+                {
+                    this->reg_ = _reg;
+                }
+                inline void setPreconditioner(Precond<_T, _symmetric>* _precond)
+                {
+                    this->precond_ = _precond;
+                    isPreconditioned_ = (_precond != nullptr);
+                }
                 // -----------------------------------------------------------------------------------------------------------------------------------------
 
                 virtual void solve(const arma::Mat<_T>& _A, const arma::Col<_T>& _F, arma::Col<_T>* _x0 = nullptr, Precond<_T, _symmetric>* _precond = nullptr);                            // if we want to use a dense matrix
@@ -873,12 +988,12 @@
                 virtual std::unique_ptr<Solver<_T, _symmetric>> move()          = 0;
                 virtual std::shared_ptr<Solver<_T, _symmetric>> shared()        = 0;
                 // -----------------------------------------------------------------------------------------------------------------------------------------
-            };  
+            };
             // #############################################################################################################################################
         };
         // #################################################################################################################################################
-        namespace General 
-        { 
+        namespace General
+        {
             // #################################################################################################################################################
             // with a signle matrix
             #define SOLVE_MAT_ARG_TYPES(_T1) const arma::Mat<_T1>& _A, SOLVE_GENERAL_ARG_TYPES(_T1)
@@ -890,7 +1005,7 @@
             #define SOLVE_SPMAT_ARG_TYPES_PRECONDITIONER(_T1, _T2) const arma::SpMat<_T1>& _A, SOLVE_GENERAL_ARG_TYPES_PRECONDITIONER(_T1, _T2)
             #define SOLVE_SPMAT_ARG_TYPESD(_T1) const arma::SpMat<_T1>& _A, SOLVE_GENERAL_ARG_TYPESD(_T1)
             #define SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, _T2) const arma::SpMat<_T1>& _A, SOLVE_GENERAL_ARG_TYPESD_PRECONDITIONER(_T1, _T2)
-            // #################################################################################################################################################    
+            // #################################################################################################################################################
             template <typename _T>
             arma::Col<_T> matrixFreeMultiplication(const arma::Mat<_T>& _A, const arma::Col<_T>& _x, const double _reg = 0.0);
             template <typename _T>
@@ -931,20 +1046,38 @@
                 template<typename _T1>
                 [[nodiscard]] arma::Col<_T1> conjugate_gradient(SOLVE_MATMUL_ARG_TYPESD_PRECONDITIONER(_T1, true));
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_MAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> conjugate_gradient(SOLVE_MAT_ARG_TYPESD(_T1))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg);
+                }
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> conjugate_gradient(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                }
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_SPMAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); } 
+                arma::Col<_T1> conjugate_gradient(SOLVE_SPMAT_ARG_TYPESD(_T1))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg);
+                }
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
-            
+                arma::Col<_T1> conjugate_gradient(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                }
+
                 // --------------------------------------------------------------------------------------------------------------------------------------------
                 template<typename _T1, bool _symmetric = true>
-                class ConjugateGradient_s : virtual public Solver<_T1, _symmetric> 
+                class ConjugateGradient_s : virtual public Solver<_T1, _symmetric>
                 {
                 protected:
-                    arma::Col<_T1> r, p, Ap;
+                    arma::Col<_T1> r;
+                    arma::Col<_T1> p;
+                    arma::Col<_T1> Ap;
                     // for preconditioned only
                     arma::Col<_T1> z;
                     _T1 rs_old;
@@ -953,17 +1086,28 @@
                         : Solver<_T1, _symmetric>(_N, _eps, _max_iter, _reg, _preconditioner)
                     {
                         this->type_ = Type::ConjugateGradient;
-                        if (!_symmetric) 
+                        if(!_symmetric)
+                        {
                             throw std::invalid_argument("Conjugate Gradient method is only for symmetric matrices.");
+                        }
                     }
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                     void init(const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr) override final;
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                     void solve(const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr, Precond<_T1, _symmetric>* _precond = nullptr) override final;
                     // ----------------------------------------------------------------------------------------------------------------------------------------
-                    std::unique_ptr<Solver<_T1, _symmetric>> clone() const override final { return std::make_unique<ConjugateGradient_s<_T1, _symmetric>>(*this); }
-                    std::unique_ptr<Solver<_T1, _symmetric>> move() override final { return std::make_unique<ConjugateGradient_s<_T1, _symmetric>>(std::move(*this)); }
-                    std::shared_ptr<Solver<_T1, _symmetric>> shared() override final { return std::make_shared<ConjugateGradient_s<_T1, _symmetric>>(*this); }
+                    std::unique_ptr<Solver<_T1, _symmetric>> clone() const override final
+                    {
+                        return std::make_unique<ConjugateGradient_s<_T1, _symmetric>>(*this);
+                    }
+                    std::unique_ptr<Solver<_T1, _symmetric>> move() override final
+                    {
+                        return std::make_unique<ConjugateGradient_s<_T1, _symmetric>>(std::move(*this));
+                    }
+                    std::shared_ptr<Solver<_T1, _symmetric>> shared() override final
+                    {
+                        return std::make_shared<ConjugateGradient_s<_T1, _symmetric>>(*this);
+                    }
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                 };
                 // ############################################################################################################################################
@@ -991,19 +1135,41 @@
                 template<typename _T1>
                 [[nodiscard]] arma::Col<_T1> minres(SOLVE_MATMUL_ARG_TYPESD_PRECONDITIONER(_T1, true));
                 template<typename _T1>
-                arma::Col<_T1> minres(SOLVE_MAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres(SOLVE_MAT_ARG_TYPESD(_T1))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return minres<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg);
+                }
                 template<typename _T1>
-                arma::Col<_T1> minres(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return minres<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                }
                 template<typename _T1>
-                arma::Col<_T1> minres(SOLVE_SPMAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres(SOLVE_SPMAT_ARG_TYPESD(_T1))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return minres<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg);
+                }
                 template<typename _T1>
-                arma::Col<_T1> minres(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return minres<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                }
                 // -------------------------------------------------------------------------------------------------------------------------------------------
                 template<typename _T1, bool _symmetric = true>
-                class MINRES_s : virtual public Solver<_T1, _symmetric> 
+                class MINRES_s : virtual public Solver<_T1, _symmetric>
                 {
                 protected:
-                    arma::Col<_T1> r, pkm1, pk, pkp1, Ap_km1, Ap_k, Ap_kp1;
+                    arma::Col<_T1> r;
+                    arma::Col<_T1> pkm1;
+                    arma::Col<_T1> pk;
+                    arma::Col<_T1> pkp1;
+                    arma::Col<_T1> Ap_km1;
+                    arma::Col<_T1> Ap_k;
+                    arma::Col<_T1> Ap_kp1;
 
                     _T1 beta0_;
 
@@ -1012,23 +1178,34 @@
                         : Solver<_T1, _symmetric>(_N, _eps, _max_iter, _reg, _preconditioner)
                     {
                         this->type_ = Type::MINRES;
-                        if(!_symmetric) 
+                        if(!_symmetric)
+                        {
                             throw std::invalid_argument("MINRES method is only for symmetric matrices.");
+                        }
                     }
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                     void init(const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr) override final;
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                     void solve(const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr, Precond<_T1, _symmetric>* _precond = nullptr) override final;
                     // ----------------------------------------------------------------------------------------------------------------------------------------
-                    std::unique_ptr<Solver<_T1, _symmetric>> clone() const override final { return std::make_unique<MINRES_s<_T1, _symmetric>>(*this); }
-                    std::unique_ptr<Solver<_T1, _symmetric>> move() override final { return std::make_unique<MINRES_s<_T1, _symmetric>>(std::move(*this)); }
-                    std::shared_ptr<Solver<_T1, _symmetric>> shared() override final { return std::make_shared<MINRES_s<_T1, _symmetric>>(*this); }
+                    std::unique_ptr<Solver<_T1, _symmetric>> clone() const override final
+                    {
+                        return std::make_unique<MINRES_s<_T1, _symmetric>>(*this);
+                    }
+                    std::unique_ptr<Solver<_T1, _symmetric>> move() override final
+                    {
+                        return std::make_unique<MINRES_s<_T1, _symmetric>>(std::move(*this));
+                    }
+                    std::shared_ptr<Solver<_T1, _symmetric>> shared() override final
+                    {
+                        return std::make_shared<MINRES_s<_T1, _symmetric>>(*this);
+                    }
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                 };
-            
+
             };
             // ------------------------------------------------------------------------------------------------------------------------------------------------
-            
+
             /**
             * % MINRES-QLP: Minimum Residual QLP Method - minimal leng solution to symmetric (possibly singular) Ax = b or min ||Ax - b||
             * ---------
@@ -1037,26 +1214,26 @@
             *   X = minres_qlp(deltaO, deltaO^+, F, x0, eps, max_iter, converged, reg) solves the system Sx = F or the minimization problem ||Sx - F||_2
             *   The N_samples x N_params matrix deltaO is the derivative of the observable with respect to the parameters (rows are samples, columns are parameters)
             *   The N_params x N_params matrix deltaO^+ is the conjugate transpose of deltaO (rows are parameters, columns are samples)
-            *      The method allows for specification of the initial guess x0, the convergence criterion eps, the maximum number of iterations max_iter, the regularization parameter reg 
+            *      The method allows for specification of the initial guess x0, the convergence criterion eps, the maximum number of iterations max_iter, the regularization parameter reg
             *      such that the system to solve is (S + reg*I)x = F or the minimization problem ||(S + reg*I)x - F||_2
             * @ see MINRES_QLP::minres_qlp in upper part of this namespace - inside other namespaces.
             *       Additionally, in the method MAXXNORM and ACONDLIM parameters are specified on Norm of X and Condition number of A, respectively.
             * @note The method shall be possible to solve the complex and real systems.
             * @note in minres_qlp one can also specify the preconditioner for the system to solve such that the system to solve is M^{-1}Sx = M^{-1}F or the minimization problem ||M^{-1}Sx - M^{-1}F||_2
             * !CONVERGENCE CRITERION:
-            *       - -1    (beta_k = 0)        F and X are eigenvectors of (A - sigma*I) 
+            *       - -1    (beta_k = 0)        F and X are eigenvectors of (A - sigma*I)
             *       - 0     (beta_km1  = 0)     F = 0, X = 0
             *       - 1     X solves the system to the required tolerance RELRES = RNORM / (ANORM * XNORM + BNORM) <= RTOL, where R = B - (A - sigma*I)X and RNORM = ||R||_2
             *       - 2     X solves the system to the required tolerance RELRES = ARNORM / (ANORM * XNORM) <= RTOL,  where AR = (A - sigma*I)R and ARNORM = NORM(AR).
             *       - 3     same as 1, but with RTOL = EPS
             *       - 4     same as 2, but with RTOL = EPS
-            *       - 5     X converged to eigenvector of (A - sigma*I) 
+            *       - 5     X converged to eigenvector of (A - sigma*I)
             *       - 6     XNORM exceeded MAXXNORM
             *       - 7     ACOND exceeded ACONDLIM
             *       - 8     MAXITER reached
             *       - 9     The sytem appears to be singular or badly scaled
             * @ref Sou-Cheng T. Choi and Michael A. Saunders, ALGORITHM: MINRES-QLP for Singular Symmetric and Hermitian Linear Equations and Least-Squares Problems, to appear in ACM Transactions on Mathematical Software.
-            * @credit The code was based on the published algorithm and the MATLAB implementation by Sou-Cheng: https://www.mathworks.com/matlabcentral/fileexchange/42419-minres-qlp and translated to C++ 
+            * @credit The code was based on the published algorithm and the MATLAB implementation by Sou-Cheng: https://www.mathworks.com/matlabcentral/fileexchange/42419-minres-qlp and translated to C++
             * with some modifications and related changes.
             // ---------
             */
@@ -1083,52 +1260,115 @@
                 template<typename _T1>
                 [[nodiscard]] arma::Col<_T1> minres_qlp(SOLVE_MATMUL_ARG_TYPESD(_T1));
                 template<typename _T1>
-                arma::Col<_T1> minres_qlp(SOLVE_MAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres_qlp<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres_qlp(SOLVE_MAT_ARG_TYPESD(_T1))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return minres_qlp<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg);
+                }
                 template<typename _T1>
-                arma::Col<_T1> minres_qlp(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres_qlp<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres_qlp(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return minres_qlp<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                }
                 template<typename _T1>
-                arma::Col<_T1> minres_qlp(SOLVE_SPMAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres_qlp<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres_qlp(SOLVE_SPMAT_ARG_TYPESD(_T1))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return minres_qlp<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg);
+                }
                 template<typename _T1>
-                arma::Col<_T1> minres_qlp(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres_qlp<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres_qlp(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true))
+                {
+                    auto _f = makeMatrixFreeMult<_T1>(_A);
+                    return minres_qlp<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                }
                 // --------------------------------------------------------------------------------------------------------------------------------------------
                 template<typename _T1, bool _symmetric = true>
-                class MINRES_QLP_s : public Solver<_T1, _symmetric> 
+                class MINRES_QLP_s : public Solver<_T1, _symmetric>
                 {
                 protected:
                     bool rnormvec_ = false;
-                    std::vector<_T1> resvec_, Aresvec_;         // residuals
+                    // residuals
+                    std::vector<_T1> resvec_;
+                    std::vector<_T1> Aresvec_;
                     // Lanczos vectors and scalars
-                    arma::Col<_T1> z_km2, z_km1, z_k;
-                    _T1 _beta1, _beta_km1, _beta_k, _phi_k;
+                    arma::Col<_T1> z_km2;
+                    arma::Col<_T1> z_km1;
+                    arma::Col<_T1> z_k;
+                    _T1            _beta1;
+                    _T1            _beta_km1;
+                    _T1            _beta_k;
+                    _T1            _phi_k;
                     arma::Col<_T1> v;
-                    // !!!!!!!!! Previous left reflection 
+                    // !!!!!!!!! Previous left reflection
                     _T1 _delta_k;
-                    _T1 _c_k_1, _c_k_2, _c_k_3;                             // is cs in the algorithm, cr2, cr1 - cosines
-                    _T1 _s_k_1, _s_k_2, _s_k_3;                             // is sn in the algorithm
-                    _T1 _gamma_k, _gamma_km1, _gamma_km2, _gamma_km3;
-                    _T1 _gamma_min, _gamma_min_km1, _gamma_min_km2;         // is gamma, gammal, gammal2, gammal3 
-                    _T1 _tau_k, _tau_km1, _tau_km2;                         // use them as previous values of tau's - is tau, taul, taul2 in the algorithm
-                    _T1 _eps_k, _eps_k_p1;                              
-                    _T1 _Ax_norm_k;                                             
+                    // is cs in the algorithm, cr2, cr1 - cosines
+                    _T1 _c_k_1;
+                    _T1 _c_k_2;
+                    _T1 _c_k_3;
+                    // is sn in the algorithm
+                    _T1 _s_k_1;
+                    _T1 _s_k_2;
+                    _T1 _s_k_3;
+                    _T1 _gamma_k;
+                    _T1 _gamma_km1;
+                    _T1 _gamma_km2;
+                    _T1 _gamma_km3;
+                    // is gamma, gammal, gammal2, gammal3
+                    _T1 _gamma_min;
+                    _T1 _gamma_min_km1;
+                    _T1 _gamma_min_km2;
+                    // use them as previous values of tau's - is tau, taul, taul2 in the algorithm
+                    _T1 _tau_k;
+                    _T1 _tau_km1;
+                    _T1 _tau_km2;
+                    _T1 _eps_k;
+                    _T1 _eps_k_p1;
+                    _T1 _Ax_norm_k;
                     // !!!!!!!!!! Previous right reflection
-                    _T1 _theta_k, _theta_km1, _theta_km2;                   // use them as previous values of theta's, is theta, thetal, thetal2 in the algorithm
-                    _T1 _eta_k, _eta_km1, _eta_km2; 
-                    // !!!!!!!!!! 
+                    // use them as previous values of theta's, is theta, thetal, thetal2 in the algorithm
+                    _T1 _theta_k;
+                    _T1 _theta_km1;
+                    _T1 _theta_km2;
+                    _T1 _eta_k;
+                    _T1 _eta_km1;
+                    _T1 _eta_km2;
+                    // !!!!!!!!!!
                     _T1 _xnorm_k;                                           // is xi in the algorithm - norm of the solution vector, is also xnorm, xnorml
                     _T1 _xl2norm_k;                                         // is xil in the algorithm : xl2norm
-                    _T1 _mu_k, _mu_km1, _mu_km2, _mu_km3, _mu_km4;          // use them as previous values of mu'
-                    _T1 _relres_km1, _relAres_km1;                          // use them as previous values of relative residuals
-                    _T1 _rnorm, _rnorm_km1, _rnorm_km2;                     // use them as previous values of rnorm's
-                    _T1 _relres, _relAres;                                  // relative residual with a safety margin for beta_k = 0
+                    // use them as previous values of mu'
+                    _T1 _mu_k;
+                    _T1 _mu_km1;
+                    _T1 _mu_km2;
+                    _T1 _mu_km3;
+                    _T1 _mu_km4;
+                    // use them as previous values of relative residuals
+                    _T1 _relres_km1;
+                    _T1 _relAres_km1;
+                    // use them as previous values of rnorm's
+                    _T1 _rnorm;
+                    _T1 _rnorm_km1;
+                    _T1 _rnorm_km2;
+                    // relative residual with a safety margin for beta_k = 0
+                    _T1 _relres;
+                    _T1 _relAres;
                     // !!!!!!!!! Regarding the wektor w and the solution vector x
-                    arma::Col<_T1> _w_k, _w_km1, _w_km2;
+                    arma::Col<_T1> _w_k;
+                    arma::Col<_T1> _w_km1;
+                    arma::Col<_T1> _w_km2;
                     arma::Col<_T1> x_km1;
-                    _T1 _Anorm, _Anorm_km1; 
-                    _T1 _Acond, _Acond_km1;                                 // use them as previous values of A's norm and condition number
+                    _T1            _Anorm;
+                    _T1            _Anorm_km1;
+                    // use them as previous values of A's norm and condition number
+                    _T1 _Acond;
+                    _T1 _Acond_km1;
                     // !!!!!!!!! QLP part
-                    _T1 _gammaqlp_k, _gammaqlp_km1;
+                    _T1 _gammaqlp_k;
+                    _T1 _gammaqlp_km1;
                     _T1 _thetaqlp_k;
-                    _T1 _muqlp_k, _muqlp_km1;
+                    _T1 _muqlp_k;
+                    _T1 _muqlp_km1;
                     _T1 _root_km1;
                     int _QLP_iter;                                          // number of QLP iterations
                     // !!!!!!!!!
@@ -1139,26 +1379,37 @@
                         : Solver<_T1, _symmetric>(_N, _eps, _max_iter, _reg, _preconditioner)
                     {
                         this->type_ = Type::MINRES_QLP;
-                        if(!_symmetric) 
+                        if(!_symmetric)
+                        {
                             throw std::invalid_argument("MINRES_QLP_s: The MINRES_QLP method is only for symmetric matrices.");
+                        }
                     }
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                     void init(const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr) override;
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                     void solve(const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr, Precond<_T1, _symmetric>* _precond = nullptr) override;
                     // ----------------------------------------------------------------------------------------------------------------------------------------
-                    std::unique_ptr<Solver<_T1, _symmetric>> clone() const override final { return std::make_unique<MINRES_QLP_s<_T1, _symmetric>>(*this); }
-                    std::unique_ptr<Solver<_T1, _symmetric>> move() override final { return std::make_unique<MINRES_QLP_s<_T1, _symmetric>>(std::move(*this)); }
-                    std::shared_ptr<Solver<_T1, _symmetric>> shared() override final { return std::make_shared<MINRES_QLP_s<_T1, _symmetric>>(*this); }
+                    std::unique_ptr<Solver<_T1, _symmetric>> clone() const override final
+                    {
+                        return std::make_unique<MINRES_QLP_s<_T1, _symmetric>>(*this);
+                    }
+                    std::unique_ptr<Solver<_T1, _symmetric>> move() override final
+                    {
+                        return std::make_unique<MINRES_QLP_s<_T1, _symmetric>>(std::move(*this));
+                    }
+                    std::shared_ptr<Solver<_T1, _symmetric>> shared() override final
+                    {
+                        return std::make_shared<MINRES_QLP_s<_T1, _symmetric>>(*this);
+                    }
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                 };
                 // ############################################################################################################################################
             };
             // ------------------------------------------------------------------------------------------------------------------------------------------------
-            namespace PseudoInverse 
+            namespace PseudoInverse
             {
                 template<typename _T1, bool _symmetric = true>
-                class PseudoInverse_s : public Solver<_T1, _symmetric> 
+                class PseudoInverse_s : public Solver<_T1, _symmetric>
                 {
                 protected:
                     arma::Mat<_T1> Amat_;
@@ -1182,19 +1433,28 @@
                     void solve(const arma::Mat<_T1>& _S, const arma::Mat<_T1>& _Sp, const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr, Precond<_T1, _symmetric>* _precond = nullptr) override;
                     void solve(const arma::SpMat<_T1>& _S, const arma::SpMat<_T1>& _Sp, const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr, Precond<_T1, _symmetric>* _precond = nullptr) override;
                     // ----------------------------------------------------------------------------------------------------------------------------------------
-                    std::unique_ptr<Solver<_T1, _symmetric>> clone() const override final { return std::make_unique<PseudoInverse_s<_T1, _symmetric>>(*this); }
-                    std::unique_ptr<Solver<_T1, _symmetric>> move() override final { return std::make_unique<PseudoInverse_s<_T1, _symmetric>>(std::move(*this)); }
-                    std::shared_ptr<Solver<_T1, _symmetric>> shared() override final { return std::make_shared<PseudoInverse_s<_T1, _symmetric>>(*this); }
+                    std::unique_ptr<Solver<_T1, _symmetric>> clone() const override final
+                    {
+                        return std::make_unique<PseudoInverse_s<_T1, _symmetric>>(*this);
+                    }
+                    std::unique_ptr<Solver<_T1, _symmetric>> move() override final
+                    {
+                        return std::make_unique<PseudoInverse_s<_T1, _symmetric>>(std::move(*this));
+                    }
+                    std::shared_ptr<Solver<_T1, _symmetric>> shared() override final
+                    {
+                        return std::make_shared<PseudoInverse_s<_T1, _symmetric>>(*this);
+                    }
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                 };
                 // ############################################################################################################################################
             };
             // ------------------------------------------------------------------------------------------------------------------------------------------------
-            namespace Direct 
+            namespace Direct
             {
                 // --------------------------------------------------------------------------------------------------------------------------------------------
                 template<typename _T1, bool _symmetric = true>
-                class Direct_s : public Solver<_T1, _symmetric> 
+                class Direct_s : public Solver<_T1, _symmetric>
                 {
                 protected:
                     arma::Mat<_T1> Amat_;
@@ -1218,23 +1478,38 @@
                     void solve(const arma::Mat<_T1>& _S, const arma::Mat<_T1>& _Sp, const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr, Precond<_T1, _symmetric>* _precond = nullptr) override;
                     void solve(const arma::SpMat<_T1>& _S, const arma::SpMat<_T1>& _Sp, const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr, Precond<_T1, _symmetric>* _precond = nullptr) override;
                     // ----------------------------------------------------------------------------------------------------------------------------------------
-                    std::unique_ptr<Solver<_T1, _symmetric>> clone() const override final { return std::make_unique<Direct_s<_T1, _symmetric>>(*this); }
-                    std::unique_ptr<Solver<_T1, _symmetric>> move() override final { return std::make_unique<Direct_s<_T1, _symmetric>>(std::move(*this)); }
-                    std::shared_ptr<Solver<_T1, _symmetric>> shared() override final { return std::make_shared<Direct_s<_T1, _symmetric>>(*this); }
+                    std::unique_ptr<Solver<_T1, _symmetric>> clone() const override final
+                    {
+                        return std::make_unique<Direct_s<_T1, _symmetric>>(*this);
+                    }
+                    std::unique_ptr<Solver<_T1, _symmetric>> move() override final
+                    {
+                        return std::make_unique<Direct_s<_T1, _symmetric>>(std::move(*this));
+                    }
+                    std::shared_ptr<Solver<_T1, _symmetric>> shared() override final
+                    {
+                        return std::make_shared<Direct_s<_T1, _symmetric>>(*this);
+                    }
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                 };
                 // ############################################################################################################################################
             };
             // ------------------------------------------------------------------------------------------------------------------------------------------------
-            namespace ARMA 
+            namespace ARMA
             {
                 template<typename _T1>
-                arma::Col<_T1> arma_solve(SOLVE_MAT_ARG_TYPESD(_T1)) { return arma::solve(_A, _F); }
+                arma::Col<_T1> arma_solve(SOLVE_MAT_ARG_TYPESD(_T1))
+                {
+                    return arma::solve(_A, _F);
+                }
                 template<typename _T1>
-                arma::Col<_T1> arma_solve(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { return arma::solve(_A, _F); }
+                arma::Col<_T1> arma_solve(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true))
+                {
+                    return arma::solve(_A, _F);
+                }
                 // --------------------------------------------------------------------------------------------------------------------------------------------
                 template<typename _T1, bool _symmetric = true>
-                class ARMA_s : public Solver<_T1, _symmetric> 
+                class ARMA_s : public Solver<_T1, _symmetric>
                 {
                 protected:
                     arma::Mat<_T1> Amat_;
@@ -1258,14 +1533,23 @@
                     void solve(const arma::Mat<_T1>& _S, const arma::Mat<_T1>& _Sp, const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr, Precond<_T1, _symmetric>* = nullptr) override;
                     void solve(const arma::SpMat<_T1>& _S, const arma::SpMat<_T1>& _Sp, const arma::Col<_T1>& _F, arma::Col<_T1>* _x0 = nullptr, Precond<_T1, _symmetric>* = nullptr) override;
                     // ----------------------------------------------------------------------------------------------------------------------------------------
-                    auto clone() const  -> std::unique_ptr<Solver<_T1, _symmetric>> override final { return std::make_unique<ARMA_s<_T1, _symmetric>>(*this); }
-                    auto move()         -> std::unique_ptr<Solver<_T1, _symmetric>> override final { return std::make_unique<ARMA_s<_T1, _symmetric>>(std::move(*this)); }
-                    auto shared()       -> std::shared_ptr<Solver<_T1, _symmetric>> override final { return std::make_shared<ARMA_s<_T1, _symmetric>>(*this); }
+                    auto clone() const  -> std::unique_ptr<Solver<_T1, _symmetric>> override final
+                    {
+                        return std::make_unique<ARMA_s<_T1, _symmetric>>(*this);
+                    }
+                    auto move()         -> std::unique_ptr<Solver<_T1, _symmetric>> override final
+                    {
+                        return std::make_unique<ARMA_s<_T1, _symmetric>>(std::move(*this));
+                    }
+                    auto shared()       -> std::shared_ptr<Solver<_T1, _symmetric>> override final
+                    {
+                        return std::make_shared<ARMA_s<_T1, _symmetric>>(*this);
+                    }
                     // ----------------------------------------------------------------------------------------------------------------------------------------
                 };
             };
             // ------------------------------------------------------------------------------------------------------------------------------------------------
-            
+
             // with matrix multiplication function and preconditioner
             template <typename _T1, bool _symmetric = true>
             arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_MATMUL_ARG_TYPESD_PRECONDITIONER(_T1, _symmetric));
@@ -1277,7 +1561,7 @@
             arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, _symmetric));
             template <typename _T1, bool _symmetric = true>
             arma::Col<_T1> solve(int _type, SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, _symmetric));
-            
+
             // with sparse matrix and preconditioner
             template <typename _T1, bool _symmetric = true>
             arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, _symmetric));
@@ -1301,7 +1585,7 @@
             arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_SPMAT_ARG_TYPESD(_T1));
             template <typename _T1, bool _symmetric = true>
             arma::Col<_T1> solve(int _type, SOLVE_SPMAT_ARG_TYPESD(_T1));
-            
+
             // ------------------------------------------------------------------------------------------------------------------------------------------------
             template <typename _T1, bool _symmetric = true>
             Solver<_T1, _symmetric>* choose(Solvers::General::Type _type, size_t _N, double _eps = 1e-10, size_t _max_iter = 1000, double _reg = -1.0, Precond<_T1, _symmetric>* _preconditioner = nullptr);
@@ -1316,12 +1600,12 @@
             {
                 template <typename _T1, bool _symmetric = true>
                 std::pair<arma::Mat<_T1>, arma::Col<_T1>> solve_test_mat_vec(bool _makeRandom = true);
-                
+
                 template <typename _T1, bool _symmetric = true>
                 void solve_test(const arma::Mat<_T1>& _A, const arma::Col<_T1>& _b, Solvers::General::Type _type, double _eps, int _max_iter, double _reg, int _preconditionertype = -1);
                 template <typename _T1, bool _symmetric = true>
                 void solve_test(Solvers::General::Type _type, double _eps, int _max_iter, double _reg, int _preconditionertype = -1, bool _makeRandom = false);
-                
+
                 template <typename _T1, bool _symmetric = true>
                 void solve_test_multiple(const arma::Mat<_T1>& A_true, const arma::Col<_T1>& b_true, double _eps, int _max_iter, double _reg, int _preconditionertype = -1);
                 template <typename _T1, bool _symmetric = true>
@@ -1329,7 +1613,7 @@
             };
         };
         // #################################################################################################################################################
-        
+
         #define SOLVE_FISHER_MATRIX(_T1)                        const arma::Mat<_T1>& _DeltaO
         #define SOLVE_FISHER_MATRICES(_T1)                      const arma::Mat<_T1>& _DeltaO, const arma::Mat<_T1>& _DeltaOConjT
         #define SOLVE_FISHER_ARG_TYPES(_T1)                     SOLVE_FISHER_MATRICES(_T1), SOLVE_GENERAL_ARG_TYPES(_T1)
@@ -1337,14 +1621,14 @@
         // with default values
         #define SOLVE_FISHER_ARG_TYPESD(_T1)                    SOLVE_FISHER_MATRICES(_T1), SOLVE_GENERAL_ARG_TYPESD(_T1)
         #define SOLVE_FISHER_ARG_TYPESD_PRECONDITIONER(_T1)     SOLVE_FISHER_MATRICES(_T1), SOLVE_GENERAL_ARG_TYPESD_PRECONDITIONER(_T1, true)
-        namespace FisherMatrix 
-        {   
+        namespace FisherMatrix
+        {
             /**
-            * This methods are used whenever the matrix can be 
-            * decomposed into the form S = \Delta O^* \Delta O, where \Delta O is 
-            * the derivative of the observable with respect to the parameters. 
+            * This methods are used whenever the matrix can be
+            * decomposed into the form S = \Delta O^* \Delta O, where \Delta O is
+            * the derivative of the observable with respect to the parameters.
             * The matrix S is symmetric and positive definite, so the conjugate gradient method can be used.
-            * @equation S_{ij} = <\Delta O^*_i \Delta O_j> / N 
+            * @equation S_{ij} = <\Delta O^*_i \Delta O_j> / N
             */
 
 
@@ -1353,7 +1637,7 @@
 
             template <typename _T>
             arma::Col<_T> matrixFreeMultiplication(const arma::Mat<_T>& _DeltaO, const arma::Mat<_T>& _DeltaOConjT, const arma::Col<_T>& x, const double _reg = 0.0);
-            
+
             template <typename _T>
             arma::Col<_T> matrixFreeMultiplication(const arma::SpMat<_T>& _DeltaO, const arma::SpMat<_T>& _DeltaOConjT, const arma::Col<_T>& x, const double _reg = 0.0);
 
@@ -1373,19 +1657,19 @@
             // -----------------------------------------------------------------------------------------------------------------------------------------
 
             // Conjugate gradient solver for the Fisher matrix inversion
-            namespace CG 
+            namespace CG
             {
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_FISHER_ARG_TYPESD(_T1)) 
-                { 
+                arma::Col<_T1> conjugate_gradient(SOLVE_FISHER_ARG_TYPESD(_T1))
+                {
                     auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
-                    return General::CG::conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); 
+                    return General::CG::conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg);
                 }
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_FISHER_ARG_TYPESD_PRECONDITIONER(_T1)) 
-                { 
+                arma::Col<_T1> conjugate_gradient(SOLVE_FISHER_ARG_TYPESD_PRECONDITIONER(_T1))
+                {
                     auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
-                    return General::CG::conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); 
+                    return General::CG::conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
                 }
             };
             // -----------------------------------------------------------------------------------------------------------------------------------------
@@ -1405,8 +1689,8 @@
                 }
             }
             // -----------------------------------------------------------------------------------------------------------------------------------------
-            namespace MINRES_QLP 
-            {   
+            namespace MINRES_QLP
+            {
                 template <typename _T1>
                 arma::Col<_T1> minres_qlp(SOLVE_FISHER_ARG_TYPESD(_T1))
                 {
@@ -1422,7 +1706,7 @@
             };
 
             // #################################################################################################################################################
-            
+
             // -----------------------------------------------------------------------------------------------------------------------------------------
 
             template <typename _T1, bool _symmetric = true>
@@ -1445,9 +1729,9 @@
                 auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                 return General::solve<_T1, true>(_type, _f, _F, _x0, _eps, _max_iter, _converged, _reg);
             }
-            
+
             template <typename _T1, bool _symmetric = true>
-            arma::Col<_T1> solve(int _type, SOLVE_FISHER_ARG_TYPESD(_T1)) 
+            arma::Col<_T1> solve(int _type, SOLVE_FISHER_ARG_TYPESD(_T1))
             {
                 auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                 return General::solve<_T1, true>(_type, _f, _F, _x0, _eps, _max_iter, _converged, _reg);
@@ -1455,7 +1739,7 @@
 
             // #################################################################################################################################################
         };
-        
+
         // ################################################################### ARNOLDI #####################################################################
 
         /**
@@ -1469,7 +1753,7 @@
         {
         protected:
             bool reorthogonalize_       = _reorthogonalize;     // reorthogonalize the vectors
-            bool isGram_                = false;                // is the matrix a Gram matrix 
+            bool isGram_                = false;                // is the matrix a Gram matrix
             bool invariant_             = false;                // is the Krylov subspace A-invariant
             size_t krylovDim_           = 0;                    // dimension of the Krylov subspace
                                                                 // as V_n = M * P_n, where M is the preconditioner and P_n is the original basis
@@ -1485,21 +1769,27 @@
         public:
             void init(const arma::Col<_T>& _F, arma::Col<_T>* _x0 = nullptr) override final;
             // -----------------------------------------------------------------------------------------------------------------------------------------
-            ~Arnoldi()                  {};
+            ~Arnoldi()
+            {
+            };
             Arnoldi()                   = default;
             Arnoldi(size_t _N, double _eps = 1e-10, size_t _max_iter = 1000, double _reg = -1.0, Precond<_T, _symmetric>* _preconditioner = nullptr);
             // Copy constructor
             Arnoldi(const Arnoldi<_T, _symmetric, _reorthogonalize>& _solver)
                 : General::Solver<_T, _symmetric>(_solver), reorthogonalize_(_solver.reorthogonalize_), isGram_(_solver.isGram_), invariant_(_solver.invariant_),
-                krylovDim_(_solver.krylovDim_), V_(_solver.V_), P_(_solver.P_), H_(_solver.H_), p_(_solver.p_), 
-                v_(_solver.v_), Av_(_solver.Av_), MAv_(_solver.MAv_), vnorm_(_solver.vnorm_) {}
+                krylovDim_(_solver.krylovDim_), V_(_solver.V_), P_(_solver.P_), H_(_solver.H_), p_(_solver.p_),
+                v_(_solver.v_), Av_(_solver.Av_), MAv_(_solver.MAv_), vnorm_(_solver.vnorm_)
+                {
+                }
             // Move constructor
             Arnoldi(Arnoldi<_T, _symmetric, _reorthogonalize>&& _solver) noexcept
                 : General::Solver<_T, _symmetric>(std::move(_solver)), reorthogonalize_(_solver.reorthogonalize_), isGram_(_solver.isGram_), invariant_(_solver.invariant_),
-                krylovDim_(_solver.krylovDim_), V_(std::move(_solver.V_)), P_(std::move(_solver.P_)), H_(std::move(_solver.H_)), p_(std::move(_solver.p_)), 
-                v_(std::move(_solver.v_)), Av_(std::move(_solver.Av_)), MAv_(std::move(_solver.MAv_)), vnorm_(_solver.vnorm_) {}
+                krylovDim_(_solver.krylovDim_), V_(std::move(_solver.V_)), P_(std::move(_solver.P_)), H_(std::move(_solver.H_)), p_(std::move(_solver.p_)),
+                v_(std::move(_solver.v_)), Av_(std::move(_solver.Av_)), MAv_(std::move(_solver.MAv_)), vnorm_(_solver.vnorm_)
+                {
+                }
             // -----------------------------------------------------------------------------------------------------------------------------------------
-        
+
             // single Arnoldi iteration
             void advance();
             // full Arnoldi iteration
@@ -1507,21 +1797,54 @@
 
             // -----------------------------------------------------------------------------------------------------------------------------------------
             // getters
-            inline const arma::Mat<_T>& getV()                  const { return this->V_; }
-            inline const arma::Mat<_T>& getP()                  const { return this->P_; }
-            inline const arma::Mat<_T>& getH()                  const { return this->H_; }
-            inline const arma::Col<_T>& getAv()                 const { return this->Av_; }
-            inline const arma::Col<_T>& getMAv()                const { return this->MAv_; }
-            inline const arma::subview_col<_T> getV(size_t _i)  const { return this->V_.col(_i); }
-            inline const arma::subview_col<_T> getP(size_t _i)  const { return this->P_.col(_i); }
-            inline const arma::subview_col<_T> getH(size_t _i)  const { return this->H_.col(_i); }
-            
+            inline const arma::Mat<_T>& getV()                  const
+            {
+                return this->V_;
+            }
+            inline const arma::Mat<_T>& getP()                  const
+            {
+                return this->P_;
+            }
+            inline const arma::Mat<_T>& getH()                  const
+            {
+                return this->H_;
+            }
+            inline const arma::Col<_T>& getAv()                 const
+            {
+                return this->Av_;
+            }
+            inline const arma::Col<_T>& getMAv()                const
+            {
+                return this->MAv_;
+            }
+            inline const arma::subview_col<_T> getV(size_t _i)  const
+            {
+                return this->V_.col(_i);
+            }
+            inline const arma::subview_col<_T> getP(size_t _i)  const
+            {
+                return this->P_.col(_i);
+            }
+            inline const arma::subview_col<_T> getH(size_t _i)  const
+            {
+                return this->H_.col(_i);
+            }
+
             // -----------------------------------------------------------------------------------------------------------------------------------------
             void solve(const arma::Col<_T>& _F, arma::Col<_T>* _x0 = nullptr, Precond<_T, _symmetric>* _precond = nullptr) override final;
             // -----------------------------------------------------------------------------------------------------------------------------------------
-            std::unique_ptr<General::Solver<_T, _symmetric>> clone() const override final { return std::make_unique<Arnoldi<_T, _symmetric, _reorthogonalize>>(*this); }
-            std::unique_ptr<General::Solver<_T, _symmetric>> move() override final { return std::make_unique<Arnoldi<_T, _symmetric, _reorthogonalize>>(std::move(*this)); }
-            std::shared_ptr<General::Solver<_T, _symmetric>> shared() override final { return std::make_shared<Arnoldi<_T, _symmetric, _reorthogonalize>>(*this); }
+            std::unique_ptr<General::Solver<_T, _symmetric>> clone() const override final
+            {
+                return std::make_unique<Arnoldi<_T, _symmetric, _reorthogonalize>>(*this);
+            }
+            std::unique_ptr<General::Solver<_T, _symmetric>> move() override final
+            {
+                return std::make_unique<Arnoldi<_T, _symmetric, _reorthogonalize>>(std::move(*this));
+            }
+            std::shared_ptr<General::Solver<_T, _symmetric>> shared() override final
+            {
+                return std::make_shared<Arnoldi<_T, _symmetric, _reorthogonalize>>(*this);
+            }
         };
 
         // #############################################################################################################################################

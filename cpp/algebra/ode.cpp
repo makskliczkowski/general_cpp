@@ -39,7 +39,7 @@ namespace algebra
         template struct IVP_Functions<double, arma::Col<double>>;
         template struct IVP_Functions<std::complex<double>, arma::Col<std::complex<double>>>;
 
-        // RK 
+        // RK
         template class RK<1, double, arma::Col<double>>;
         template class RK<1, std::complex<double>, arma::Col<std::complex<double>>>;
         template class RK<2, double, arma::Col<double>>;
@@ -154,7 +154,9 @@ namespace algebra
                 this->k_[3] = _f(_t + this->dt(_h, 3), this->dt(_h, 3), _y + this->dt(_h, 3) * this->k_[2]);
             }
             else
+            {
                 throw std::runtime_error("Invalid order for the Runge-Kutta method.");
+            }
             return this->update(_y, _h);
         }
         // template instantiation of the function above
@@ -186,7 +188,9 @@ namespace algebra
                 _f(_t + this->dt(_h, 3), this->dt(_h, 3), _y + this->dt(_h, 3) * this->k_[2], this->k_[3]);
             }
             else
+            {
                 throw std::runtime_error("Invalid order for the Runge-Kutta method.");
+            }
             return this->update(_y, _h);
         }
         // template instantiation of the function above

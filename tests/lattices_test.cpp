@@ -1,8 +1,19 @@
-// Checks lattice geometry, boundary flux, k space and site selections against values
-// that follow from the lattice vectors by hand:
-// minimum-image distances, phased translations, bond windings and flux phases,
-// honeycomb plaquettes, high-symmetry points, k grids, Brillouin-zone paths, graph shells.
-// Returns 0 if every check passes, 1 otherwise.
+/******************************************************************************
+ *
+ *  @file tests/lattices_test.cpp
+ *  @brief Checks lattice geometry, boundary flux, k space and site selections.
+ *
+ *  The reference values follow from the lattice vectors by hand:
+ *  minimum-image distances, phased translations, bond windings and flux phases,
+ *  honeycomb plaquettes, high-symmetry points, k grids, Brillouin-zone paths, graph shells.
+ *  Returns 0 if every check passes, 1 otherwise.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
 
 #include "lattices/honeycomb.h"
 #include "lattices/hexagonal.h"
@@ -31,11 +42,16 @@ namespace
     void check(bool ok, const std::string& what)
     {
         std::cout << what << (ok ? ": ok" : ": FAILED") << std::endl;
-        if (!ok)
+        if(!ok)
+        {
             ++failures;
+        }
     }
 
-    bool near(double a, double b) { return std::abs(a - b) < TOLERANCE; }
+    bool near(double a, double b)
+    {
+        return std::abs(a - b) < TOLERANCE;
+    }
 
     bool near_vec(const arma::vec& v, double x, double y, double z)
     {
@@ -64,10 +80,14 @@ namespace
             const uint a = ring[k];
             const uint b = ring[(k + 1) % ring.size()];
             bool bonded = false;
-            for (uint slot = 0; slot < lat.get_nn(int(a)); ++slot)
+            for(uint slot = 0; slot < lat.get_nn(int(a)); ++slot)
+            {
                 bonded = bonded || lat.get_nn(int(a), int(slot)) == int(b);
-            if (!bonded)
+            }
+            if(!bonded)
+            {
                 return false;
+            }
         }
         return true;
     }
@@ -103,8 +123,10 @@ namespace
         Honeycomb hon(3, 3, 1, 2, 0);
         check(near_vec(hon.minimum_image_displacement(0, 1), 0.0, 1.0, 0.0), "honeycomb A -> B of one cell is (0,1,0)");
         bool unit_bonds = true;
-        for (const auto& bond : hon.get_bonds())
+        for(const auto& bond : hon.get_bonds())
+        {
             unit_bonds = unit_bonds && near(hon.minimum_image_distance(bond.from, bond.to), 1.0);
+        }
         check(unit_bonds, "honeycomb PBC: all 27 bonds have length 1");
 
         HexagonalLattice hex(4, 4, 1, 2, 0);
@@ -123,8 +145,10 @@ namespace
 
         const std::complex<double> wrap(0.0, -1.0);
         bool phases_ok = true;
-        for (std::size_t site = 0; site < 6; ++site)
+        for(std::size_t site = 0; site < 6; ++site)
+        {
             phases_ok = phases_ok && std::abs(t.phase[site] - ((site % 3 == 2) ? wrap : std::complex<double>(1.0, 0.0))) < TOLERANCE;
+        }
         check(phases_ok, "wrap phase exp(-i pi/2) = -i on x = 2, one elsewhere");
 
         // T^3 = exp(-i flux) on every site
@@ -187,10 +211,14 @@ namespace
         {
             const int cell = int(hbonds[b].from / 2);
             double angle = 0.0;
-            if (hbonds[b].type == 1 && cell % 3 == 2)
+            if(hbonds[b].type == 1 && cell % 3 == 2)
+            {
                 angle = 0.4;
-            if (hbonds[b].type == 0 && cell / 3 == 2)
+            }
+            if(hbonds[b].type == 0 && cell / 3 == 2)
+            {
                 angle = 1.1;
+            }
             hon_ok = hon_ok && std::abs(hphases(b) - std::exp(std::complex<double>(0.0, angle))) < TOLERANCE;
         }
         check(hon_ok, "honeycomb bond phases follow the wrapped cell layers");
@@ -210,8 +238,10 @@ namespace
         for (const auto& ring : plaquettes)
         {
             rings_ok = rings_ok && ring.size() == 6 && is_ring(hon, ring) && std::set<uint>(ring.begin(), ring.end()).size() == 6;
-            for (const uint site : ring)
+            for(const uint site : ring)
+            {
                 ++membership[site];
+            }
         }
         check(rings_ok, "periodic 3 x 3 honeycomb has 9 closed hexagons");
         check(std::all_of(membership.begin(), membership.end(), [](int m) { return m == 3; }), "every site lies on 3 hexagons");
@@ -274,8 +304,10 @@ namespace
         {
             const arma::vec k = Bh * frac;
             std::complex<double> f = 0.0;
-            for (const auto& d : deltas)
+            for(const auto& d : deltas)
+            {
                 f += std::exp(std::complex<double>(0.0, -arma::dot(k, d)));
+            }
             return std::abs(f);
         };
         check(near(arma::norm(Bh * arma::vec({ 2.0 / 3.0, 1.0 / 3.0, 0.0 })), 4.0 * PI_VALUE / (3.0 * std::sqrt(3.0))), "honeycomb |K| = 4 pi / (3 sqrt(3))");
@@ -322,3 +354,7 @@ int main()
     std::cout << (failures == 0 ? "all lattice checks passed" : "lattice checks FAILED") << std::endl;
     return failures == 0 ? 0 : 1;
 }
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

@@ -38,7 +38,9 @@ extern int LASTLVL;
  */
 inline void logLvl(unsigned int _lvl) {
     while (_lvl--)
+    {
         std::cout << "\t";
+    }
     std::cout << "->";
 }
 
@@ -102,9 +104,13 @@ inline void logToFile(const _T& _msg, LOG_TYPES _typ, unsigned int _lvl)
     openFile(_file, LOG_FILENAME, std::ios::app);
     // check level of log
     if (_lvl > 0)
+    {
         _file << "->";
+    }
     while (_lvl--)
+    {
         _file << "\t";
+    }
     // write to the file
     _file << "[" << getSTR_LOG_TYPES(_typ) << "]" << _msg << std::endl;
     _file.close();
@@ -125,7 +131,9 @@ inline void LOGINFO(const _T& _msg, LOG_TYPES _typ, unsigned int _lvl)
     std::lock_guard<std::recursive_mutex> lock(logMutex);
 #ifndef _DEBUG
     if(_typ == LOG_TYPES::DEBUG)
+    {
         return;
+    }
 #endif // _DEBUG
 
     std::cout << "[" << prettyTime() << "]";
@@ -150,10 +158,14 @@ inline void LOGINFOT(const _T& _msg, LOG_TYPES _typ, unsigned int _lvl, bool _ti
     std::lock_guard<std::recursive_mutex> lock(logMutex);
 #ifndef _DEBUG
     if(_typ == LOG_TYPES::DEBUG)
+    {
         return;
+    }
 #endif // _DEBUG
     if (_time)
+    {
         return LOGINFO(_msg, _typ, _lvl);
+    }
     else
     {
         logLvl(_lvl);
@@ -178,7 +190,9 @@ inline void LOGINFO(const std::string& _msg, LOG_TYPES _typ, unsigned int _lvl)
     std::lock_guard<std::recursive_mutex> lock(logMutex);
 #ifndef _DEBUG
     if(_typ == LOG_TYPES::DEBUG)
+    {
         return;
+    }
 #endif // _DEBUG
 
     // check if the message contains the new line characters
@@ -186,7 +200,9 @@ inline void LOGINFO(const std::string& _msg, LOG_TYPES _typ, unsigned int _lvl)
     {
         auto _msgs = StrParser::split(_msg, "\n");
         for (auto& i : _msgs)
+        {
             LOGINFO(i, _typ, _lvl);
+        }
         return;
     }
 
@@ -249,15 +265,21 @@ inline void LOGINFO(const std::string& _msg,
 
     // append first
     for (auto i = 0ull; i < fillSize; ++i)
-        out         = out + fill;
+    {
+        out = out + fill;
+    }
 
     // append text
     if(!(_tailLen == 0))
-        out         = out + " " + _msg + " ";
+    {
+        out = out + " " + _msg + " ";
+    }
 
     // append last
     for (auto i = 0ull; i < fillSize; ++i)
-        out         = out + fill;
+    {
+        out = out + fill;
+    }
 
     LOGINFO(out, _typ, _lvl);
 }
@@ -298,7 +320,9 @@ inline void LOGINFO(unsigned int _n)
 {
     std::string _out    =   "";
     for (unsigned int i = 0; i < _n; ++i)
-        _out            +=  "\n";
+    {
+        _out += "\n";
+    }
     LOGINFO(_out, LOG_TYPES::TRACE, 0, '#');
 }
 
@@ -318,6 +342,6 @@ inline void LOGINFO(const clk::time_point& _t, const std::string& funName, unsig
 
 // ##########################################################################################################################################
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

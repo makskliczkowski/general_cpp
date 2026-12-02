@@ -44,18 +44,45 @@ public:
 
     // GETTERS
     arma::vec getRealVec(int x, int y, int z) const override { return { a * x, b * y, c * z }; };
-    uint get_SitesPerCell() const override { return 1; };
-    int get_Lx() const override { return this->Lx; };
-    int get_Ly() const override { return this->Ly; };
-    int get_Lz() const override { return this->Lz; };
-    int getNorm(int x, int y, int z) const override { return this->spatialNorm[x][y][z]; };
+    uint get_SitesPerCell() const override
+    {
+        return 1;
+    };
+    int get_Lx() const override
+    {
+        return this->Lx;
+    };
+    int get_Ly() const override
+    {
+        return this->Ly;
+    };
+    int get_Lz() const override
+    {
+        return this->Lz;
+    };
+    int getNorm(int x, int y, int z) const override
+    {
+        return this->spatialNorm[x][y][z];
+    };
     int get_nn(int lat_site, direction d) const override;
 
     // FORWARD GETTERS
-    v_1d<uint> get_nn_ForwardNum(int site, v_1d<uint> p) const override { return this->nnForward; };
-    v_1d<uint> get_nnn_ForwardNum(int site, v_1d<uint> p) const override { return this->nnnForward; };
-    uint get_nn_ForwardNum(int site, int num) const override { return this->nnForward[num]; };
-    uint get_nnn_ForwardNum(int site, int num) const override { return this->nnnForward[num]; };
+    v_1d<uint> get_nn_ForwardNum(int site, v_1d<uint> p) const override
+    {
+        return this->nnForward;
+    };
+    v_1d<uint> get_nnn_ForwardNum(int site, v_1d<uint> p) const override
+    {
+        return this->nnnForward;
+    };
+    uint get_nn_ForwardNum(int site, int num) const override
+    {
+        return this->nnForward[num];
+    };
+    uint get_nnn_ForwardNum(int site, int num) const override
+    {
+        return this->nnnForward[num];
+    };
 
     // CALCULATORS
     void calculate_nn(bool pbcx, bool pbcy, bool pbcz) override final;
@@ -63,9 +90,12 @@ public:
     void calculate_coordinates() override;
 
     // SYMMETRIES
-    std::tuple<int, int, int> getNumElems() override {
-        if (!this->symmetry)
+    std::tuple<int, int, int> getNumElems() override
+    {
+        if(!this->symmetry)
+        {
             return std::make_tuple(2 * this->Lx - 1, 2 * this->Ly - 1, 2 * this->Lz - 1);
+        }
 
         switch (this->_BC)
         {
@@ -76,21 +106,32 @@ public:
         }
     }
 
-    t_3d<int> get_sym_pos(int x, int y, int z) override {
-        if (!this->symmetry)
+    t_3d<int> get_sym_pos(int x, int y, int z) override
+    {
+        if(!this->symmetry)
+        {
             return std::make_tuple(x + Lx - 1, y + Ly - 1, z + Lz - 1);
+        }
         else
+        {
             return std::make_tuple(x, y, z);
+        }
     }
 
-    t_3d<int> get_sym_pos_inv(int x, int y, int z) override {
-        if (!this->symmetry)
+    t_3d<int> get_sym_pos_inv(int x, int y, int z) override
+    {
+        if(!this->symmetry)
+        {
             return std::make_tuple(x - (Lx - 1), y - (Ly - 1), z - (Lz - 1));
+        }
         else
+        {
             return std::make_tuple(x, y, z);
+        }
     }
 
-    bool symmetry_checker(int xx, int yy, int zz) override {
+    bool symmetry_checker(int xx, int yy, int zz) override
+    {
         return
             (xx <= this->Lx / 2 && xx >= 0) &&
             (yy <= this->Ly / 2 && yy >= 0) &&

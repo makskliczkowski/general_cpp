@@ -41,7 +41,9 @@ namespace Vectors
     [[nodiscard]] inline _T mean(const std::vector<_T, _B>& _v)
     {
         if (_v.empty())
+        {
             return 0;
+        }
         return std::reduce(_v.begin(), _v.end()) / static_cast<_T>(_v.size());
     }
 
@@ -54,10 +56,14 @@ namespace Vectors
     [[nodiscard]] inline arma::Mat<_T> mean(const std::vector<arma::Mat<_T>, _B>& _v)
     {
         if (_v.empty())
+        {
             return arma::Mat<_T>(1, 1, arma::fill::zeros);
+        }
         arma::Mat<_T> _out = arma::Mat<_T>(_v[0].n_rows, _v[0].n_cols, arma::fill::zeros);
         for (uint i = 0; i < _v.size(); i++)
+        {
             _out += _v[i];
+        }
         return _out / _v.size();
     }
 
@@ -72,11 +78,15 @@ namespace Vectors
     [[nodiscard]] inline _T var(const std::vector<_T, _B>& _v)
     {
         if (_v.empty())
+        {
             return 0;
+        }
         _T _mean        = Vectors::mean(_v);
         double _sqSum   = 0.0;
         for (const auto& _x : _v)
+        {
             _sqSum += std::norm(_x);
+        }
         return _sqSum / _v.size() - std::norm(_mean);
     }
 
@@ -89,11 +99,15 @@ namespace Vectors
     [[nodiscard]] inline arma::Mat<_T> var(const std::vector<arma::Mat<_T>, _B>& _v)
     {
         if (_v.empty())
+        {
             return arma::Mat<_T>(1, 1, arma::fill::zeros);
+        }
         arma::Mat<_T> _out = arma::Mat<_T>(_v[0].n_rows, _v[0].n_cols, arma::fill::zeros);
         arma::Mat<_T> _mean= Vectors::mean<_T>(_v);
         for (uint i = 0; i < _v.size(); i++)
+        {
             _out += _v[i] * _v[i];
+        }
         return _out / _v.size() - _mean * _mean;
     }
 
@@ -135,7 +149,9 @@ namespace Vectors
         std::unordered_map<_T, size_t> _freq;
         // go through elements
         for (auto& _elem : _container)
+        {
             ++_freq[_elem];
+        }
 
         // check if we cut something
         if (_cut > 0)
@@ -162,7 +178,9 @@ namespace Vectors
         std::unordered_map<_T, size_t> _freq;
         // go through elements
         for (auto& _elem : _container)
+        {
             ++_freq[Math::trunc<_T, _Trunc>(_elem)];
+        }
 
         // check if we cut something
         if (_cut > 0)
@@ -200,13 +218,16 @@ namespace Vectors
                 for (size_t i = 0; i < N; ++i)
                 {
                     if (bitmask[i])
+                    {
                         _inner.push_back(_iterable[i]);
+                    }
                 }
                 _combinations.push_back(std::move(_inner));
             };
 
         // Generate combinations using bitmask
-        do {
+        do
+        {
             generateCombination();
         } while (std::prev_permutation(bitmask.begin(), bitmask.end()));
 

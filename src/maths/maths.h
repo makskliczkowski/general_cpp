@@ -65,36 +65,46 @@ concept HasIntType    = std::is_base_of_v<short, _T>                            
 */
 template <typename T1, typename T2 = T1>
 [[nodiscard]] inline T1 sgn(T2 val) {
-    if (val == T2(0.0)) 
+    if (val == T2(0.0))
+    {
         return T1(0.0);
+    }
     return (T2(0) < T2(val)) - (T2(val) < T2(0));
 }
 
 template <>
 inline double sgn(double val) {
-    if (val == 0.0) 
+    if (val == 0.0)
+    {
         return 0.0;
+    }
     return (0.0 < val) - (val < 0.0);
 }
 
-template <> 
+template <>
 inline std::complex<double> sgn(std::complex<double> val) {
-    if (val == std::complex<double>(0.0)) 
+    if (val == std::complex<double>(0.0))
+    {
         return std::complex<double>(0.0, 0.0);
+    }
     return val / std::abs(val);
 }
 
-template <> 
+template <>
 inline std::complex<float> sgn(std::complex<float> val) {
-    if (val == std::complex<float>(0.0)) 
+    if (val == std::complex<float>(0.0))
+    {
         return std::complex<float>(0.0, 0.0);
+    }
     return val / std::abs(val);
 }
 
-template <> 
+template <>
 inline std::complex<long double> sgn(std::complex<long double> val) {
-    if (val == std::complex<long double>(0.0)) 
+    if (val == std::complex<long double>(0.0))
+    {
         return std::complex<long double>(0.0, 0.0);
+    }
     return val / std::abs(val);
 }
 
@@ -169,7 +179,7 @@ namespace Math
         return std::real(std::exp(std::complex<double>(0, 1) * _val));
     }
     // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    
+
     /**
     * @brief Calculates a safe exponential, $e^{x}$ with the real part of $x$ clamped to $[-50, 50]$.
     * @details The imaginary part of a complex argument is not clamped.
@@ -179,34 +189,44 @@ namespace Math
     template <typename _T>
     [[nodiscard]] inline _T expS(_T _val)
     {
-        constexpr double max_exp = 50; // Limit for the exponent to avoid overflow
-        if constexpr (std::is_same_v<_T, std::complex<double>>) {
+        // Limit for the exponent to avoid overflow
+        constexpr double max_exp = 50;
+        if constexpr (std::is_same_v<_T, std::complex<double>>)
+        {
             // Separate real and imaginary parts
             double real_part = std::real(_val);
             double imag_part = std::imag(_val);
 
             // Cap the real part to avoid overflow
-            if (real_part > max_exp) {
+            if (real_part > max_exp)
+            {
                 real_part = max_exp;
 #ifdef _DEBUG
                 std::cerr << "Warning: Exponential overflow, capping real part to " << max_exp << std::endl;
 #endif
             }
-            else if (real_part < -max_exp) {
+            else if (real_part < -max_exp)
+            {
                 real_part = -max_exp;
 #ifdef _DEBUG
                 std::cerr << "Warning: Exponential overflow, capping real part to " << -max_exp << std::endl;
 #endif
             }
-                
+
             return std::exp(real_part) * std::polar(1.0, imag_part);
-        } else {
+        }
+        else
+        {
             // For non-complex types, cap the value
-            if (_val > max_exp) 
+            if (_val > max_exp)
+            {
                 return std::exp(max_exp);
+            }
             else if (_val < -max_exp)
+            {
                 return std::exp(-max_exp);
-            
+            }
+
             return std::exp(_val);
         }
     }
@@ -235,24 +255,26 @@ namespace Threading
 
     /**
     * @brief Get the ID of the current thread.
-    * 
+    *
     * This function returns the ID of the current thread if the template parameter `_CPU` is true.
-    * 
+    *
     * @tparam _CPU A boolean template parameter that determines whether to return the current thread ID.
     * @return std::thread::id The ID of the current thread if `_CPU` is true.
     */
     template <bool _CPU = true>
     [[nodiscard]] inline std::thread::id id()
     {
-        if constexpr (_CPU)
+        if constexpr(_CPU)
+        {
             return std::this_thread::get_id();
+        }
     }
 
     // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
     /**
     * @brief Creates futures for a class member function with arguments and returns the results.
-    * 
+    *
     * @tparam ClassType Type of the class instance.
     * @tparam _R Return type of the function.
     * @tparam _F Type of the member function. The function necessarlily has to
@@ -260,7 +282,7 @@ namespace Threading
     *   the first two arguments are the start and stop indices of the iteration, the third is the total number of elements,
     *   the fourth is the thread number, and the rest are the additional arguments.
     * @tparam _Args Types of the additional arguments for the function.
-    * 
+    *
     * @param _instance Pointer to the class instance.
     * @param _totalIterator Atomic iterator for the total number of elements.
     * @param _thNum Number of threads to be used.
@@ -273,15 +295,17 @@ namespace Threading
     template <typename ClassType, typename _R, typename _F, typename ..._Args>
     inline std::vector<_R> createFutures(ClassType* _instance,                          // instance of the class
                                         std::atomic<size_t>& _totalIterator,            // iterator for the total number of elements
-                                        size_t _thNum,                                  // number of threads        
-                                        bool _isParallel,                               // is parallel              
-                                        size_t _iterSize,                               // size of the iteration            
-                                        _F &&f, _Args &&...args)                        // function and arguments        
-                    
+                                        size_t _thNum,                                  // number of threads
+                                        bool _isParallel,                               // is parallel
+                                        size_t _iterSize,                               // size of the iteration
+                                        _F &&f, _Args &&...args)                        // function and arguments
+
     {
         if (!_isParallel)
+        {
             _thNum = 1;
-        
+        }
+
         // reserve the threads
         std::vector<std::future<_R>> _futures;
         _futures.reserve(_thNum);
@@ -294,16 +318,18 @@ namespace Threading
 
             // Validate indices
             if (_startElem >= _iterSize || _stopElem > _iterSize)
+            {
                 throw std::out_of_range("Thread indices out of range");
+            }
 
             _futures.push_back(
                 std::async(
-                    [=, &_totalIterator, &_instance]() mutable { 
+                    [=, &_totalIterator, &_instance]() mutable {
                         // Use mutable lambda to avoid const issues
                         // Call the member function with all arguments
-                        return (_instance->*f)(_startElem, 
-                                                _stopElem, 
-                                                std::ref(_totalIterator), 
+                        return (_instance->*f)(_startElem,
+                                                _stopElem,
+                                                std::ref(_totalIterator),
                                                 _ithread,
                                                 std::forward<_Args>(args)...);
                     }
@@ -312,11 +338,15 @@ namespace Threading
         }
 
         std::vector<_R> _out;
-        for (auto& future : _futures) {
-            try {
+        for (auto& future : _futures)
+        {
+            try
+            {
                 auto _res = future.get();
                 _out.push_back(_res);
-            } catch (const std::exception& e) {
+            }
+            catch (const std::exception& e)
+            {
                 std::cerr << "Exception while getting future result: " << e.what() << std::endl;
             }
         }
@@ -325,7 +355,7 @@ namespace Threading
 
     // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-    class ThreadPool 
+    class ThreadPool
     {
     public:
         using Task = std::function<void()>;
@@ -347,14 +377,23 @@ namespace Threading
         void waitAll();
 
         // mutex for the thread pool
-        std::mutex& mutex()                 { return this->queueMutex_; }
-        std::condition_variable& cv()       { return this->cv_; }
-        std::queue<Task>& taskQueue()       { return this->taskQueue_; }
+        std::mutex& mutex()
+        {
+            return this->queueMutex_;
+        }
+        std::condition_variable& cv()
+        {
+            return this->cv_;
+        }
+        std::queue<Task>& taskQueue()
+        {
+            return this->taskQueue_;
+        }
     };
     // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 } // namespace Threading
 
-namespace algebra 
+namespace algebra
 {
     // ################################################################## CONJUGATE #####################################################################
 
@@ -363,44 +402,89 @@ namespace algebra
     // The variadic norm(x, y, ...) returns the sum of the squared moduli.
 
     template <typename _T>
-    inline auto conjugate(_T x)                                                     -> _T       { return std::conj(x); };
+    inline auto conjugate(_T x)                                                     -> _T
+    {
+        return std::conj(x);
+    };
     template <>
-    inline auto conjugate(double x)                                                 -> double   { return x; };
+    inline auto conjugate(double x)                                                 -> double
+    {
+        return x;
+    };
     template <>
-    inline auto conjugate(float x)                                                  -> float    { return x; };
+    inline auto conjugate(float x)                                                  -> float
+    {
+        return x;
+    };
     template <>
-    inline auto conjugate(int x)                                                    -> int      { return x; };
+    inline auto conjugate(int x)                                                    -> int
+    {
+        return x;
+    };
 
     template <typename _T>
     [[nodiscard]] inline constexpr auto real(_T x) noexcept
-        -> decltype(std::real(x))                                                   { return std::real(x); };
+        -> decltype(std::real(x))
+    {
+        return std::real(x);
+    };
     template <>
-    [[nodiscard]] inline constexpr auto real(double x) noexcept -> double       { return x; };
+    [[nodiscard]] inline constexpr auto real(double x) noexcept -> double
+    {
+        return x;
+    };
     template <>
-    [[nodiscard]] inline constexpr auto real(float x) noexcept      -> float        { return x; };
+    [[nodiscard]] inline constexpr auto real(float x) noexcept      -> float
+    {
+        return x;
+    };
 
     template <typename _T>
     [[nodiscard]] inline constexpr auto imag(_T x) noexcept
-        -> decltype(std::imag(x))                                                   { return std::imag(x); };
+        -> decltype(std::imag(x))
+    {
+        return std::imag(x);
+    };
     template <>
-    [[nodiscard]] inline constexpr auto imag(double x) noexcept -> double       { return 0.0; };
+    [[nodiscard]] inline constexpr auto imag(double x) noexcept -> double
+    {
+        return 0.0;
+    };
     template <>
-    [[nodiscard]] inline constexpr auto imag(float x) noexcept      -> float        { return 0.0f; };
+    [[nodiscard]] inline constexpr auto imag(float x) noexcept      -> float
+    {
+        return 0.0f;
+    };
 
     template <typename _T>
     [[nodiscard]] inline constexpr auto norm(_T x) noexcept
-        -> decltype(algebra::real(x * algebra::conjugate(x)))                       { return algebra::real(x * algebra::conjugate(x)); };
+        -> decltype(algebra::real(x * algebra::conjugate(x)))
+    {
+        return algebra::real(x * algebra::conjugate(x));
+    };
     template <>
-    [[nodiscard]] inline constexpr auto norm(double x) noexcept -> double       { return x * x; };
+    [[nodiscard]] inline constexpr auto norm(double x) noexcept -> double
+    {
+        return x * x;
+    };
     template <>
-    [[nodiscard]] inline constexpr auto norm(float x) noexcept      -> float        { return x * x; };
+    [[nodiscard]] inline constexpr auto norm(float x) noexcept      -> float
+    {
+        return x * x;
+    };
     template <typename _T, typename ... _Ts>
-    [[nodiscard]] inline constexpr auto norm(_T x, _Ts... y) noexcept -> double { return algebra::norm(x) + algebra::norm(y...); };
+    [[nodiscard]] inline constexpr auto norm(_T x, _Ts... y) noexcept -> double
+    {
+        return algebra::norm(x) + algebra::norm(y...);
+    };
     template <typename ..._Ts>
-    [[nodiscard]] inline constexpr auto norm(_Ts... y) noexcept -> double       { return algebra::norm(y...); };
-    
+    [[nodiscard]] inline constexpr auto norm(_Ts... y) noexcept -> double
+    {
+        return algebra::norm(y...);
+    };
+
     // -----------------------------------------------------------------------------------------------------------------------------------------
-    /** 
+    /**
     * @brief Check the maximum value of a set of values of a given type.
     * @param x first value
     * @param y... rest of the values
@@ -409,13 +493,16 @@ namespace algebra
     template <typename _T, typename... _Ts>
     inline auto maximum(_T x, _Ts... y) -> double
     {
-        if constexpr (std::is_same_v<_T, std::complex<double>>) {
+        if constexpr (std::is_same_v<_T, std::complex<double>>)
+        {
             return std::max({std::real(x), std::real(y)...});
-        } else {
+        }
+        else
+        {
             return std::max({x, y...});
         }
     }
-    
+
     /**
     * @brief Check the minimum value of a set of values of a given type.
     * @param x first value
@@ -425,9 +512,12 @@ namespace algebra
     template <typename _T, typename... _Ts>
     inline auto minimum(_T x, _Ts... y) -> double
     {
-        if constexpr (std::is_same_v<_T, std::complex<double>>) {
+        if constexpr (std::is_same_v<_T, std::complex<double>>)
+        {
             return std::min({std::real(x), std::real(y)...});
-        } else {
+        }
+        else
+        {
             return std::min({static_cast<double>(x), static_cast<double>(y)...});
         }
     }
@@ -449,82 +539,172 @@ namespace algebra
 
     template <typename _T, typename _T2>
     requires (ComplexArithmetic<_T> && ComplexArithmetic<_T2>)
-    [[nodiscard]] inline constexpr bool gr(_T x, _T2 y) noexcept                    { return x > y; };
+    [[nodiscard]] inline constexpr bool gr(_T x, _T2 y) noexcept
+    {
+        return x > y;
+    };
     template <typename _T>
     requires ComplexArithmetic<_T>
-    [[nodiscard]] inline constexpr bool gr(_T x, _T y) noexcept                 { return x > y; };
+    [[nodiscard]] inline constexpr bool gr(_T x, _T y) noexcept
+    {
+        return x > y;
+    };
     template <>
-    [[nodiscard]] inline bool gr(std::complex<double> x, std::complex<double> y) noexcept   { return std::real(x) > std::real(y); };
+    [[nodiscard]] inline bool gr(std::complex<double> x, std::complex<double> y) noexcept
+    {
+        return std::real(x) > std::real(y);
+    };
     template <>
-    [[nodiscard]] inline bool gr(double x, std::complex<double> y) noexcept     { return x > std::real(y); };
+    [[nodiscard]] inline bool gr(double x, std::complex<double> y) noexcept
+    {
+        return x > std::real(y);
+    };
     template <>
-    [[nodiscard]] inline bool gr(std::complex<double> x, double y) noexcept     { return std::real(x) > y; };
+    [[nodiscard]] inline bool gr(std::complex<double> x, double y) noexcept
+    {
+        return std::real(x) > y;
+    };
 
     template <typename _T1, typename _T2>
     requires (ComplexArithmetic<_T1> && ComplexArithmetic<_T2>)
-    [[nodiscard]] inline constexpr bool ls(_T1 x, _T2 y) noexcept                   { return x < y; };
+    [[nodiscard]] inline constexpr bool ls(_T1 x, _T2 y) noexcept
+    {
+        return x < y;
+    };
     template <typename _T>
     requires ComplexArithmetic<_T>
-    [[nodiscard]] inline constexpr bool ls(_T x, _T y) noexcept                 { return x < y; };
+    [[nodiscard]] inline constexpr bool ls(_T x, _T y) noexcept
+    {
+        return x < y;
+    };
     template <>
-    [[nodiscard]] inline bool ls(std::complex<double> x, std::complex<double> y) noexcept   { return std::real(x) < std::real(y); };
+    [[nodiscard]] inline bool ls(std::complex<double> x, std::complex<double> y) noexcept
+    {
+        return std::real(x) < std::real(y);
+    };
     template <>
-    [[nodiscard]] inline bool ls(double x, std::complex<double> y) noexcept     { return x < std::real(y); };
+    [[nodiscard]] inline bool ls(double x, std::complex<double> y) noexcept
+    {
+        return x < std::real(y);
+    };
     template <>
-    [[nodiscard]] inline bool ls(std::complex<double> x, double y) noexcept     { return std::real(x) < y; };
+    [[nodiscard]] inline bool ls(std::complex<double> x, double y) noexcept
+    {
+        return std::real(x) < y;
+    };
 
     template <typename _T1, typename _T2>
     requires (ComplexArithmetic<_T1> && ComplexArithmetic<_T2>)
-    [[nodiscard]] inline constexpr bool eq(_T1 x, _T2 y) noexcept                   { return x == y; };
+    [[nodiscard]] inline constexpr bool eq(_T1 x, _T2 y) noexcept
+    {
+        return x == y;
+    };
     template <typename _T>
     requires ComplexArithmetic<_T>
-    [[nodiscard]] inline constexpr bool eq(_T x, _T y) noexcept                 { return x == y; };
+    [[nodiscard]] inline constexpr bool eq(_T x, _T y) noexcept
+    {
+        return x == y;
+    };
     template <>
-    [[nodiscard]] inline bool eq(std::complex<double> x, std::complex<double> y) noexcept   { return std::abs(x - y) < 1e-10; };
+    [[nodiscard]] inline bool eq(std::complex<double> x, std::complex<double> y) noexcept
+    {
+        return std::abs(x - y) < 1e-10;
+    };
     template <>
-    [[nodiscard]] inline bool eq(double x, std::complex<double> y) noexcept     { return std::abs(x - std::real(y)) < 1e-10; };
+    [[nodiscard]] inline bool eq(double x, std::complex<double> y) noexcept
+    {
+        return std::abs(x - std::real(y)) < 1e-10;
+    };
     template <>
-    [[nodiscard]] inline bool eq(std::complex<double> x, double y) noexcept     { return std::abs(std::real(x) - y) < 1e-10; };
+    [[nodiscard]] inline bool eq(std::complex<double> x, double y) noexcept
+    {
+        return std::abs(std::real(x) - y) < 1e-10;
+    };
 
     template <typename _T1, typename _T2>
     requires (ComplexArithmetic<_T1> && ComplexArithmetic<_T2>)
-    [[nodiscard]] inline constexpr bool neq(_T1 x, _T2 y) noexcept                  { return x != y; };
+    [[nodiscard]] inline constexpr bool neq(_T1 x, _T2 y) noexcept
+    {
+        return x != y;
+    };
     template <typename _T>
     requires ComplexArithmetic<_T>
-    [[nodiscard]] inline constexpr bool neq(_T x, _T y) noexcept                    { return x != y; };
+    [[nodiscard]] inline constexpr bool neq(_T x, _T y) noexcept
+    {
+        return x != y;
+    };
     template <>
-    [[nodiscard]] inline bool neq(std::complex<double> x, std::complex<double> y) noexcept  { return std::abs(x - y) > 1e-10; };
+    [[nodiscard]] inline bool neq(std::complex<double> x, std::complex<double> y) noexcept
+    {
+        return std::abs(x - y) > 1e-10;
+    };
     template <>
-    [[nodiscard]] inline bool neq(double x, std::complex<double> y) noexcept        { return std::abs(x - std::real(y)) > 1e-10; };
+    [[nodiscard]] inline bool neq(double x, std::complex<double> y) noexcept
+    {
+        return std::abs(x - std::real(y)) > 1e-10;
+    };
     template <>
-    [[nodiscard]] inline bool neq(std::complex<double> x, double y) noexcept        { return std::abs(std::real(x) - y) > 1e-10; };
+    [[nodiscard]] inline bool neq(std::complex<double> x, double y) noexcept
+    {
+        return std::abs(std::real(x) - y) > 1e-10;
+    };
 
     template <typename _T1, typename _T2>
     requires (ComplexArithmetic<_T1> && ComplexArithmetic<_T2>)
-    [[nodiscard]] inline constexpr bool geq(_T1 x, _T2 y) noexcept                  { return x >= y; };
+    [[nodiscard]] inline constexpr bool geq(_T1 x, _T2 y) noexcept
+    {
+        return x >= y;
+    };
     template <typename _T>
     requires ComplexArithmetic<_T>
-    [[nodiscard]] inline constexpr bool geq(_T x, _T y) noexcept                    { return x >= y; };
+    [[nodiscard]] inline constexpr bool geq(_T x, _T y) noexcept
+    {
+        return x >= y;
+    };
     template <>
-    [[nodiscard]] inline bool geq(std::complex<double> x, std::complex<double> y) noexcept  { return std::real(x) >= std::real(y); };
+    [[nodiscard]] inline bool geq(std::complex<double> x, std::complex<double> y) noexcept
+    {
+        return std::real(x) >= std::real(y);
+    };
     template <>
-    [[nodiscard]] inline bool geq(double x, std::complex<double> y) noexcept        { return x >= std::real(y); };
+    [[nodiscard]] inline bool geq(double x, std::complex<double> y) noexcept
+    {
+        return x >= std::real(y);
+    };
     template <>
-    [[nodiscard]] inline bool geq(std::complex<double> x, double y) noexcept        { return std::real(x) >= y; };
+    [[nodiscard]] inline bool geq(std::complex<double> x, double y) noexcept
+    {
+        return std::real(x) >= y;
+    };
 
     template <typename _T1, typename _T2>
     requires (ComplexArithmetic<_T1> && ComplexArithmetic<_T2>)
-    [[nodiscard]] inline constexpr bool leq(_T1 x, _T2 y) noexcept                  { return x <= y; };
+    [[nodiscard]] inline constexpr bool leq(_T1 x, _T2 y) noexcept
+    {
+        return x <= y;
+    };
     template <typename _T>
     requires ComplexArithmetic<_T>
-    [[nodiscard]] inline constexpr bool leq(_T x, _T y) noexcept                    { return x <= y; };
+    [[nodiscard]] inline constexpr bool leq(_T x, _T y) noexcept
+    {
+        return x <= y;
+    };
     template <>
-    [[nodiscard]] inline bool leq(std::complex<double> x, std::complex<double> y) noexcept  { return std::real(x) <= std::real(y); };
+    [[nodiscard]] inline bool leq(std::complex<double> x, std::complex<double> y) noexcept
+    {
+        return std::real(x) <= std::real(y);
+    };
     template <>
-    [[nodiscard]] inline bool leq(double x, std::complex<double> y) noexcept        { return x <= std::real(y); };
+    [[nodiscard]] inline bool leq(double x, std::complex<double> y) noexcept
+    {
+        return x <= std::real(y);
+    };
     template <>
-    [[nodiscard]] inline bool leq(std::complex<double> x, double y) noexcept        { return std::real(x) <= y; };
-    
+    [[nodiscard]] inline bool leq(std::complex<double> x, double y) noexcept
+    {
+        return std::real(x) <= y;
+    };
+
     // ###################################################################### CAST #####################################################################
 
     /**
@@ -533,11 +713,20 @@ namespace algebra
     * @return the value as _T
     */
     template <typename _T, typename _Tin>
-    [[nodiscard]] inline auto cast(_Tin x)                                          -> _T                               { return static_cast<_T>(x); };
+    [[nodiscard]] inline auto cast(_Tin x)                                          -> _T
+    {
+        return static_cast<_T>(x);
+    };
     template <typename _T>
-    [[nodiscard]] inline auto cast(std::complex<double> x)                          -> _T                               { return x; };
+    [[nodiscard]] inline auto cast(std::complex<double> x)                          -> _T
+    {
+        return x;
+    };
     template <>
-    [[nodiscard]] inline auto cast<double>(std::complex<double> x)                  -> double                           { return std::real(x); };
+    [[nodiscard]] inline auto cast<double>(std::complex<double> x)                  -> double
+    {
+        return std::real(x);
+    };
 
 } // namespace algebra
 

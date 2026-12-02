@@ -26,14 +26,16 @@
  * @brief One forward bond of a lattice.
  * @details type is the neighbor slot of the bond in the forward table nnF.
  */
-struct LatticeBond {
+struct LatticeBond
+{
     uint from;
     uint to;
     int type;
 };
 
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%#
-enum LatticeTypes { SQ, HEX, HON, TRI };                        //%
+//%
+enum LatticeTypes { SQ, HEX, HON, TRI };
                                                         //%
 BEGIN_ENUM(LatticeTypes)                                //%
 {                                                       //%
@@ -77,28 +79,33 @@ END_ENUM(BoundaryConditions);                           //%
  * - Boundary flux phases are in radians. A bond that wraps forward along an axis
  *   carries the phase exp(i flux_axis).
  */
-class Lattice {
+class Lattice
+{
 protected:
     BoundaryConditions _BC  = BoundaryConditions::PBC;
     LatticeTypes type_      = LatticeTypes::SQ;
     std::string type        = "";
-    
+
     unsigned int dim        = 1;
     unsigned int Ns         = 1;
-    
+
     v_2d<int> nn;
     v_2d<int> nnF;
     v_1d<uint> nnForward;
-    
+
     v_2d<int> nnn;
     v_2d<int> nnnF;
     v_1d<uint> nnnForward;
-    
+
     v_2d<int> coord;
     v_3d<int> spatialNorm;
 
-    arma::vec a1, a2, a3;
-    arma::vec b1, b2, b3;
+    arma::vec      a1;
+    arma::vec      a2;
+    arma::vec      a3;
+    arma::vec      b1;
+    arma::vec      b2;
+    arma::vec      b3;
     arma::mat kVec;
     arma::mat rVec;
     arma::Mat<cpx> dft_;
@@ -106,7 +113,10 @@ protected:
 public:
     enum direction { X, Y, Z };
 
-    virtual ~Lattice() { LOGINFOG("General lattice is destroyed.", LOG_TYPES::DEBUG, 3); };
+    virtual ~Lattice()
+    {
+        LOGINFOG("General lattice is destroyed.", LOG_TYPES::DEBUG, 3);
+    };
 
     //! Number of unit cells along x.
     [[nodiscard]] virtual int get_Lx() const = 0;
@@ -254,7 +264,8 @@ public:
     [[nodiscard]] bool is_periodic_z() const { return this->_BC == BoundaryConditions::PBC; }
 
     //! Pure translations of the 2D torus, see LatticeSym::translation_perms.
-    [[nodiscard]] std::vector<std::vector<uint32_t>> get_translation_perms() const {
+    [[nodiscard]] std::vector<std::vector<uint32_t>> get_translation_perms() const
+    {
         return LatticeSym::translation_perms(
             static_cast<std::size_t>(this->get_Lx()),
             static_cast<std::size_t>(this->get_Ly()),
@@ -293,7 +304,8 @@ public:
     //! Stored coordinate of a site along an axis. For the honeycomb the y value counts half cells.
     [[nodiscard]] auto get_coordinates(int site, direction axis) const -> int { return this->coord[site][axis]; };
     [[nodiscard]] auto get_Ns() const -> uint { return this->Ns; };
-    [[nodiscard]] bool wrong_nei(std::ptrdiff_t nei) const noexcept {
+    [[nodiscard]] bool wrong_nei(std::ptrdiff_t nei) const noexcept
+    {
         return nei < 0 || static_cast<std::size_t>(nei) >= static_cast<std::size_t>(this->Ns);
     }
     [[nodiscard]] auto get_Dim() const -> uint { return this->dim; };
@@ -302,18 +314,40 @@ public:
     void calculate_nn();
     void calculate_nnn();
     void calculate_spatial_norm();
-    
-    virtual void calculate_nn(bool pbcx, bool pbcy, bool pbcz) {};
-    virtual void calculate_nnn(bool pbcx, bool pbcy, bool pbcz) {};
 
-    virtual void calculate_nn_pbc() { this->calculate_nn(true, true, true); };
-    virtual void calculate_nn_obc() { this->calculate_nn(false, false, false); };
-    virtual void calculate_nn_mbc() { this->calculate_nn(true, false, false); };
-    virtual void calculate_nn_sbc() { this->calculate_nn(false, true, false); };
-    
-    virtual void calculate_nnn_pbc() { this->calculate_nnn(true, true, true); };
-    virtual void calculate_nnn_obc() { this->calculate_nnn(false, false, false); };
-    
+    virtual void calculate_nn(bool pbcx, bool pbcy, bool pbcz)
+    {
+    };
+    virtual void calculate_nnn(bool pbcx, bool pbcy, bool pbcz)
+    {
+    };
+
+    virtual void calculate_nn_pbc()
+    {
+        this->calculate_nn(true, true, true);
+    };
+    virtual void calculate_nn_obc()
+    {
+        this->calculate_nn(false, false, false);
+    };
+    virtual void calculate_nn_mbc()
+    {
+        this->calculate_nn(true, false, false);
+    };
+    virtual void calculate_nn_sbc()
+    {
+        this->calculate_nn(false, true, false);
+    };
+
+    virtual void calculate_nnn_pbc()
+    {
+        this->calculate_nnn(true, true, true);
+    };
+    virtual void calculate_nnn_obc()
+    {
+        this->calculate_nnn(false, false, false);
+    };
+
     virtual void calculate_coordinates() = 0;
 
     virtual void calculate_dft_matrix(bool phase = true);

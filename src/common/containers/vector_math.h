@@ -34,9 +34,13 @@ namespace Vectors
     inline void add(std::vector<_T, _A>& _res, const std::vector<_T, _A2>& _toAdd)
     {
         if (_res.size() != _toAdd.size())
+        {
             throw std::runtime_error("Size of vectors mismatch...");
+        }
         for (std::size_t i = 0; i < _res.size(); ++i)
+        {
             _res[i] += _toAdd[i];
+        }
     };
 
     template <class _T, class _T2, class _A, class _A2>
@@ -44,10 +48,14 @@ namespace Vectors
     {
         std::vector<_T, _A> _out;
         if (_res.size() != _toAdd.size())
+        {
             throw std::runtime_error("Size of vectors mismatch...");
+        }
         _out.resize(_res.size());
         for (std::size_t i = 0; i < _res.size(); ++i)
+        {
             _out[i] = _toAdd[i] + _res[i];
+        }
         return _out;
     };
 
@@ -68,9 +76,13 @@ namespace Vectors
     inline void sub(std::vector<_T>& _res, const std::vector<_T>& _toAdd)
     {
         if (_res.size() != _toAdd.size())
+        {
             throw std::runtime_error("Size of vectors mismatch...");
+        }
         for (std::size_t i = 0; i < _res.size(); ++i)
+        {
             _res[i] -= _toAdd[i];
+        }
     };
 
     template <class _T>
@@ -78,10 +90,14 @@ namespace Vectors
     {
         std::vector<_T> _out;
         if (_res.size() != _toAdd.size())
+        {
             throw std::runtime_error("Size of vectors mismatch...");
+        }
         _out.resize(_res.size());
         for (std::size_t i = 0; i < _res.size(); ++i)
+        {
             _out[i] = _res[i] - _toAdd[i];
+        }
         return _out;
     };
 
@@ -102,7 +118,9 @@ namespace Vectors
     inline void mul(std::vector<_T>& _res, _T _const)
     {
         for (auto i = 0; i < _res.size(); ++i)
+        {
             _res[i] *= _const;
+        }
     };
 
     template <class _T>
@@ -111,7 +129,9 @@ namespace Vectors
         std::vector<_T> _out;
         _out.resize(_res.size());
         for (auto i = 0; i < _res.size(); ++i)
+        {
             _out[i] = _const * _res[i];
+        }
         return _out;
     };
 
@@ -122,6 +142,6 @@ namespace Vectors
     }
 };
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

@@ -61,7 +61,9 @@ public:
         std::vector<std::string> _names;
         const hid_t _file = H5Fopen(_path.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
         if (_file < 0)
+        {
             return _names;
+        }
 
         H5G_info_t _info;
         if (H5Gget_info(_file, &_info) >= 0)
@@ -72,7 +74,9 @@ public:
                 const ssize_t _len = H5Lget_name_by_idx(
                     _file, ".", H5_INDEX_NAME, H5_ITER_INC, _i, nullptr, 0, H5P_DEFAULT);
                 if (_len <= 0)
+                {
                     continue;
+                }
                 std::string _name(static_cast<std::size_t>(_len), '\0');
                 H5Lget_name_by_idx(_file, ".", H5_INDEX_NAME, H5_ITER_INC, _i,
                     _name.data(), static_cast<std::size_t>(_len) + 1, H5P_DEFAULT);
@@ -90,8 +94,12 @@ public:
     {
         const auto _all = keys(_path);
         for (const auto& _name : _all)
+        {
             if (_name == _key)
+            {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -108,7 +116,9 @@ public:
         // hdf5_opts::append and ::none are distinct types, so the two paths
         // cannot share a ternary-built spec.
         if (_append)
+        {
             return _data.save(arma::hdf5_name(_path, _key, arma::hdf5_opts::append));
+        }
         return _data.save(arma::hdf5_name(_path, _key));
     }
 
@@ -152,7 +162,9 @@ public:
     {
         matrix_type _out;
         if (!_out.load(arma::hdf5_name(_path, _key)))
+        {
             throw std::runtime_error("HDF5Manager: failed to load '" + _key + "' from " + _path);
+        }
         return _out;
     }
 
@@ -165,10 +177,14 @@ public:
         std::vector<std::string> _keys = {})
     {
         if (_keys.empty())
+        {
             _keys = keys(_path);
+        }
         collection _out;
         for (const auto& _key : _keys)
+        {
             _out.emplace(_key, load(_path, _key));
+        }
         return _out;
     }
 };
@@ -177,6 +193,6 @@ public:
 
 #endif // GENUTILS_HAS_ARMADILLO && GENUTILS_HAS_HDF5
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

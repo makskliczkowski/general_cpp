@@ -37,21 +37,49 @@ public:
     TriangularLattice(int Lx, int Ly = 1, int _BC = 0);
 
     // GETTERS
-    arma::vec getRealVec(int x, int y, int z) const override {
+    arma::vec getRealVec(int x, int y, int z) const override
+    {
         return x * this->a1 + y * this->a2 + z * this->a3;
     }
-    uint get_SitesPerCell() const override { return 1; };
-    int get_Lx() const override { return this->Lx; }
-    int get_Ly() const override { return this->Ly; }
-    int get_Lz() const override { return this->Lz; }
-    int getNorm(int x, int y, int z) const override { return this->spatialNorm[x][y][z]; }
+    uint get_SitesPerCell() const override
+    {
+        return 1;
+    };
+    int get_Lx() const override
+    {
+        return this->Lx;
+    }
+    int get_Ly() const override
+    {
+        return this->Ly;
+    }
+    int get_Lz() const override
+    {
+        return this->Lz;
+    }
+    int getNorm(int x, int y, int z) const override
+    {
+        return this->spatialNorm[x][y][z];
+    }
     int get_nn(int site, direction d) const override;
 
     // FORWARD GETTERS
-    v_1d<uint> get_nn_ForwardNum(int site, v_1d<uint> p) const override { return this->nnForward; }
-    v_1d<uint> get_nnn_ForwardNum(int site, v_1d<uint> p) const override { return this->nnnForward; }
-    uint get_nn_ForwardNum(int site, int num) const override { return this->nnForward[num]; }
-    uint get_nnn_ForwardNum(int site, int num) const override { return this->nnnForward[num]; }
+    v_1d<uint> get_nn_ForwardNum(int site, v_1d<uint> p) const override
+    {
+        return this->nnForward;
+    }
+    v_1d<uint> get_nnn_ForwardNum(int site, v_1d<uint> p) const override
+    {
+        return this->nnnForward;
+    }
+    uint get_nn_ForwardNum(int site, int num) const override
+    {
+        return this->nnForward[num];
+    }
+    uint get_nnn_ForwardNum(int site, int num) const override
+    {
+        return this->nnnForward[num];
+    }
 
     // CALCULATORS
     void calculate_nn(bool pbcx, bool pbcy, bool pbcz) override;
@@ -59,16 +87,20 @@ public:
     void calculate_coordinates() override;
 
     // SYMMETRIES (Default / basic 2D Bravais implementation)
-    std::tuple<int, int, int> getNumElems() override {
+    std::tuple<int, int, int> getNumElems() override
+    {
         return std::make_tuple(2 * this->Lx - 1, 2 * this->Ly - 1, 2 * this->Lz - 1);
     }
-    t_3d<int> get_sym_pos(int x, int y, int z) override {
+    t_3d<int> get_sym_pos(int x, int y, int z) override
+    {
         return std::make_tuple(x + Lx - 1, y + Ly - 1, z + Lz - 1);
     }
-    t_3d<int> get_sym_pos_inv(int x, int y, int z) override {
+    t_3d<int> get_sym_pos_inv(int x, int y, int z) override
+    {
         return std::make_tuple(x - (Lx - 1), y - (Ly - 1), z - (Lz - 1));
     }
-    bool symmetry_checker(int xx, int yy, int zz) override {
+    bool symmetry_checker(int xx, int yy, int zz) override
+    {
         return true;
     }
 

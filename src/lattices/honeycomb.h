@@ -27,53 +27,109 @@
 class Honeycomb : public Lattice
 {
 private:
-    int Lx, Ly, Lz;
+    int Lx;
+    int Ly;
+    int Lz;
 
-    double a = 1, c = 1;
+    double a = 1;
+    double c = 1;
+
 public:
-    ~Honeycomb()            { LOGINFOG(this->get_info() + " is destroyed.", LOG_TYPES::DEBUG, 3); }
+    ~Honeycomb()
+    {
+        LOGINFOG(this->get_info() + " is destroyed.", LOG_TYPES::DEBUG, 3);
+    }
     Honeycomb()             = default;
-    Honeycomb(int Lx, int Ly = 1, int Lz = 1, int dim = 1, int _BC = 0); 
+    Honeycomb(int Lx, int Ly = 1, int Lz = 1, int dim = 1, int _BC = 0);
 
     // GETTERS
-    int get_Lx()                                        const override { return this->Lx; };
-    int get_Ly()                                        const override { return this->Ly; };
-    int get_Lz()                                        const override { return this->Lz; };
-    int getNorm(int x, int y, int z)                    const override { return this->spatialNorm[x][y][z]; };
+    int get_Lx()                                        const override
+    {
+        return this->Lx;
+    };
+    int get_Ly()                                        const override
+    {
+        return this->Ly;
+    };
+    int get_Lz()                                        const override
+    {
+        return this->Lz;
+    };
+    int getNorm(int x, int y, int z)                    const override
+    {
+        return this->spatialNorm[x][y][z];
+    };
     int get_nn(int _site, direction d)                  const override;
     arma::vec getRealVec(int x, int y, int z)           const override;
-    arma::vec get_basis_vector(uint sub)                const override { return sub == 0 ? arma::vec(3, arma::fill::zeros) : (this->a1 + this->a2) / 3.0; };
-    uint get_Sublattice(uint site)                      const override { return site % 2; };
-    uint get_SitesPerCell()                             const override { return 2; };
+    arma::vec get_basis_vector(uint sub)                const override
+    {
+        return sub == 0 ? arma::vec(3, arma::fill::zeros) : (this->a1 + this->a2) / 3.0;
+    };
+    uint get_Sublattice(uint site)                      const override
+    {
+        return site % 2;
+    };
+    uint get_SitesPerCell()                             const override
+    {
+        return 2;
+    };
 
     // GETTERS NEIGHBORS
-    v_1d<uint> get_nn_ForwardNum(int site, v_1d<uint>)  const override { if (this->dim == 1 || site % 2 == 0) return { 0 }; else return { 1, 2 }; };
-    v_1d<uint> get_nnn_ForwardNum(int site, v_1d<uint>) const override { if (this->dim == 1 || site % 2 == 0) return { 0 }; else return { 1, 2 }; };
-    uint get_nn_ForwardNum(int site, int num)           const override { return this->nnForward[num]; };
-    uint get_nnn_ForwardNum(int site, int num)          const override { return this->nnnForward[num]; };
+    v_1d<uint> get_nn_ForwardNum(int site, v_1d<uint>) const override
+    {
+        if(this->dim == 1 || site % 2 == 0)
+        {
+            return {0};
+        }
+        else
+        {
+            return {1, 2};
+        }
+    };
+    v_1d<uint> get_nnn_ForwardNum(int site, v_1d<uint>) const override
+    {
+        if(this->dim == 1 || site % 2 == 0)
+        {
+            return {0};
+        }
+        else
+        {
+            return {1, 2};
+        }
+    };
+    uint get_nn_ForwardNum(int site, int num)           const override
+    {
+        return this->nnForward[num];
+    };
+    uint get_nnn_ForwardNum(int site, int num)          const override
+    {
+        return this->nnnForward[num];
+    };
 
     // CALCULATORS
     void calculate_nn(bool pbcx, bool pbcy, bool pbcz)  override final;
-    void calculate_nnn(bool pbcx, bool pbcy, bool pbcz) override final {};
+    void calculate_nnn(bool pbcx, bool pbcy, bool pbcz) override final
+    {
+    };
     void calculate_coordinates()                        override final;
 
     // SYMMETRIES
-    t_3d<int> getNumElems() override 
+    t_3d<int> getNumElems() override
     {
         return std::make_tuple(2 * this->Lx - 1, 4 * this->Ly - 1, 2 * this->Lz - 1);
     }
 
-    t_3d<int> get_sym_pos(int x, int y, int z) override 
+    t_3d<int> get_sym_pos(int x, int y, int z) override
     {
         return std::make_tuple(x + Lx - 1, y + 2 * Ly - 1, z + Lz - 1);
     }
 
-    t_3d<int> get_sym_pos_inv(int x, int y, int z) override 
+    t_3d<int> get_sym_pos_inv(int x, int y, int z) override
     {
         return std::make_tuple(x - (Lx - 1), y - (2 * Ly - 1), z - (Lz - 1));
     }
 
-    bool symmetry_checker(int xx, int yy, int zz) override 
+    bool symmetry_checker(int xx, int yy, int zz) override
     {
         return true;
     };

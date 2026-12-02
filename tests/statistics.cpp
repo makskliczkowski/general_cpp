@@ -1,3 +1,15 @@
+/******************************************************************************
+ *
+ *  @file tests/statistics.cpp
+ *  @brief Checks the jackknife helpers.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #include "maths/resampling.hpp"
 
 #include <cmath>
@@ -12,13 +24,17 @@ namespace
     void require(bool condition, const char* message)
     {
         if(!condition)
+        {
             throw std::runtime_error(message);
+        }
     }
 
     void require_near(double actual, double expected, double tolerance, const char* message)
     {
         if(std::abs(actual - expected) > tolerance)
+        {
             throw std::runtime_error(message);
+        }
     }
 
 } // namespace
@@ -48,7 +64,9 @@ int main()
             {
                 double sum = 0.0;
                 for(const auto value : values)
+                {
                     sum += value;
+                }
                 return sum / static_cast<double>(values.size());
             });
         require_near(jackknife.value, 4.0, 1.0e-14, "jackknife central mean");
@@ -58,8 +76,10 @@ int main()
 
         using Complex = std::complex<double>;
         RatioBinnedAccumulator<Complex, Complex> ratio(1);
-        for(const auto phase : std::vector<double> { 1.0, -1.0, 1.0, 1.0 })
+        for(const auto phase : std::vector<double>{1.0, -1.0, 1.0, 1.0})
+        {
             ratio.add(Complex { 2.0 * phase, 0.0 }, Complex { phase, 0.0 });
+        }
         const auto ratio_result = ratio.estimate();
         require(ratio_result.reliable, "correlated ratio reliability");
         require_near(ratio_result.value.real(), 2.0, 1.0e-14, "correlated ratio value");
@@ -104,3 +124,7 @@ int main()
         return 1;
     }
 }
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

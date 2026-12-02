@@ -18,7 +18,7 @@
 /**
 * @brief Generic word-level bit operations on 64-bit integers.
 * @details Convention-free: functions act on bit indices only; any site-to-bit
-* mapping is the caller's responsibility. 
+* mapping is the caller's responsibility.
 *
 * Header-only, STL-only, constexpr and noexcept throughout - usable in hot loops.
 */
@@ -45,7 +45,9 @@ namespace BitOps
     [[nodiscard]] constexpr std::size_t prefix_popcount_64(uint64_t value, std::size_t bit) noexcept
     {
         if (bit >= 64)
+        {
             return static_cast<std::size_t>(std::popcount(value));
+        }
 
         // move the mask to selected bit and subtract 1 to get low_mask(bit) = 0b...000111...111 with `bit` ones
         return static_cast<std::size_t>(std::popcount(value & ((uint64_t(1) << bit) - 1)));
@@ -63,7 +65,9 @@ namespace BitOps
         {
             const std::size_t bit = static_cast<std::size_t>(std::countr_zero(value));
             if (n == 0)
+            {
                 return bit;
+            }
             --n;
             value &= value - 1;
         }
@@ -82,7 +86,9 @@ namespace BitOps
     [[nodiscard]] constexpr uint64_t low_mask_64(std::size_t bits) noexcept
     {
         if (bits >= 64)
+        {
             return ~uint64_t(0);
+        }
         return bits == 0 ? uint64_t(0) : ((uint64_t(1) << bits) - 1);
     }
 
@@ -139,11 +145,13 @@ namespace BitOps
         value               &= mask;
         shift               %= bits;
         if (shift == 0)
+        {
             return value;
+        }
         return ((value << shift) | (value >> (bits - shift))) & mask;
     }
 } // namespace BitOps
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

@@ -40,21 +40,21 @@ namespace algebra
         /**
         * @brief  Stable Symmetric Householder reflection. Usage: sym_ortho(a, b, c, s, r) - modifies c, s, and r
         * The reflectors from Algorithm 1 in Choi and Saunders (2005) for real a and b, which is a stable form for computing
-        * r = √a2 + b2 ≥ 0, c = a/r , and s = b/r 
+        * r = √a2 + b2 ≥ 0, c = a/r , and s = b/r
         * @note Is a Givens rotation matrix
         * @param a first value - first element of a two-vector  [a; b]
         * @param b second value - second element of a two-vector [a; b]
         * @param c = a/r - cosine(theta), where theta is the angle of rotation (counter-clockwise) in a plane-rotation matrix.
         * @param s = b/r - sine(theta)
         * @param r = √a2 + b2 - the norm of the vector [a; b] (||[a; b]||)
-        * @note Stable symmetric Householder reflection that gives c and s such that 
+        * @note Stable symmetric Householder reflection that gives c and s such that
         *          [ c  s ][a] = [d],
-        *          [ s -c ][b]   [0]  
+        *          [ s -c ][b]   [0]
         *       where d = two-norm of vector [a, b],
-        *          c = a / sqrt(a^2 + b^2) = a / d, 
+        *          c = a / sqrt(a^2 + b^2) = a / d,
         *          s = b / sqrt(a^2 + b^2) = b / d.
         *       The implementation guards against overlow in computing sqrt(a^2 + b^2).
-        * @ref Algorithm 4.9, stable *unsymmetric* Givens rotations in Golub and van Loan's book Matrix Computations, 3rd edition. 
+        * @ref Algorithm 4.9, stable *unsymmetric* Givens rotations in Golub and van Loan's book Matrix Computations, 3rd edition.
         * @ref https://www.mathworks.com/matlabcentral/fileexchange/42419-minres-qlp
         */
         template <typename _T1>
@@ -62,10 +62,14 @@ namespace algebra
         {
             if (b == _T1(0))
             {
-                if (a == _T1(0))
+                if(a == _T1(0))
+                {
                     c = 1;
-                else 
+                }
+                else
+                {
                     c = sgn<_T1>(a);
+                }
                 s = 0;
                 r = std::abs(a);
             }
@@ -80,14 +84,16 @@ namespace algebra
                 _T1 tau = a / b;
                 s       = sgn<_T1>(b) / std::sqrt(_T1(1.0) + (tau * tau));
                 c       = s * tau;
-                r       = b / s; // computationally better than d = a / c since | c | <= | s |
+                // computationally better than d = a / c since | c | <= | s |
+                r       = b / s;
             }
-            else 
+            else
             {
                 _T1 tau = b / a;
                 c       = sgn<_T1>(a) / std::sqrt(_T1(1.0) + (tau * tau));
                 s       = c * tau;
-                r       = a / c; // computationally better than d = b / s since | s | <= | c |
+                // computationally better than d = b / s since | s | <= | c |
+                r       = a / c;
             }
         }
 
@@ -119,15 +125,17 @@ namespace algebra
             else if (_absb > _absa)
             {
                 std::complex<double> tau = a / b;
-                c       = 1.0 / std::sqrt(1.0 + tau * tau); // temporary 
+                // temporary
+                c       = 1.0 / std::sqrt(1.0 + tau * tau);
                 s       = _sgnb * c;
                 c       = s * tau;
                 r       = b / s;
             }
-            else 
+            else
             {
                 std::complex<double> tau = b / a;
-                c       = _sgna / std::sqrt(1.0 + tau * tau); // temporary
+                // temporary
+                c       = _sgna / std::sqrt(1.0 + tau * tau);
                 s       = c * tau;
                 r       = a / c;
             }
@@ -141,7 +149,7 @@ namespace algebra
 
 // #########################################################################################################################################################
 
-// FOR GENERAL TYPES 
+// FOR GENERAL TYPES
 
 // #########################################################################################################################################################
 
@@ -161,10 +169,14 @@ namespace algebra
             arma::Col<_T> matrixFreeMultiplication(const arma::Mat<_T>& _A, const arma::Col<_T>& _x, const double _reg)
             {
                 arma::Col <_T> _out = _A * _x;
-                if (_reg > 0.0)
+                if(_reg > 0.0)
+                {
                     return _out + _reg * _x;
+                }
                 else
+                {
                     return _out;
+                }
             }
 
             /**
@@ -177,10 +189,14 @@ namespace algebra
             arma::Col<_T> matrixFreeMultiplication(const arma::SpMat<_T>& _A, const arma::Col<_T>& _x, const double _reg)
             {
                 arma::Col <_T> _out = _A * _x;
-                if (_reg > 0.0)
+                if(_reg > 0.0)
+                {
                     return _out + _reg * _x;
+                }
                 else
+                {
                     return _out;
+                }
             }
 
             // template specializations
@@ -200,19 +216,19 @@ namespace algebra
 
 // METHODS FOR GENERAL SOLVERS
 
-namespace algebra 
+namespace algebra
 {
-    namespace Solvers 
+    namespace Solvers
     {
-        namespace General 
-        {       
-            // *********************************************************************************************************************************************     
+        namespace General
+        {
+            // *********************************************************************************************************************************************
 
             /**
             * @brief Solves a linear system using various iterative solvers.
             *
-            * This function provides an interface to solve a linear system of equations 
-            * using different types of solvers. The solvers can handle matrix-free 
+            * This function provides an interface to solve a linear system of equations
+            * using different types of solvers. The solvers can handle matrix-free
             * multiplication and support preconditioning.
             *
             * @tparam _T1 The data type of the elements in the vectors and matrices.
@@ -241,7 +257,7 @@ namespace algebra
             template <typename _T1, bool _symmetric>
             arma::Col<_T1> solve(Type _type, SOLVE_MATMUL_ARG_TYPES_PRECONDITIONER(_T1, _symmetric))
             {
-                switch (_type) 
+                switch (_type)
                 {
                 case Type::ARMA:
                 {
@@ -250,18 +266,22 @@ namespace algebra
                 }
                 case Type::ConjugateGradient:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::CG::conjugate_gradient<_T1>(_matrixFreeMultiplication, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The ConjugateGradient solver is only implemented for positive semidefinite matrices.", LOG_TYPES::ERROR, 3);
                         return _F;
                     }
                 }
-                case Type::MINRES: 
+                case Type::MINRES:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::MINRES::minres<_T1>(_matrixFreeMultiplication, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The MINRES solver is only implemented for symmetric matrices.", LOG_TYPES::ERROR, 3);
@@ -270,8 +290,10 @@ namespace algebra
                 }
                 case Type::MINRES_QLP:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::MINRES_QLP::minres_qlp<_T1>(_matrixFreeMultiplication, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The MINRES_QLP solver is only implemented for symmetric matrices.", LOG_TYPES::ERROR, 3);
@@ -290,8 +312,10 @@ namespace algebra
                 }
                 default:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::CG::conjugate_gradient<_T1>(_matrixFreeMultiplication, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The ConjugateGradient solver is only implemented for positive semidefinite matrices.", LOG_TYPES::ERROR, 3);
@@ -302,30 +326,39 @@ namespace algebra
             }
 
             template <typename _T1, bool _symmetric>
-            arma::Col<_T1> solve(int _type, SOLVE_MATMUL_ARG_TYPES_PRECONDITIONER(_T1, _symmetric)) { return General::solve<_T1, _symmetric>(static_cast<Type>(_type), _matrixFreeMultiplication, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
-            
+            arma::Col<_T1> solve(int _type, SOLVE_MATMUL_ARG_TYPES_PRECONDITIONER(_T1, _symmetric))
+            {
+                return General::solve<_T1, _symmetric>(static_cast<Type>(_type), _matrixFreeMultiplication, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+            }
+
             // *********************************************************************************************************************************************
-            
+
             /**
-            * @brief Solve the linear system using the specified solver type 
+            * @brief Solve the linear system using the specified solver type
             * @param _type Type of the solver
             */
             template <typename _T1, bool _symmetric>
             arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_MAT_ARG_TYPES_PRECONDITIONER(_T1, _symmetric))
             {
-                switch (_type) 
+                switch (_type)
                 {
                 case Solvers::General::Type::ARMA:
                 {
-                    if (_symmetric == true)
+                    if(_symmetric == true)
+                    {
                         return arma::solve(_A + _reg * arma::eye(_A.n_rows, _A.n_cols), _F, arma::solve_opts::likely_sympd);
+                    }
                     else
+                    {
                         return arma::solve(_A + _reg * arma::eye(_A.n_rows, _A.n_cols), _F);
+                    }
                 }
                 case Solvers::General::Type::ConjugateGradient:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::CG::conjugate_gradient<_T1>(_A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The ConjugateGradient solver is only implemented for positive semidefinite matrices.", LOG_TYPES::ERROR, 3);
@@ -334,8 +367,10 @@ namespace algebra
                 }
                 case Solvers::General::Type::MINRES:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::MINRES::minres<_T1>(_A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The MINRES solver is only implemented for symmetric matrices.", LOG_TYPES::ERROR, 3);
@@ -344,8 +379,10 @@ namespace algebra
                 }
                 case Solvers::General::Type::MINRES_QLP:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::MINRES_QLP::minres_qlp<_T1>(_A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The MINRES_QLP solver is only implemented for symmetric matrices.", LOG_TYPES::ERROR, 3);
@@ -358,8 +395,10 @@ namespace algebra
                     return arma::inv(_A) * _F;
                 default:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::CG::conjugate_gradient<_T1>(_A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The ConjugateGradient solver is only implemented for positive semidefinite matrices.", LOG_TYPES::ERROR, 3);
@@ -370,10 +409,13 @@ namespace algebra
             }
 
             template <typename _T1, bool _symmetric>
-            arma::Col<_T1> solve(int _type, SOLVE_MAT_ARG_TYPES_PRECONDITIONER(_T1, _symmetric)) { return General::solve<_T1, _symmetric>(static_cast<Solvers::General::Type>(_type), _A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+            arma::Col<_T1> solve(int _type, SOLVE_MAT_ARG_TYPES_PRECONDITIONER(_T1, _symmetric))
+            {
+                return General::solve<_T1, _symmetric>(static_cast<Solvers::General::Type>(_type), _A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+            }
 
             // *********************************************************************************************************************************************
-            
+
             /**
             * @brief Solve the linear system using the specified solver type - sparse matrix
             * @param _type Type of the solver
@@ -381,19 +423,25 @@ namespace algebra
             template <typename _T1, bool _symmetric>
             arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_SPMAT_ARG_TYPES_PRECONDITIONER(_T1, _symmetric))
             {
-                switch (_type) 
+                switch (_type)
                 {
                 case Solvers::General::Type::ARMA:
                 {
-                    if (_symmetric == true)
+                    if(_symmetric == true)
+                    {
                         return arma::solve(_A + _reg * arma::eye(_A.n_rows, _A.n_cols), _F, arma::solve_opts::likely_sympd);
+                    }
                     else
+                    {
                         return arma::solve(_A + _reg * arma::eye(_A.n_rows, _A.n_cols), _F);
+                    }
                 }
                 case Solvers::General::Type::ConjugateGradient:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::CG::conjugate_gradient<_T1>(_A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The ConjugateGradient solver is only implemented for positive semidefinite matrices.", LOG_TYPES::ERROR, 3);
@@ -402,8 +450,10 @@ namespace algebra
                 }
                 case Solvers::General::Type::MINRES:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::MINRES::minres<_T1>(_A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The MINRES solver is only implemented for symmetric matrices.", LOG_TYPES::ERROR, 3);
@@ -412,8 +462,10 @@ namespace algebra
                 }
                 case Solvers::General::Type::MINRES_QLP:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::MINRES_QLP::minres_qlp<_T1>(_A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The MINRES_QLP solver is only implemented for symmetric matrices.", LOG_TYPES::ERROR, 3);
@@ -426,8 +478,10 @@ namespace algebra
                     return arma::inv(arma::Mat<_T1>(_A)) * _F;
                 default:
                 {
-                    if constexpr (_symmetric == true)
+                    if constexpr(_symmetric == true)
+                    {
                         return General::CG::conjugate_gradient<_T1>(_A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+                    }
                     else
                     {
                         LOGINFO("The ConjugateGradient solver is only implemented for positive semidefinite matrices.", LOG_TYPES::ERROR, 3);
@@ -435,34 +489,55 @@ namespace algebra
                     }
                 }
                 }
-            }   
+            }
 
             template <typename _T1, bool _symmetric>
-            arma::Col<_T1> solve(int _type, SOLVE_SPMAT_ARG_TYPES_PRECONDITIONER(_T1, _symmetric)) { return General::solve<_T1, _symmetric>(static_cast<Solvers::General::Type>(_type), _A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }     
-            
-            // *********************************************************************************************************************************************
-
-            template <typename _T1, bool _symmetric>
-            arma::Col<_T1> solve(Type _type, SOLVE_MATMUL_ARG_TYPES(_T1)){ return General::solve<_T1, _symmetric>(_type, _matrixFreeMultiplication, _F, _x0, nullptr, _eps, _max_iter, _converged, _reg); }
-            
-            template <typename _T1, bool _symmetric>
-            arma::Col<_T1> solve(int _type, SOLVE_MATMUL_ARG_TYPES(_T1)) { return General::solve<_T1, _symmetric>(static_cast<Type>(_type), _matrixFreeMultiplication, _F, _x0, _eps, _max_iter, _converged, _reg); }
+            arma::Col<_T1> solve(int _type, SOLVE_SPMAT_ARG_TYPES_PRECONDITIONER(_T1, _symmetric))
+            {
+                return General::solve<_T1, _symmetric>(static_cast<Solvers::General::Type>(_type), _A, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
+            }
 
             // *********************************************************************************************************************************************
 
             template <typename _T1, bool _symmetric>
-            arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_MAT_ARG_TYPES(_T1)){ return General::solve<_T1, _symmetric>(_type, _A, _F, _x0, nullptr, _eps, _max_iter, _converged, _reg); }
+            arma::Col<_T1> solve(Type _type, SOLVE_MATMUL_ARG_TYPES(_T1))
+            {
+                return General::solve<_T1, _symmetric>(_type, _matrixFreeMultiplication, _F, _x0, nullptr, _eps, _max_iter, _converged, _reg);
+            }
 
             template <typename _T1, bool _symmetric>
-            arma::Col<_T1> solve(int _type, SOLVE_MAT_ARG_TYPES(_T1)) { return General::solve<_T1, _symmetric>(static_cast<Solvers::General::Type>(_type), _A, _F, _x0, _eps, _max_iter, _converged, _reg); }
+            arma::Col<_T1> solve(int _type, SOLVE_MATMUL_ARG_TYPES(_T1))
+            {
+                return General::solve<_T1, _symmetric>(static_cast<Type>(_type), _matrixFreeMultiplication, _F, _x0, _eps, _max_iter, _converged, _reg);
+            }
 
             // *********************************************************************************************************************************************
 
             template <typename _T1, bool _symmetric>
-            arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_SPMAT_ARG_TYPES(_T1)){ return General::solve<_T1, _symmetric>(_type, _A, _F, _x0, nullptr, _eps, _max_iter, _converged, _reg); }
+            arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_MAT_ARG_TYPES(_T1))
+            {
+                return General::solve<_T1, _symmetric>(_type, _A, _F, _x0, nullptr, _eps, _max_iter, _converged, _reg);
+            }
 
             template <typename _T1, bool _symmetric>
-            arma::Col<_T1> solve(int _type, SOLVE_SPMAT_ARG_TYPES(_T1)) { return General::solve<_T1, _symmetric>(static_cast<Solvers::General::Type>(_type), _A, _F, _x0, _eps, _max_iter, _converged, _reg); }
+            arma::Col<_T1> solve(int _type, SOLVE_MAT_ARG_TYPES(_T1))
+            {
+                return General::solve<_T1, _symmetric>(static_cast<Solvers::General::Type>(_type), _A, _F, _x0, _eps, _max_iter, _converged, _reg);
+            }
+
+            // *********************************************************************************************************************************************
+
+            template <typename _T1, bool _symmetric>
+            arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_SPMAT_ARG_TYPES(_T1))
+            {
+                return General::solve<_T1, _symmetric>(_type, _A, _F, _x0, nullptr, _eps, _max_iter, _converged, _reg);
+            }
+
+            template <typename _T1, bool _symmetric>
+            arma::Col<_T1> solve(int _type, SOLVE_SPMAT_ARG_TYPES(_T1))
+            {
+                return General::solve<_T1, _symmetric>(static_cast<Solvers::General::Type>(_type), _A, _F, _x0, _eps, _max_iter, _converged, _reg);
+            }
 
             // -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -509,9 +584,9 @@ namespace algebra
             template arma::Col<std::complex<double>> solve(int _type, SOLVE_MAT_ARG_TYPES_PRECONDITIONER(std::complex<double>, false));
             template arma::Col<std::complex<double>> solve(Solvers::General::Type _type, SOLVE_SPMAT_ARG_TYPES_PRECONDITIONER(std::complex<double>, false));
             template arma::Col<std::complex<double>> solve(int _type, SOLVE_SPMAT_ARG_TYPES_PRECONDITIONER(std::complex<double>, false));
-            
+
             // #################################################################################################################################################
-            
+
             /**
             * @brief Get the name of the solver type
             * @param _type Type of the solver
@@ -519,7 +594,7 @@ namespace algebra
             */
             std::string name(Type _type)
             {
-                switch (_type) 
+                switch (_type)
                 {
                 case Type::ARMA:
                     return "ARMA";
@@ -538,7 +613,10 @@ namespace algebra
                 }
             }
 
-            std::string name(int _type) { return name(static_cast<Type>(_type)); } 
+            std::string name(int _type)
+            {
+                return name(static_cast<Type>(_type));
+            }
 
             // -----------------------------------------------------------------------------------------------------------------------------------------
         };
@@ -555,7 +633,7 @@ namespace algebra
 {
     namespace Solvers
     {
-        namespace General 
+        namespace General
         {
             // *********************************************************************************************************************************************
 
@@ -681,7 +759,7 @@ namespace algebra
             template <typename _T1, bool _symmetric>
             Solver<_T1, _symmetric>* choose(Solvers::General::Type _type, size_t _N, double _eps, size_t _max_iter, double _reg, Precond<_T1, _symmetric>* _preconditioner)
             {
-                switch (_type) 
+                switch (_type)
                 {
                 case Solvers::General::Type::ARMA:
                     return new ARMA::ARMA_s<_T1, _symmetric>(_N, _eps, _max_iter, _reg, _preconditioner);
@@ -701,11 +779,13 @@ namespace algebra
             }
 
             template <typename _T1, bool _symmetric>
-            Solver<_T1, _symmetric>* choose(int _type, size_t _N, double _eps, size_t _max_iter, double _reg, Precond<_T1, _symmetric>* _preconditioner) 
-            { 
-                if (_type < 0)
+            Solver<_T1, _symmetric>* choose(int _type, size_t _N, double _eps, size_t _max_iter, double _reg, Precond<_T1, _symmetric>* _preconditioner)
+            {
+                if(_type < 0)
+                {
                     return nullptr;
-                return choose<_T1, _symmetric>(static_cast<Solvers::General::Type>(_type), _N, _eps, _max_iter, _reg, _preconditioner); 
+                }
+                return choose<_T1, _symmetric>(static_cast<Solvers::General::Type>(_type), _N, _eps, _max_iter, _reg, _preconditioner);
             }
 
             // #################################################################################################################################################
@@ -740,8 +820,8 @@ namespace algebra
     {
         namespace General
         {
-            namespace Tests 
-            {               
+            namespace Tests
+            {
                 // -----------------------------------------------------------------------------------------------------------------------------------------
 
                 /**
@@ -774,14 +854,17 @@ namespace algebra
                         A(3, 3) = arma::cx_double(1, 0);
 
                         // Fill lower triangle to make A symmetric
-                        if (_symmetric) {
+                        if (_symmetric)
+                        {
                             A(1, 0) = std::conj(A(0, 1));
                             A(2, 0) = std::conj(A(0, 2));
                             A(2, 1) = std::conj(A(1, 2));
                             A(3, 0) = std::conj(A(0, 3));
                             A(3, 1) = std::conj(A(1, 3));
                             A(3, 2) = std::conj(A(2, 3));
-                        } else {
+                        }
+                        else
+                        {
                             A(1, 0) = arma::cx_double(2, 1);
                             A(2, 0) = arma::cx_double(3, -2);
                             A(2, 1) = arma::cx_double(1, 1);
@@ -790,27 +873,36 @@ namespace algebra
                             A(3, 2) = arma::cx_double(1, -3);
                         }
                     }
-                    else {
+                    else
+                    {
                         A = arma::randu<arma::Mat<std::complex<double>>>(4, 4);
-                        if (_symmetric) 
+                        if(_symmetric)
+                        {
                             A = (A + A.t()) / 2.0;
+                        }
                     }
 
                     // Initialize b
-                    if (!_makeRandom) {
+                    if (!_makeRandom)
+                    {
                         b(0)    = arma::cx_double(1, 2);
                         b(1)    = arma::cx_double(0, -1);
                         b(2)    = arma::cx_double(3, -1);
                         b(3)    = arma::cx_double(2, 3);
-                    } else {
+                    }
+                    else
+                    {
                         b       = arma::randu<arma::Col<std::complex<double>>>(4);
                     }
 
-                    if constexpr (std::is_same<_T1, double>::value) {
+                    if constexpr (std::is_same<_T1, double>::value)
+                    {
                         arma::Mat<double> A_real = arma::real(A);
                         arma::Col<double> b_real = arma::real(b);
-                        return std::make_pair(A_real, b_real); 
-                    } else {
+                        return std::make_pair(A_real, b_real);
+                    }
+                    else
+                    {
                         return std::make_pair(A, b);
                     }
                 }
@@ -820,7 +912,7 @@ namespace algebra
                 template std::pair<arma::Mat<std::complex<double>>, arma::Col<std::complex<double>>> solve_test_mat_vec<std::complex<double>, true>(bool _makeRandom);
                 // and false
                 template std::pair<arma::Mat<double>, arma::Col<double>> solve_test_mat_vec<double, false>(bool _makeRandom);
-                template std::pair<arma::Mat<std::complex<double>>, arma::Col<std::complex<double>>> solve_test_mat_vec<std::complex<double>, false>(bool _makeRandom);             
+                template std::pair<arma::Mat<std::complex<double>>, arma::Col<std::complex<double>>> solve_test_mat_vec<std::complex<double>, false>(bool _makeRandom);
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -846,23 +938,36 @@ namespace algebra
                     // Output the input matrix and vector
                     if (A_true.n_rows < 6)
                     {
-                        if (_symmetric)
+                        if(_symmetric)
+                        {
                             std::cout << "\tSymmetric matrix A:" << std::endl << A_true << std::endl;
+                        }
                         else
+                        {
                             std::cout << "\tMatrix A:" << std::endl << A_true << std::endl;
+                        }
                     }
                     std::cout << "\t------------------------------------------------" << std::endl;
-                    double _diff_arma = -1.0, _diff_solver = -1.0;
-                    std::string _elapsed_arma, _elapsed_solver;
+                    double      _diff_arma   = -1.0;
+                    double      _diff_solver = -1.0;
+                    std::string _elapsed_arma;
+                    std::string _elapsed_solver;
 
                     // ARMA Solver -----------------------------------------------------------------------------------------------------------------------------------------
-                    try {
+                    try
+                    {
                         _timer->checkpoint("arma::solve");
 
                         // Solve using ARMA solver
                         arma::Col<_T1> x;
-                        if (_symmetric) x = arma::solve(A_true, b_true, arma::solve_opts::likely_sympd);
-                        else            x = arma::solve(A_true, b_true);
+                        if(_symmetric)
+                        {
+                            x = arma::solve(A_true, b_true, arma::solve_opts::likely_sympd);
+                        }
+                        else
+                        {
+                            x = arma::solve(A_true, b_true);
+                        }
 
                         // Check result
                         arma::Col<_T1> check    = A_true * x;
@@ -879,7 +984,9 @@ namespace algebra
                             std::cout << "\tTime taken: "           << _elapsed_arma << std::endl;
                         }
                         std::cout << "\t------------------------------------------------" << std::endl;
-                    } catch (const std::exception& e) {
+                    }
+                    catch (const std::exception& e)
+                    {
                         LOGINFO("ARMA solver exception: " + std::string(e.what()), LOG_TYPES::ERROR, 3);
                     }
                     // Check if the solver type is ARMA
@@ -890,14 +997,15 @@ namespace algebra
                         return;
                     }
                     // Custom Solver -----------------------------------------------------------------------------------------------------------------------------------------
-                    try {
+                    try
+                    {
                         _timer->checkpoint("solve");
 
                         bool _converged = true;
 
                         // Initial guess for the solution
                         arma::Col<_T1> _x0 = arma::Col<_T1>(A_true.n_cols, arma::fill::zeros);
-                        
+
                         // Solve using custom solver
                         auto x = algebra::Solvers::General::solve<_T1, _symmetric>(_type, A_true, b_true, &_x0, _preconditioner, _eps, _max_iter, &_converged, _reg);
 
@@ -913,19 +1021,24 @@ namespace algebra
                         std::cout << "\tDifference: "   << _diff_solver << std::endl;
                         std::cout << "\tTime taken: "   << _elapsed_solver << std::endl;
                         std::cout << "\t------------------------------------------------" << std::endl;
-                    } catch (const std::exception& e) {
+                    }
+                    catch (const std::exception& e)
+                    {
                         LOGINFO("Solver exception: " + std::string(e.what()), LOG_TYPES::ERROR, 3);
                     }
-                    
+
                     // Clean up
-                    if (_preconditioner != nullptr) delete _preconditioner;
+                    if(_preconditioner != nullptr)
+                    {
+                        delete _preconditioner;
+                    }
 
                     // Final comparison
                     LOGINFO("ARMA (time, diff): " + _elapsed_arma + ", " + STRPS(_diff_arma, 4), LOG_TYPES::INFO, 2);
                     LOGINFO("Solver (time, diff): " + _elapsed_solver + ", " + STRPS(_diff_solver, 4), LOG_TYPES::INFO, 2);
                     LOGINFO("", LOG_TYPES::INFO, 50, '#', 0);
                 }
-                
+
                 // template specializations for double and complex double
                 template void solve_test<double, true>(const arma::Mat<double>& A_true, const arma::Col<double>& b_true, Solvers::General::Type _type, double _eps, int _max_iter, double _reg, int _preconditionertype);
                 template void solve_test<std::complex<double>, true>(const arma::Mat<std::complex<double>>& A_true, const arma::Col<std::complex<double>>& b_true, Solvers::General::Type _type, double _eps, int _max_iter, double _reg, int _preconditionertype);
@@ -950,8 +1063,10 @@ namespace algebra
                     arma::Mat<_T1> A_true;
                     arma::Col<_T1> b_true;
                     std::tie(A_true, b_true) = solve_test_mat_vec<_T1, _symmetric>(_makeRandom);
-                    if (_makeRandom)
-                        LOGINFO("Random matrix and vector generated.", LOG_TYPES::INFO, 1);         
+                    if(_makeRandom)
+                    {
+                        LOGINFO("Random matrix and vector generated.", LOG_TYPES::INFO, 1);
+                    }
                     return solve_test<_T1, _symmetric>(A_true, b_true, _type, _eps, _max_iter, _reg, _preconditionerType);
                 }
 
@@ -997,8 +1112,10 @@ namespace algebra
                     arma::Mat<_T1> A_true;
                     arma::Col<_T1> b_true;
                     std::tie(A_true, b_true) = solve_test_mat_vec<_T1, _symmetric>(_makeRandom);
-                    if (_makeRandom)
-                        LOGINFO("Random matrix and vector generated.", LOG_TYPES::INFO, 1);                     
+                    if(_makeRandom)
+                    {
+                        LOGINFO("Random matrix and vector generated.", LOG_TYPES::INFO, 1);
+                    }
                     return solve_test_multiple<_T1, _symmetric>(A_true, b_true, _eps, _max_iter, _reg, _preconditionertype);
                 }
 
@@ -1022,13 +1139,16 @@ namespace algebra
 
 // #################################################################################################################################################
 
-namespace algebra {   
-    namespace Solvers {
-        namespace FisherMatrix {
+namespace algebra
+{
+    namespace Solvers
+    {
+        namespace FisherMatrix
+        {
             // #################################################################################################################################################
 
             /**
-            * @brief In case we know that the matrix S that shall be inverted is a Fisher matrix, 
+            * @brief In case we know that the matrix S that shall be inverted is a Fisher matrix,
             * we may use the knowledge that S_{ij} = <\Delta O^*_i \Delta O_j>, where \Delta O is the
             * derivative of the observable with respect to the parametes. (rows are samples, columns are parameters)
             * and the mean over the samples is taken and then taken out of the matrix afterwards.
@@ -1044,15 +1164,18 @@ namespace algebra {
                 arma::Col<_T> _intermediate = _DeltaO * _x;                     // Calculate \Delta O * x
 
                 // apply regularization on the diagonal
-                if (_reg > 0.0)
+                if(_reg > 0.0)
+                {
                     return (_DeltaO.t() * _intermediate) / static_cast<_T>(_N)  + _reg * _x;
-                
+                }
+
                 // no regularization
-                return (_DeltaO.t() * _intermediate) / static_cast<_T>(_N);    // Calculate \Delta O^* * (\Delta O * v) / N
+                // Calculate \Delta O^* * (\Delta O * v) / N
+                return (_DeltaO.t() * _intermediate) / static_cast<_T>(_N);
             }
 
-            /** 
-            * @brief Same as the above method, but with the conjugate transpose of the matrix \Delta O. 
+            /**
+            * @brief Same as the above method, but with the conjugate transpose of the matrix \Delta O.
             */
             template <typename _T>
             arma::Col<_T> matrixFreeMultiplication(SOLVE_FISHER_MATRICES(_T), const arma::Col<_T>& x, const double _reg)
@@ -1061,15 +1184,18 @@ namespace algebra {
                 arma::Col<_T> _intermediate = _DeltaO * x;                      // Calculate \Delta O * x
 
                 // apply regularization on the diagonal
-                if (_reg > 0.0)
+                if(_reg > 0.0)
+                {
                     return (_DeltaOConjT * _intermediate) / static_cast<_T>(_N)  + _reg * x;
-                
+                }
+
                 // no regularization
-                return (_DeltaOConjT * _intermediate) / static_cast<_T>(_N);    // Calculate \Delta O^* * (\Delta O * v) / N
+                // Calculate \Delta O^* * (\Delta O * v) / N
+                return (_DeltaOConjT * _intermediate) / static_cast<_T>(_N);
             }
 
-            /** 
-            * @brief Same as the above method, but with the conjugate transpose of the matrix \Delta O. 
+            /**
+            * @brief Same as the above method, but with the conjugate transpose of the matrix \Delta O.
             */
             template <typename _T>
             arma::Col<_T> matrixFreeMultiplication(const arma::SpMat<_T>& _DeltaO, const arma::SpMat<_T>& _DeltaOConjT, const arma::Col<_T>& x, const double _reg)
@@ -1078,11 +1204,14 @@ namespace algebra {
                 arma::Col<_T> _intermediate = _DeltaO * x;                      // Calculate \Delta O * x
 
                 // apply regularization on the diagonal
-                if (_reg > 0.0)
+                if(_reg > 0.0)
+                {
                     return (_DeltaOConjT * _intermediate) / static_cast<_T>(_N)  + _reg * x;
-                
+                }
+
                 // no regularization
-                return (_DeltaOConjT * _intermediate) / static_cast<_T>(_N);    // Calculate \Delta O^* * (\Delta O * v) / N
+                // Calculate \Delta O^* * (\Delta O * v) / N
+                return (_DeltaOConjT * _intermediate) / static_cast<_T>(_N);
             }
 
             // #################################################################################################################################################

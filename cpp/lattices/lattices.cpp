@@ -22,15 +22,15 @@
 std::string Lattice::get_info() const
 {
     std::string _inf;
-    strSeparatedP(_inf, 
-        ',', 
+    strSeparatedP(_inf,
+        ',',
         3,
-        this->type, 
-        getSTR_BoundaryConditions(this->_BC), 
-        VEQV(d, this->dim), 
+        this->type,
+        getSTR_BoundaryConditions(this->_BC),
+        VEQV(d, this->dim),
         VEQ(Ns),
-        VEQV(Lx, this->get_Lx()), 
-        VEQV(Ly, this->get_Ly()), 
+        VEQV(Lx, this->get_Lx()),
+        VEQV(Ly, this->get_Ly()),
         VEQV(Lz, this->get_Lz()));
     return _inf;
 }
@@ -40,7 +40,8 @@ std::string Lattice::get_info() const
 /*
 * @brief calculates the nearest neighbors
 */
-void Lattice::calculate_nn() {
+void Lattice::calculate_nn()
+{
     switch (this->_BC)
     {
     case BoundaryConditions::PBC:
@@ -62,7 +63,7 @@ void Lattice::calculate_nn() {
     LOGINFOG("Created NN. Using: " + SSTR(getSTR_BoundaryConditions(this->_BC)), LOG_TYPES::INFO, 2);
 }
 
-// #################################################################################################### 
+// ####################################################################################################
 
 /*
 * @brief calculates the next nearest neighbors
@@ -96,9 +97,9 @@ void Lattice::calculate_spatial_norm()
     this->spatialNorm       = SPACE_VEC(x_n, y_n, z_n, int);
 
     // go through the lattice sites
-    for (uint i = 0; i < this->Ns; i++) 
+    for (uint i = 0; i < this->Ns; i++)
     {
-        for (uint j = 0; j < this->Ns; j++) 
+        for (uint j = 0; j < this->Ns; j++)
         {
             // calculate the coordinates of two site difference
             const auto [xx, yy, zz]     = this->getSiteDifference(i, j);
@@ -115,7 +116,7 @@ void Lattice::calculate_spatial_norm()
 */
 int Lattice::get_nei(int lat_site, int corr_len) const
 {
-    switch (this->_BC) 
+    switch (this->_BC)
     {
     case BoundaryConditions::PBC:
         return modEUC<int>(lat_site + corr_len, this->Ns);
@@ -144,13 +145,17 @@ v_1d<LatticeBond> Lattice::get_bonds() const
 
     for (uint i = 0; i < this->Ns; ++i)
     {
-        if (i >= this->nnF.size())
+        if(i >= this->nnF.size())
+        {
             break;
+        }
         for (uint _slot = 0; _slot < this->nnF[i].size(); ++_slot)
         {
             const int _nei = this->nnF[i][_slot];
-            if (_nei >= 0 && _nei < int(this->Ns))
+            if(_nei >= 0 && _nei < int(this->Ns))
+            {
                 _bonds.push_back(LatticeBond{ i, uint(_nei), int(_slot) });
+            }
         }
     }
     return _bonds;
@@ -164,12 +169,18 @@ v_1d<LatticeBond> Lattice::get_bonds() const
 */
 uint Lattice::coordination_number(int _site) const
 {
-    if (_site < 0 || _site >= int(this->Ns) || uint(_site) >= this->nn.size())
+    if(_site < 0 || _site >= int(this->Ns) || uint(_site) >= this->nn.size())
+    {
         return 0;
+    }
     uint _count = 0;
-    for (const int _nei : this->nn[_site])
-        if (_nei >= 0 && _nei < int(this->Ns))
+    for(const int _nei : this->nn[_site])
+    {
+        if(_nei >= 0 && _nei < int(this->Ns))
+        {
             ++_count;
+        }
+    }
     return _count;
 }
 
@@ -200,8 +211,10 @@ arma::SpMat<double> Lattice::adjacency_matrix() const
 v_1d<uint> Lattice::sublattice_partition() const
 {
     v_1d<uint> _partition(this->Ns);
-    for (uint _i = 0; _i < this->Ns; ++_i)
+    for(uint _i = 0; _i < this->Ns; ++_i)
+    {
         _partition[_i] = this->get_Sublattice(_i);
+    }
     return _partition;
 }
 
@@ -224,10 +237,14 @@ namespace
 */
 std::array<int, 3> Lattice::bond_winding(uint i, uint j) const
 {
-    if (i >= this->Ns || j >= this->Ns)
+    if(i >= this->Ns || j >= this->Ns)
+    {
         throw std::out_of_range("Bond site outside the lattice.");
-    if (std::find(this->nn[i].begin(), this->nn[i].end(), int(j)) == this->nn[i].end())
+    }
+    if(std::find(this->nn[i].begin(), this->nn[i].end(), int(j)) == this->nn[i].end())
+    {
         throw std::invalid_argument("Sites are not nearest neighbors.");
+    }
 
     const auto _ci              = this->cell_coordinates(i);
     const auto _cj              = this->cell_coordinates(j);
@@ -237,11 +254,15 @@ std::array<int, 3> Lattice::bond_winding(uint i, uint j) const
     std::array<int, 3> _w       = { 0, 0, 0 };
     for (int _ax = 0; _ax < 3; ++_ax)
     {
-        if (!_periodic[_ax])
+        if(!_periodic[_ax])
+        {
             continue;
+        }
         const int _d = _cj[_ax] - _ci[_ax];
-        if (2 * std::abs(_d) > _L[_ax])
+        if(2 * std::abs(_d) > _L[_ax])
+        {
             _w[_ax] = _d > 0 ? -1 : 1;
+        }
     }
     return _w;
 }
@@ -253,8 +274,10 @@ v_1d<std::array<int, 3>> Lattice::bond_windings() const
     const auto _bonds = this->get_bonds();
     v_1d<std::array<int, 3>> _windings;
     _windings.reserve(_bonds.size());
-    for (const auto& _bond : _bonds)
+    for(const auto& _bond : _bonds)
+    {
         _windings.push_back(this->bond_winding(_bond.from, _bond.to));
+    }
     return _windings;
 }
 
@@ -270,8 +293,10 @@ arma::cx_vec Lattice::boundary_flux_phases(double _flux_x, double _flux_y, doubl
     const auto _windings        = this->bond_windings();
     const double _flux[3]       = { _flux_x, _flux_y, _flux_z };
     arma::cx_vec _phases(_windings.size(), arma::fill::ones);
-    for (std::size_t _b = 0; _b < _windings.size(); ++_b)
+    for(std::size_t _b = 0; _b < _windings.size(); ++_b)
+    {
         _phases(_b) = winding_phase(_windings[_b], _flux);
+    }
     return _phases;
 }
 
@@ -285,8 +310,10 @@ arma::cx_mat Lattice::hopping_matrix_with_flux(double _flux_x, double _flux_y, d
     {
         for (const int _nei : this->nn[_i])
         {
-            if (this->wrong_nei(_nei) || uint(_nei) == _i)
+            if(this->wrong_nei(_nei) || uint(_nei) == _i)
+            {
                 continue;
+            }
             _H(_i, _nei) = winding_phase(this->bond_winding(_i, uint(_nei)), _flux);
         }
     }
@@ -298,8 +325,10 @@ arma::cx_mat Lattice::hopping_matrix_with_flux(double _flux_x, double _flux_y, d
 LatticeSym::PhasedTranslation Lattice::get_phased_translation(std::size_t axis, double flux) const
 {
     const bool _periodic[3] = { this->is_periodic_x(), this->is_periodic_y(), this->is_periodic_z() };
-    if (axis >= this->dim || !_periodic[axis])
+    if(axis >= this->dim || !_periodic[axis])
+    {
         throw std::invalid_argument("Translation requires an active periodic direction.");
+    }
     return LatticeSym::phased_translation(
         static_cast<std::size_t>(this->get_Lx()),
         static_cast<std::size_t>(this->get_Ly()),
@@ -331,8 +360,10 @@ arma::vec Lattice::site_position(uint site) const
 
 arma::mat Lattice::primitive_vectors() const
 {
-    if (this->a1.n_elem != 3 || this->a2.n_elem != 3 || this->a3.n_elem != 3)
+    if(this->a1.n_elem != 3 || this->a2.n_elem != 3 || this->a3.n_elem != 3)
+    {
         throw std::logic_error("Primitive vectors are not set.");
+    }
     arma::mat _A(3, 3);
     _A.col(0) = this->a1;
     _A.col(1) = this->a2;
@@ -358,24 +389,34 @@ arma::mat Lattice::reciprocal_vectors() const
 */
 arma::vec Lattice::minimum_image(const arma::vec& _d) const
 {
-    if (_d.n_elem != 3)
+    if(_d.n_elem != 3)
+    {
         throw std::invalid_argument("Displacement must have three Cartesian components.");
+    }
 
     const int _L[3]             = { this->get_Lx(), this->get_Ly(), this->get_Lz() };
     const bool _periodic[3]     = { this->is_periodic_x(), this->is_periodic_y(), this->is_periodic_z() };
     const arma::mat _A          = this->primitive_vectors();
 
     std::vector<uint> _active;
-    for (uint _ax = 0; _ax < 3 && _ax < this->dim; ++_ax)
-        if (_periodic[_ax])
+    for(uint _ax = 0; _ax < 3 && _ax < this->dim; ++_ax)
+    {
+        if(_periodic[_ax])
+        {
             _active.push_back(_ax);
-    if (_active.empty())
+        }
+    }
+    if(_active.empty())
+    {
         return _d;
+    }
 
     const uint _n = uint(_active.size());
     arma::mat _P(3, _n);
-    for (uint _k = 0; _k < _n; ++_k)
+    for(uint _k = 0; _k < _n; ++_k)
+    {
         _P.col(_k) = _L[_active[_k]] * _A.col(_active[_k]);
+    }
 
     const arma::mat _dual       = arma::pinv(_P);
     const arma::vec _frac       = _dual * _d;
@@ -383,7 +424,8 @@ arma::vec Lattice::minimum_image(const arma::vec& _d) const
     const arma::vec _initial    = _d - _P * _rounded;
     const double _radius        = arma::norm(_P * (_frac - _rounded));
 
-    std::vector<int> _bound(_n), _corr(_n);
+    std::vector<int> _bound(_n);
+    std::vector<int> _corr(_n);
     for (uint _k = 0; _k < _n; ++_k)
     {
         _bound[_k]  = int(std::ceil(0.5 + _radius * arma::norm(_dual.row(_k))));
@@ -395,8 +437,10 @@ arma::vec Lattice::minimum_image(const arma::vec& _d) const
     while (true)
     {
         arma::vec _cand         = _initial;
-        for (uint _k = 0; _k < _n; ++_k)
+        for(uint _k = 0; _k < _n; ++_k)
+        {
             _cand -= double(_corr[_k]) * _P.col(_k);
+        }
         const double _sq        = arma::dot(_cand, _cand);
         if (_sq < _best_sq)
         {
@@ -407,12 +451,16 @@ arma::vec Lattice::minimum_image(const arma::vec& _d) const
         uint _k = 0;
         for (; _k < _n; ++_k)
         {
-            if (++_corr[_k] <= _bound[_k])
+            if(++_corr[_k] <= _bound[_k])
+            {
                 break;
+            }
             _corr[_k] = -_bound[_k];
         }
-        if (_k == _n)
+        if(_k == _n)
+        {
             break;
+        }
     }
     return _best;
 }
@@ -421,8 +469,10 @@ arma::vec Lattice::minimum_image(const arma::vec& _d) const
 
 arma::vec Lattice::minimum_image_displacement(uint i, uint j) const
 {
-    if (i >= this->Ns || j >= this->Ns)
+    if(i >= this->Ns || j >= this->Ns)
+    {
         throw std::out_of_range("Displacement site outside the lattice.");
+    }
     return this->minimum_image(this->site_position(j) - this->site_position(i));
 }
 
@@ -460,18 +510,24 @@ v_1d<uint> Lattice::hexagon_from_cell(int X, int Y, int Z) const
     for (const int _slot : _slots)
     {
         const int _nei = this->nn[_ring.back()][_slot];
-        if (this->wrong_nei(_nei))
+        if(this->wrong_nei(_nei))
+        {
             return {};
+        }
         _ring.push_back(uint(_nei));
     }
 
     // the sixth bond must close the ring, and all six sites must differ
-    if (this->nn[_ring.back()][1] != int(_ring.front()))
+    if(this->nn[_ring.back()][1] != int(_ring.front()))
+    {
         return {};
+    }
     auto _sorted = _ring;
     std::sort(_sorted.begin(), _sorted.end());
-    if (std::adjacent_find(_sorted.begin(), _sorted.end()) != _sorted.end())
+    if(std::adjacent_find(_sorted.begin(), _sorted.end()) != _sorted.end())
+    {
         return {};
+    }
     return _ring;
 }
 
@@ -608,11 +664,14 @@ bool Lattice::save_bonds(std::shared_ptr<Lattice> _lat, const std::string &_dir,
             uint NUM_OF_NN = (uint)_lat->get_nn_ForwardNum(i);
             for (uint nn = 0; nn < NUM_OF_NN; nn++)
             {
-                if (int nei = _lat->get_nnf(i, nn); nei >= 0) 
+                if(int nei = _lat->get_nnf(i, nn); nei >= 0)
+                {
                     bonds_(i, nn) = nei;
+                }
             }
         }
-        saveAlgebraic(_dir, _name, bonds_, "lattice", false);               // save the results to HDF5 file
+        // save the results to HDF5 file
+        saveAlgebraic(_dir, _name, bonds_, "lattice", false);
         return true;
     }
     return false;

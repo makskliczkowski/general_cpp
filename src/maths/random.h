@@ -54,7 +54,7 @@
 *
 * @see XoshiroCpp::Xoshiro256PlusPlus
 */
-class randomGen 
+class randomGen
 {
 private:
     XoshiroCpp::Xoshiro256PlusPlus engine;
@@ -64,13 +64,27 @@ public:
     explicit randomGen(std::uint64_t seed = std::random_device{}());
     ~randomGen() = default;
     // copy constructor
-    randomGen(const randomGen& _n)              : engine(_n.engine), seed_(_n.seed_) {};
+    randomGen(const randomGen& _n)              : engine(_n.engine), seed_(_n.seed_)
+    {
+    };
     // move constructor
-    randomGen(randomGen&& _n) noexcept          : engine(std::move(_n.engine)), seed_(_n.seed_) {};
+    randomGen(randomGen&& _n) noexcept          : engine(std::move(_n.engine)), seed_(_n.seed_)
+    {
+    };
     // copy assignment
-    auto operator=(const randomGen& _n)         -> randomGen&                           { this->engine = _n.engine; this->seed_ = _n.seed_; return *this; };
+    auto operator=(const randomGen& _n)         -> randomGen&
+    {
+        this->engine = _n.engine;
+        this->seed_ = _n.seed_;
+        return *this;
+    };
     // move assignment
-    auto operator=(randomGen&& _n) noexcept     -> randomGen&                           { this->engine = std::move(_n.engine); this->seed_ = _n.seed_; return *this; };
+    auto operator=(randomGen&& _n) noexcept     -> randomGen&
+    {
+        this->engine = std::move(_n.engine);
+        this->seed_ = _n.seed_;
+        return *this;
+    };
 
     // #################### S E E D   I N I T I A L I Z E R ##################
 
@@ -78,9 +92,19 @@ public:
 
     // -----------------------------------------------------------------------
 
-    auto newSeed(std::uint64_t seed)            -> void                                 { this->engine = XoshiroCpp::Xoshiro256PlusPlus(randomGen::seedInit(seed)); this->seed_ = seed; };
-    [[nodiscard]] auto seed()                   const -> std::uint64_t                  { return this->seed_; }
-    [[nodiscard]] auto eng()                const -> XoshiroCpp::Xoshiro256PlusPlus     { return this->engine; }
+    auto newSeed(std::uint64_t seed)            -> void
+    {
+        this->engine = XoshiroCpp::Xoshiro256PlusPlus(randomGen::seedInit(seed));
+        this->seed_ = seed;
+    };
+    [[nodiscard]] auto seed()                   const -> std::uint64_t
+    {
+        return this->seed_;
+    }
+    [[nodiscard]] auto eng()                const -> XoshiroCpp::Xoshiro256PlusPlus
+    {
+        return this->engine;
+    }
 
     // ############### E X P L I C I T   S E E D I N G ###############
     // The default constructor seeds from std::random_device, i.e. a different
@@ -88,9 +112,15 @@ public:
     // explicit at the call site.
 
     /// Reproducible stream: the same seed always yields the same sequence.
-    [[nodiscard]] static randomGen reproducible(std::uint64_t seed) { return randomGen(seed); }
+    [[nodiscard]] static randomGen reproducible(std::uint64_t seed)
+    {
+        return randomGen(seed);
+    }
     /// Non-reproducible stream seeded from the OS entropy source.
-    [[nodiscard]] static randomGen fromEntropy()                    { return randomGen(std::random_device{}()); }
+    [[nodiscard]] static randomGen fromEntropy()
+    {
+        return randomGen(std::random_device{}());
+    }
 
     /// Derive an independent, deterministic sub-stream from this generator's
     /// seed and a stream index. Same parent seed + index -> same sub-stream;
@@ -156,19 +186,28 @@ public:
     std::vector<arma::Col<_T>> createRanState(uint _gamma, uint _realizations);
 
     // ####################### M A T R I C E S #######################
-    
+
     template <typename _T>
     arma::Mat<_T> GOE(uint _x, uint _y);
     template <typename _T>
-    arma::Mat<_T> GOE(uint _x) { return GOE<_T>(_x, _x); };
+    arma::Mat<_T> GOE(uint _x)
+    {
+        return GOE<_T>(_x, _x);
+    };
     template <typename _T>
     arma::Mat<_T> GUE(uint _x, uint _y);
     template <typename _T>
-    arma::Mat<_T> GUE(uint _x) { return GUE<_T>(_x, _x); };
+    arma::Mat<_T> GUE(uint _x)
+    {
+        return GUE<_T>(_x, _x);
+    };
     template <typename _T>
     arma::Mat<_T> CUE(uint _x, uint _y);
     template <typename _T>
-    arma::Mat<_T> CUE(uint _x) { return CUE<_T>(_x, _x); };
+    arma::Mat<_T> CUE(uint _x)
+    {
+        return CUE<_T>(_x, _x);
+    };
 
     // ####################### E L E M E N T S #######################
 
@@ -386,7 +425,9 @@ inline _V randomGen::rvector(size_t _size, _T _disorder, _T _around)
 {
     _V o(_size);
     for (auto i = 0; i < _size; ++i)
+    {
         o[i] = _around + (this->random<double>() * 2.0 - 1.0) * _disorder;
+    }
     return o;
 }
 
@@ -402,7 +443,9 @@ inline COL<_T> randomGen::createRanVec(int _size, double _strength, _T _around)
 {
     COL<_T> o(_size);
     for (auto i = 0; i < _size; i++)
+    {
         o(i) = _around + (this->random<double>() * 2.0 - 1.0) * _strength;
+    }
     return o;
 }
 
@@ -418,7 +461,9 @@ inline std::vector<_T> randomGen::createRanVecStd(int _size, double _strength, _
 {
     std::vector<_T> o(_size);
     for (auto i = 0; i < _size; i++)
+    {
         o[i] = _around + (this->random<double>() * 2.0 - 1.0) * _strength;
+    }
     return o;
 }
 
@@ -437,10 +482,16 @@ inline std::vector<arma::Col<_T>> randomGen::createRanState(uint _gamma, uint _r
 
     // go through gammas
     for (int j = 0; j < _realizations; ++j)
+    {
         if (_gamma > 1)
+        {
             _HM.push_back(createRanState<_T>(_gamma));
+        }
         else
-            _HM.push_back({ 1.0 });
+        {
+            _HM.push_back({1.0});
+        }
+    }
     return _HM;
 }
 
@@ -456,7 +507,9 @@ template<typename _T>
 inline arma::Col<_T> randomGen::createRanState(uint _gamma)
 {
     if (_gamma <= 1)
+    {
         return arma::Col<_T>(1, arma::fill::eye);
+    }
     arma::Col<_T> _state = this->CUE<_T>(_gamma, _gamma) * (arma::Col<_T>(_gamma, arma::fill::eye));
     return _state;
 }
@@ -465,7 +518,9 @@ template<>
 inline arma::Col<double> randomGen::createRanState(uint _gamma)
 {
     if (_gamma <= 1)
+    {
         return arma::Col<double>(1, arma::fill::eye);
+    }
     arma::Col<double> _state = this->GOE<double>(_gamma, _gamma) * (arma::Col<double>(_gamma, arma::fill::eye));
     return _state;
 }
@@ -483,10 +538,14 @@ template <typename _T>
 inline arma::Mat<_T> randomGen::GOE(uint _x, uint _y)
 {
     arma::Mat<_T> A(_x, _y, arma::fill::zeros);
-    
+
     for(uint i = 0; i < _x; ++i)
+    {
         for(uint j = i; j < _y; ++j)
+        {
             A(i, j) = algebra::cast<_T>(this->randomNormal(0.0, 1.0));
+        }
+    }
 
     return std::sqrt(0.5) * (A + A.t());
 }
@@ -505,8 +564,12 @@ inline arma::Mat<_T> randomGen::GUE(uint _x, uint _y)
 {
     arma::Mat<_T> A(_x, _y, arma::fill::zeros);
     for(uint i = 0; i < _x; ++i)
+    {
         for(uint j = i; j < _y; ++j)
+        {
             A(i, j) = this->randomNormal(0.0, 0.5) + std::complex<double>(0, 1) * this->randomNormal(0.0, 0.5);
+        }
+    }
 
     return std::sqrt(0.5) * (A + A.t());
 }
@@ -531,13 +594,16 @@ template <typename _T>
 inline arma::Mat<_T> randomGen::CUE(uint _x, uint _y)
 {
     arma::Mat<std::complex<double>> A(_x, _y);
-    for (uint j = 0; j < _y; ++j) {
-        for (uint i = 0; i < _x; ++i) {
+    for (uint j = 0; j < _y; ++j)
+    {
+        for (uint i = 0; i < _x; ++i)
+        {
             A(i, j) = std::complex<double>(this->randomNormal(0.0, 1.0), this->randomNormal(0.0, 1.0));
         }
     }
 
-    arma::Mat<std::complex<double>> Q, R;
+    arma::Mat<std::complex<double>> Q;
+    arma::Mat<std::complex<double>> R;
     arma::qr(Q, R, A);
     return Q;
 }
@@ -546,13 +612,16 @@ template <>
 inline arma::Mat<double> randomGen::CUE(uint _x, uint _y)
 {
     arma::Mat<std::complex<double>> A(_x, _y);
-    for (uint j = 0; j < _y; ++j) {
-        for (uint i = 0; i < _x; ++i) {
+    for (uint j = 0; j < _y; ++j)
+    {
+        for (uint i = 0; i < _x; ++i)
+        {
             A(i, j) = std::complex<double>(this->randomNormal(0.0, 1.0), this->randomNormal(0.0, 1.0));
         }
     }
 
-    arma::Mat<std::complex<double>> Q, R;
+    arma::Mat<std::complex<double>> Q;
+    arma::Mat<std::complex<double>> R;
     arma::qr(Q, R, A);
     return arma::real(Q);
 }

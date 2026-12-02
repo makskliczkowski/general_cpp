@@ -56,30 +56,66 @@ template <typename Unit>
  * @param start Point in time from which the interval is calculated.
  * @param end Optional end of the interval. The current time is used if it is missing.
  */
-[[nodiscard]] inline long double t_s(clk::time_point start)                             { return durationCount<std::chrono::seconds>(NOW, start);               }
-[[nodiscard]] inline long double t_s(clk::time_point start, clk::time_point end)        { return durationCount<std::chrono::seconds>(end, start);               }
-[[nodiscard]] inline std::string TS(clk::time_point start)                              { return STRP(t_s(start), 3) + " s";                                    }
-[[nodiscard]] inline std::string TS(clk::time_point start, clk::time_point end)         { return STRP(t_s(start, end), 3) + " s";                               }
+[[nodiscard]] inline long double t_s(clk::time_point start)
+{
+    return durationCount<std::chrono::seconds>(NOW, start);
+}
+[[nodiscard]] inline long double t_s(clk::time_point start, clk::time_point end)
+{
+    return durationCount<std::chrono::seconds>(end, start);
+}
+[[nodiscard]] inline std::string TS(clk::time_point start)
+{
+    return STRP(t_s(start), 3) + " s";
+}
+[[nodiscard]] inline std::string TS(clk::time_point start, clk::time_point end)
+{
+    return STRP(t_s(start, end), 3) + " s";
+}
 
 /**
  * @brief The duration in milliseconds from a given time point.
  * @param start Point in time from which the interval is calculated.
  * @param end Optional end of the interval. The current time is used if it is missing.
  */
-[[nodiscard]] inline long double t_ms(clk::time_point start)                            { return durationCount<std::chrono::milliseconds>(NOW, start);          }
-[[nodiscard]] inline long double t_ms(clk::time_point start, clk::time_point end)       { return durationCount<std::chrono::milliseconds>(end, start);          }
-[[nodiscard]] inline std::string TMS(clk::time_point start)                             { return STRP(t_ms(start), 3) + " ms";                                  }
-[[nodiscard]] inline std::string TMS(clk::time_point start, clk::time_point end)        { return STRP(t_ms(start, end), 3) + " ms";                             }
+[[nodiscard]] inline long double t_ms(clk::time_point start)
+{
+    return durationCount<std::chrono::milliseconds>(NOW, start);
+}
+[[nodiscard]] inline long double t_ms(clk::time_point start, clk::time_point end)
+{
+    return durationCount<std::chrono::milliseconds>(end, start);
+}
+[[nodiscard]] inline std::string TMS(clk::time_point start)
+{
+    return STRP(t_ms(start), 3) + " ms";
+}
+[[nodiscard]] inline std::string TMS(clk::time_point start, clk::time_point end)
+{
+    return STRP(t_ms(start, end), 3) + " ms";
+}
 
 /**
  * @brief The duration in microseconds from a given time point.
  * @param start Point in time from which the interval is calculated.
  * @param end Optional end of the interval. The current time is used if it is missing.
  */
-[[nodiscard]] inline long double t_mus(clk::time_point start)                           { return durationCount<std::chrono::microseconds>(NOW, start);          }
-[[nodiscard]] inline long double t_mus(clk::time_point start, clk::time_point end)      { return durationCount<std::chrono::microseconds>(end, start);          }
-[[nodiscard]] inline std::string TMUS(clk::time_point start)                            { return STRP(t_mus(start), 3) + " mus";                                }
-[[nodiscard]] inline std::string TMUS(clk::time_point start, clk::time_point end)       { return STRP(t_mus(start, end), 3) + " mus";                           }
+[[nodiscard]] inline long double t_mus(clk::time_point start)
+{
+    return durationCount<std::chrono::microseconds>(NOW, start);
+}
+[[nodiscard]] inline long double t_mus(clk::time_point start, clk::time_point end)
+{
+    return durationCount<std::chrono::microseconds>(end, start);
+}
+[[nodiscard]] inline std::string TMUS(clk::time_point start)
+{
+    return STRP(t_mus(start), 3) + " mus";
+}
+[[nodiscard]] inline std::string TMUS(clk::time_point start, clk::time_point end)
+{
+    return STRP(t_mus(start, end), 3) + " mus";
+}
 
 inline constexpr auto PRETTY_TIME_FORMAT        = "%Y-%m-%d_%H:%M:%S";  // strftime format
 inline constexpr auto PRETTY_TIME_FORMAT_MS     = ".%03Id";             // printf format
@@ -109,7 +145,10 @@ public:
 
     // ########### C O N S T R C T ###########
 
-    Timer()                                     { this->reset(); };
+    Timer()
+    {
+        this->reset();
+    };
     void reset(clk::time_point _t = NOW);
 
     // ############# S E T T E R S #############
@@ -167,24 +206,35 @@ class ScopedTimer
 public:
     // report to stdout on destruction
     explicit ScopedTimer(std::string _label)
-        : _label(std::move(_label)), _start(NOW) {}
+        : _label(std::move(_label)), _start(NOW)
+    {
+    }
     // write the elapsed seconds into _sink on destruction (no printing)
     explicit ScopedTimer(long double* _sink)
-        : _sink(_sink), _start(NOW) {}
+        : _sink(_sink), _start(NOW)
+    {
+    }
 
     ScopedTimer(const ScopedTimer&)             = delete;
     ScopedTimer& operator=(const ScopedTimer&)  = delete;
 
     // elapsed seconds so far, without ending the scope
-    [[nodiscard]] long double seconds() const   { return t_s(this->_start); }
+    [[nodiscard]] long double seconds() const
+    {
+        return t_s(this->_start);
+    }
 
     ~ScopedTimer()
     {
         const long double _elapsed = t_s(this->_start);
         if (this->_sink)
+        {
             *this->_sink = _elapsed;
+        }
         else
+        {
             std::cout << this->_label << " -> time : " << _elapsed << " s" << std::endl;
+        }
     }
 
 private:
@@ -203,17 +253,20 @@ private:
 template <typename Func, typename... Args>
 inline auto timeCall(Func&& func, Args&&... args) {
     auto start = clk::now();
-    if constexpr (std::is_void_v<std::invoke_result_t<Func, Args...>>) {
+    if constexpr (std::is_void_v<std::invoke_result_t<Func, Args...>>)
+    {
         std::invoke(std::forward<Func>(func), std::forward<Args>(args)...);
         auto end = clk::now();
         return std::chrono::duration<double>(end - start).count();
-    } else {
+    }
+    else
+    {
         auto result = std::invoke(std::forward<Func>(func), std::forward<Args>(args)...);
         auto end = clk::now();
         return std::make_pair(result, std::chrono::duration<double>(end - start).count());
     }
 }
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

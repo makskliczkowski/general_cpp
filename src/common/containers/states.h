@@ -38,7 +38,9 @@ namespace States
     {
         arma::Col<double> _out(_Ns, arma::fill::zeros);
         for (auto& i : _state)
+        {
             _out(i) = 1;
+        }
         return _out;
     }
 
@@ -47,7 +49,9 @@ namespace States
     {
         arma::Row<double> _out(_Ns, arma::fill::zeros);
         for (auto& i : _state)
+        {
             _out(i) = 1;
+        }
         return _out;
     }
 
@@ -64,7 +68,9 @@ namespace States
     {
         sul::dynamic_bitset<> _out(_Ns);
         for (auto& i : _state)
+        {
             _out[_Ns - i - 1] = true;
+        }
         return _out;
     }
 
@@ -72,6 +78,6 @@ namespace States
 
 };
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

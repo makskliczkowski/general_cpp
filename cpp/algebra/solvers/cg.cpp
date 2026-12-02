@@ -16,13 +16,13 @@
 
 // #################################################################################################################################################
 
-namespace algebra 
+namespace algebra
 {
-    namespace Solvers 
+    namespace Solvers
     {
-        namespace General 
+        namespace General
         {
-            namespace CG 
+            namespace CG
             {
                 /**
                 * @brief Conjugate gradient solver for the general case.
@@ -44,9 +44,12 @@ namespace algebra
                     _T1 rs_old          = arma::cdot(r, r);
 
                     // check for convergence already
-                    if (std::abs(rs_old) < _eps) {
-                        if (_converged != nullptr)
+                    if (std::abs(rs_old) < _eps)
+                    {
+                        if(_converged != nullptr)
+                        {
                             *_converged = true;
+                        }
                         return x;
                     }
 
@@ -64,19 +67,24 @@ namespace algebra
                         _T1 rs_new          = arma::cdot(r, r);
 
                         // Check for convergence
-                        if (std::abs(rs_new) < _eps) {
-                            if (_converged != nullptr)
+                        if (std::abs(rs_new) < _eps)
+                        {
+                            if(_converged != nullptr)
+                            {
                                 *_converged = true;
+                            }
                             return x;
                         }
-                        
+
                         // update the search direction
                         p                   = r + (rs_new / rs_old) * p;
                         rs_old              = rs_new;
                     }
                     LOGINFO("Conjugate gradient solver did not converge.", LOG_TYPES::WARNING, 3);
-                    if (_converged != nullptr)
+                    if(_converged != nullptr)
+                    {
                         *_converged = false;
+                    }
                     return x;
                 }
 
@@ -94,8 +102,10 @@ namespace algebra
                 template<typename _T1>
                 arma::Col<_T1> conjugate_gradient(SOLVE_MATMUL_ARG_TYPES_PRECONDITIONER(_T1, true))
                 {
-                    if (_preconditioner == nullptr)
+                    if(_preconditioner == nullptr)
+                    {
                         return Solvers::General::CG::conjugate_gradient<_T1>(_matrixFreeMultiplication, _F, _x0, _eps, _max_iter, _converged, _reg);
+                    }
 
                     // set the initial values for the solver
                     arma::Col<_T1> x    = (_x0 == nullptr) ? arma::Col<_T1>(_F.n_elem, arma::fill::zeros) : *_x0;
@@ -106,7 +116,7 @@ namespace algebra
 
                     _T1 rs_old          = arma::cdot(r, z);                                                 // the initial norm of the residual
                     // _T1 initial_rs       = std::abs(rs_old);                                             // For relative tolerance check
-                    
+
                     // iterate until convergence
                     for (size_t i = 0; i < _max_iter; ++i)
                     {
@@ -116,20 +126,26 @@ namespace algebra
                         r                       -= alpha * Ap;
 
                         // Check for convergence
-                        if (std::abs(arma::cdot(r, r)) < _eps) {
-                            if (_converged != nullptr)
+                        if (std::abs(arma::cdot(r, r)) < _eps)
+                        {
+                            if(_converged != nullptr)
+                            {
                                 *_converged = true;
+                            }
                             return x;
                         }
-                        z                       = _preconditioner->apply(r);                                // update the preconditioner
+                        // update the preconditioner
+                        z                       = _preconditioner->apply(r);
                         _T1 rs_new              = arma::cdot(r, z);
                         p                       = z + (rs_new / rs_old) * p;
                         rs_old                  = rs_new;
                     }
 
                     LOGINFO("Conjugate gradient solver did not converge.", LOG_TYPES::WARNING, 3);
-                    if (_converged != nullptr)
+                    if(_converged != nullptr)
+                    {
                         *_converged = false;
+                    }
                     return x;
                 }
 
@@ -141,7 +157,7 @@ namespace algebra
                 // with preconditioner
                 template arma::Col<double> conjugate_gradient(SOLVE_MATMUL_ARG_TYPES_PRECONDITIONER(double, true));
                 template arma::Col<std::complex<double>> conjugate_gradient(SOLVE_MATMUL_ARG_TYPES_PRECONDITIONER(std::complex<double>, true));
-            
+
                 // #################################################################################################################################################
 
             };
@@ -154,14 +170,18 @@ namespace algebra
                 void ConjugateGradient_s<_T, _symmetric>::init(const arma::Col<_T>& _F, arma::Col<_T>* _x0)
                 {
                     this->converged_ = false;
-                    if (this->N_ != _F.n_elem)
+                    if(this->N_ != _F.n_elem)
+                    {
                         this->N_ = _F.n_elem;
+                    }
 
                     this->x_        = (_x0 == nullptr) ? arma::Col<_T>(_F.n_elem, arma::fill::zeros) : *_x0;
                     this->r         = _F;
-                    if (_x0 != nullptr)
+                    if(_x0 != nullptr)
+                    {
                         this->r -= this->matVecFun_(this->x_, this->reg_);
-                    
+                    }
+
                     // check the preconditioner
                     if (this->precond_ != nullptr)
                     {
@@ -174,10 +194,12 @@ namespace algebra
                         this->rs_old    = arma::cdot(this->r, this->r);
                         this->p         = this->r;
                     }
-                    
+
                     // check the convergence
-                    if (std::abs(this->rs_old) < this->eps_)
+                    if(std::abs(this->rs_old) < this->eps_)
+                    {
                         this->converged_ = true;
+                    }
                 }
 
                 // ----------------------------------------------------------------------------------------------------------------------------------------
@@ -185,9 +207,11 @@ namespace algebra
                 template <typename _T, bool _symmetric>
                 void ConjugateGradient_s<_T, _symmetric>::solve(const arma::Col<_T>& _F, arma::Col<_T>* _x0, Precond<_T, _symmetric>* _precond)
                 {
-                    if (!this->matVecFun_)
+                    if(!this->matVecFun_)
+                    {
                         throw std::runtime_error("Conjugate gradient solver: matrix-vector multiplication function is not set.");
-                    
+                    }
+
                     if (_precond != nullptr)
                     {
                         this->precond_          = _precond;
@@ -198,8 +222,10 @@ namespace algebra
                     this->init(_F, _x0);
 
                     // check the convergence
-                    if (this->converged_)
+                    if(this->converged_)
+                    {
                         return;
+                    }
 
                     // iterate until convergence
                     for (size_t i = 0; i < this->max_iter_; ++i)
@@ -210,7 +236,8 @@ namespace algebra
                         this->r                 -= alpha * this->Ap;
                         _T rs_new               = arma::cdot(r, r);
                         // Check for convergence
-                        if (std::abs(rs_new) < this->eps_) {
+                        if (std::abs(rs_new) < this->eps_)
+                        {
                             this->converged_ = true;
                             return;
                         }
@@ -222,7 +249,9 @@ namespace algebra
                             this->p                 = this->z + (rs_new / this->rs_old) * this->p;
                         }
                         else
+                        {
                             this->p                 = this->r + (rs_new / this->rs_old) * this->p;
+                        }
                         this->rs_old            = rs_new;
                     }
                     // check the convergence

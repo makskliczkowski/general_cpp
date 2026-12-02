@@ -29,7 +29,7 @@ Honeycomb::Honeycomb(int Lx, int Ly, int Lz, int dim, int _BC)
     switch (this->dim)
     {
     case 1:
-        this->Ly            = 1; 
+        this->Ly            = 1;
         this->Lz            = 1;
         this->nnForward     = { 0 };
         this->nnnForward    = { 0 };
@@ -61,7 +61,7 @@ Honeycomb::Honeycomb(int Lx, int Ly, int Lz, int dim, int _BC)
 
     this->kVec  = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
     this->rVec  = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
-    
+
     //! make vectors
     this->calculate_kVec();
     this->calculate_rVec();
@@ -110,12 +110,15 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
 {
     auto _bcfun = [](int _i, int _L, bool _pbc) -> int
     {
-        if (_pbc)
+        if(_pbc)
+        {
             return modEUC<int>(_i, _L);
+        }
         else
+        {
             return (_i >= _L) ? -1 : ((_i < 0) ? -1 : _i);
+        }
     };
-
 
     switch (this->dim)
     {
@@ -134,7 +137,8 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
         break;
     case 2:
         {
-            this->nn = v_2d<int>(this->Ns, v_1d<int>(3, 0)); // z, y, x
+            // z, y, x
+            this->nn = v_2d<int>(this->Ns, v_1d<int>(3, 0));
             this->nnF = v_2d<int>(this->Ns, v_1d<int>(3, 0));
             for (int i = 0; i < this->Ns; ++i)
             {
@@ -146,26 +150,34 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
                 int X   = n % this->Lx;
                 int Y   = n / this->Lx;
                 const bool _even = (r == 0);
-                
+
                 // z bond
                 {
                     int Yprime      = _even ? _bcfun(Y - 1, this->Ly, pbcy) : _bcfun(Y + 1, this->Ly, pbcy);
 
-                    if (Yprime == -1)
+                    if(Yprime == -1)
+                    {
                         this->nn[i][0] = -1;
+                    }
                     else
+                    {
                         this->nn[i][0]  = (Yprime * this->Lx + X) * 2 + ((r == 0));
-                    
+                    }
+
                     this->nnF[i][0] = !_even ? this->nn[i][0] : -1;
                 }
                 // y bond - when i % 2 == 1 - we go right and when i % 2 == 0 we go left
                 {
                     int Xprime      = _even ? _bcfun(X - 1, this->Lx, pbcx) : _bcfun(X + 1, this->Lx, pbcx);
 
-                    if (Xprime == -1)
+                    if(Xprime == -1)
+                    {
                         this->nn[i][1]  = -1;
-                    else 
+                    }
+                    else
+                    {
                         this->nn[i][1]  = (Y * this->Lx + Xprime) * 2 + ((r == 0));
+                    }
 
                     this->nnF[i][1] = !_even ? this->nn[i][1] : -1;
                 }
@@ -175,7 +187,7 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
                     this->nnF[i][2] = _even ? this->nn[i][2] : -1;
                 }
             }
-        }   
+        }
         break;
     case 3:
         // in addition we have the z direction
@@ -189,7 +201,7 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
             int X   = n % this->Lx;
             int Y   = n / this->Lx;
             int Z   = n / (this->Lx * this->Ly);
-            
+
             // z bond
             {
                 int Yprime      = (r == 0) ? _bcfun(Y - 1, this->Ly, pbcy) : _bcfun(Y + 1, this->Ly, pbcy);
@@ -204,8 +216,8 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
             {
                 this->nn[i][2]  = (r == 0) ? i + 1 : i - 1;
             }
-            
-            // z top 
+
+            // z top
             {
                 int Zprime      = _bcfun(Z + 1, this->Lz, pbcz);
                 this->nn[i][3]  = _bcfun(Zprime * this->Lx * this->Ly + Y * this->Lx + X, this->Ns, true);
@@ -221,7 +233,7 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
     default:
         break;
     }
-    stoutd(this->nn);    
+    stoutd(this->nn);
 }
 
 // ####################################################################################################
@@ -234,16 +246,21 @@ void Honeycomb::calculate_coordinates()
     const int LxLy = Lx * Ly;
     this->coord = v_2d<int>(this->Ns, v_1d<int>(3, 0));
     // we must categorize elements by pairs
-    for (uint i = 0; i < Ns; i++) {
+    for (uint i = 0; i < Ns; i++)
+    {
         this->coord[i][0] = (int(1.0 * i / 2.0)) % Lx;                      // x axis coordinate
         this->coord[i][1] = (int(1.0 * i / (2.0 * Lx))) % Ly;               // y axis coordinate
-        this->coord[i][2] = (int(1.0 * i / (LxLy))) % Lz;                   // z axis coordinate            
+        this->coord[i][2] = (int(1.0 * i / (LxLy))) % Lz;                   // z axis coordinate
 
         // we calculate the big Y that is enumerated normally accordingly and then calculate the small y which is twice bigger or twice bigger + 1
-        if (i % 2 == 0)
+        if(i % 2 == 0)
+        {
             this->coord[i][1] = this->coord[i][1] * 2;
+        }
         else
+        {
             this->coord[i][1] = this->coord[i][1] * 2 + 1;
+        }
 
         //stout << VEQ(i) << "->(" << this->coordinates[i][0] << "," << this->coordinates[i][1] << "," << this->coordinates[i][2] << ")\n";
     }
@@ -264,11 +281,14 @@ void Honeycomb::calculate_kVec()
     const arma::vec b2 = { -1. / sqrt(3), 1. / 3., 0 };
     const arma::vec b3 = { 0, 0, 1 };
 
-    for (int qx = 0; qx < Lx; qx++) {
+    for (int qx = 0; qx < Lx; qx++)
+    {
         double kx = -PI + two_pi_over_Lx * qx;
-        for (int qy = 0; qy < Ly; qy++) {
+        for (int qy = 0; qy < Ly; qy++)
+        {
             double ky = -PI + two_pi_over_Ly * qy;
-            for (int qz = 0; qz < Lz; qz++) {
+            for (int qz = 0; qz < Lz; qz++)
+            {
                 double kz = -PI + two_pi_over_Lz * qz;
                 uint iter = qz * (Lx * Ly) + qy * Lx + qx;
                 this->kVec.row(iter) = (kx * b1 + ky * b2 + kz * b3).st();
@@ -330,8 +350,10 @@ v_2d<uint> Honeycomb::get_plaquettes() const
 v_2d<uint> Honeycomb::get_plaquettes(bool open_bc) const
 {
     v_2d<uint> _plaquettes;
-    if (this->dim < 2)
+    if(this->dim < 2)
+    {
         return _plaquettes;
+    }
 
     for (int _z = 0; _z < this->Lz; ++_z)
     {
@@ -340,8 +362,10 @@ v_2d<uint> Honeycomb::get_plaquettes(bool open_bc) const
             for (int _x = 0; _x < this->Lx; ++_x)
             {
                 const auto _ring = this->get_flux_sites(_x, _y, _z);
-                if (_ring.empty())
+                if(_ring.empty())
+                {
                     continue;
+                }
 
                 if (open_bc)
                 {
@@ -359,8 +383,10 @@ v_2d<uint> Honeycomb::get_plaquettes(bool open_bc) const
                         }
                         _wraps = _wraps || (_hi - _lo > 1);
                     }
-                    if (_wraps)
+                    if(_wraps)
+                    {
                         continue;
+                    }
                 }
                 _plaquettes.push_back(_ring);
             }

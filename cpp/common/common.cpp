@@ -33,19 +33,25 @@ std::ostream& operator<< (std::ostream& out, const cpx v)
 {
     auto prec   = 1e-4;
     auto phase  = std::arg(v) / PI;
-    while (phase < 0) 
+    while (phase < 0)
+    {
         phase += 2.0;
-    
+    }
+
     std::string absolute    = "+" + STRP(std::abs(v), 2);
     std::string phase_str   = "";
 
-    if (valueEqualsPrecision(phase, 0.0, prec) || valueEqualsPrecision(phase, 2.0, prec)) {
+    if (valueEqualsPrecision(phase, 0.0, prec) || valueEqualsPrecision(phase, 2.0, prec))
+    {
         phase_str = "";
-    } else if (valueEqualsPrecision(phase, 1.0, prec)) {
+    }
+    else if (valueEqualsPrecision(phase, 1.0, prec))
+    {
         absolute    = "-" + STRP(std::abs(v), 2);
         phase_str   = "";
     }
-    else {
+    else
+    {
         phase_str = "*exp(" + STRP(phase, 2) + "*pi*i)";
     }
     out << absolute + phase_str;
@@ -65,7 +71,9 @@ void pBar::update(double newProgress)
 {
     currentProgress += newProgress;
     if (currentProgress <= neededProgress)
+    {
         amountOfFiller = (int)((currentProgress / neededProgress) * (double)pBarLength);
+    }
 }
 
 /**
@@ -76,11 +84,16 @@ void pBar::print()
     currUpdateVal   %= pBarUpdater.size();
     std::cout       << "\r";                                                                    // Bring cursor to start of line
     std::cout       << firstPartOfpBar;                                                         // Print out first part of pBar
-    for (int a = 0; a < amountOfFiller; a++) {                                                  // Print out current progress
-        std::cout   << pBarFiller;                                                              // By filling the output
+    // Print out current progress
+    for (int a = 0; a < amountOfFiller; a++)
+    {
+        // By filling the output
+        std::cout   << pBarFiller;
     }
     std::cout       << pBarUpdater[currUpdateVal];
-    for (int b = 0; b < pBarLength - amountOfFiller; b++) {                                     // Print out spaces
+    // Print out spaces
+    for (int b = 0; b < pBarLength - amountOfFiller; b++)
+    {
         std::cout   << " ";
     }
     std::cout       << lastPartOfpBar;                                                          // Print out last part of progress bar
@@ -104,7 +117,6 @@ void pBar::printWithTime(std::string message)
     this->update(percentage);
 }
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
-
+// --------------------------------------------------------------------------

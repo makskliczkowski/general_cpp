@@ -34,7 +34,7 @@ class Diagonalizer
 public:
     template <template <class _TM = _T> class _MatType, HasMatrixType _Concept = _MatType<_T>>
     static void diagS(arma::vec& eigVal_, arma::Mat<_T>& eigVec_, const _MatType<_T>& _mat, bool _verbose = false);
-    
+
     template <template <class _TM = _T> class _MatType, HasMatrixType _Concept = _MatType<_T>>
     static void diagS(arma::vec& eigVal_, const _MatType<_T>& _mat, bool _verbose = false);
 
@@ -51,8 +51,10 @@ protected:
         auto memory             =   _mat.n_rows * _mat.n_cols * sizeof(_T);
         const char* method      =   (memory > 120 * 1e9) ? "std" : "dc";
         std::string memoryStr   =   "DIMENSION= " + STRP(memory * 1e-6, 5) + "mb";
-        if (_verbose)
+        if(_verbose)
+        {
             LOGINFO(memoryStr, LOG_TYPES::TRACE, 3);
+        }
         return std::make_tuple(method, memory);
     }
 };
@@ -65,39 +67,47 @@ protected:
 template <typename _T>
 template <template <class _TM = _T> class _MatType, HasMatrixType _Concept>
 inline void Diagonalizer<_T>::diagS(arma::vec& eigVal_, arma::Mat<_T>& eigVec_, const _MatType<_T>& _mat, bool _verbose)
-{   
-    if (_verbose)
+{
+    if(_verbose)
+    {
         LOGINFO("Using Standard Diagonalization", LOG_TYPES::TRACE, 4);
+    }
     auto [method, memory] = Diagonalizer<_T>::decideMethod(_mat, _verbose);
     BEGIN_CATCH_HANDLER
     {
         arma::eig_sym(eigVal_, eigVec_, arma::Mat<_T>(_mat), method);
     }
     END_CATCH_HANDLER("Memory exceeded. " + STRP(memory * 1e-6, 6), ;);
-    if (_verbose)
+    if(_verbose)
+    {
         LOGINFO("Finished Standard Diagonalization", LOG_TYPES::TRACE, 4);
+    }
 }
 
 // ######################################################################################################################
 
 /*
-* @brief General procedure to diagonalize the matrix using eig_sym from the Armadillo library. 
+* @brief General procedure to diagonalize the matrix using eig_sym from the Armadillo library.
 * Without the eigenvectors.
 */
 template <typename _T>
 template <template <class _TM = _T> class _MatType, HasMatrixType _Concept>
 inline void Diagonalizer<_T>::diagS(arma::vec& eigVal_, const _MatType<_T>& _mat, bool _verbose)
-{   
-    if (_verbose)
+{
+    if(_verbose)
+    {
         LOGINFO("Using Standard Diagonalization", LOG_TYPES::TRACE, 4);
+    }
     auto [method, memory] = Diagonalizer<_T>::decideMethod(_mat, _verbose);
     BEGIN_CATCH_HANDLER
     {
         arma::eig_sym(eigVal_, arma::Mat<_T>(_mat));
     }
     END_CATCH_HANDLER("Memory exceeded. " + STRP(memory * 1e-6, 6), ;);
-    if (_verbose)
+    if(_verbose)
+    {
         LOGINFO("Finished Standard Diagonalization", LOG_TYPES::TRACE, 4);
+    }
 }
 
 // ################################################### G E N E R A L ###################################################
@@ -122,7 +132,7 @@ inline arma::Mat<_T> Diagonalizer<_T>::changeBase(const arma::Mat<_T>& U, const 
 
 /*
 * @brief A class that introduces the Krylov basis {x, Ax, ..., A^{j-1}x}. The eigenvectors converge to the director of the
-* eigenvector with the greates eigenvalue. Therefore, to ensure orthonormalization, one uses the Gram-Schmidt 
+* eigenvector with the greates eigenvalue. Therefore, to ensure orthonormalization, one uses the Gram-Schmidt
 * orthogonalization.
 * Suppose that {q_1, ..., q_i} is the orthonormal basis for K^i(x), i <= j. We construct q_{j+1} by orthogonalizing A^j x
 * against q_1, ..., q_j -> making the Arnoldi basis (and in case of Hermitan - the Lanczos basis).
@@ -149,7 +159,7 @@ public:
 
     // ______________ W I T H O U T  V E C T O R S ______________
     template <template <class _TM = _T> class _MatType, class _TM, HasMatrixType _Concept = _MatType<_TM>>
-    static void diagS(  
+    static void diagS(
                         arma::vec&              _eigVal,
                         arma::Mat<_T>&          _eigVec,
                         const _MatType<_TM>&        _M,
@@ -160,7 +170,7 @@ public:
 
     // _________________ R A N D O M   S T A R T ________________
     template <template <class _TM = _T> class _MatType, class _TM, HasMatrixType _Concept = _MatType<_TM>>
-    static void diagS(  
+    static void diagS(
                         arma::vec&              _eigVal,
                         arma::Mat<_T>&          _eigVec,
                         const _MatType<_TM>&        _M,
@@ -170,7 +180,7 @@ public:
 
     // ______ R A N D O M   S T A R T   W   V E C T O R S _______
     template <template <class _TM = _T> class _MatType, class _TM, HasMatrixType _Concept = _MatType<_TM>>
-    static void diagS(  
+    static void diagS(
                         arma::vec&              _eigVal,
                         arma::Mat<_T>&          _eigVec,
                         const _MatType<_TM>&    _M,
@@ -181,14 +191,14 @@ public:
                     );
 
     // ______ R A N D O M   S T A R T   W   V E C T O R S _______
-    static arma::Col<_T> trueState( const arma::Mat<_T>& _eigenVectors, 
+    static arma::Col<_T> trueState( const arma::Mat<_T>& _eigenVectors,
                                     const arma::Mat<_T>& _krylovVectors,
                                     uint _state = 0);
-    static arma::Col<_T> trueState( const arma::Col<_T>& _eigenVector, 
+    static arma::Col<_T> trueState( const arma::Col<_T>& _eigenVector,
                                     const arma::Mat<_T>& _krylovVectors);
 
     // --------- R E O R T H O N O R M A L I Z A T I O N --------
-    template <class _TC> 
+    template <class _TC>
     static void reorthogonalize(arma::Col<_T>& v, const _TC& _krylovVec, double _tol = 1e-10);
 
 };
@@ -199,9 +209,9 @@ public:
 /**
 * @brief Reorthogonalizes a vector with respect to a set of Krylov vectors.
 *
-* This function reorthogonalizes the input vector `v` with respect to the 
-* columns of the matrix `_krylovVec` using the Lanczos method. If the dot 
-* product of `v` with any column of `_krylovVec` exceeds the tolerance `_tol`, 
+* This function reorthogonalizes the input vector `v` with respect to the
+* columns of the matrix `_krylovVec` using the Lanczos method. If the dot
+* product of `v` with any column of `_krylovVec` exceeds the tolerance `_tol`,
 * the component of `v` in the direction of that column is subtracted from `v`.
 * Finally, the vector `v` is normalized.
 *
@@ -219,8 +229,10 @@ inline void LanczosMethod<_T>::reorthogonalize(arma::Col<_T>& v, const _TC& _kry
     for (auto i = 0; i < N_Krylov; ++i)
     {
         _T dotProduct = arma::cdot(_krylovVec.col(i), v);
-        if (std::abs(dotProduct) > _tol)
+        if(std::abs(dotProduct) > _tol)
+        {
             v -= dotProduct * _krylovVec.col(i);
+        }
     }
     // normalize the vector
     v = arma::normalise(v);
@@ -234,17 +246,17 @@ inline void LanczosMethod<_T>::reorthogonalize(arma::Col<_T>& v, const _TC& _kry
 * @param _eigVec - eigenvectors to be saved
 * @param _M - matrix to be diagonalized with a Lanczos' method
 * @param N_Krylov - number of the Krylov vectors (or vectors in the Lanczos' basis)
-* @param _psi0 - starting vector 
+* @param _psi0 - starting vector
 * @param _psiMat - matrix of coefficients constructed from the Krylov space
 * @param _krylovVec - save the Krylov vectors here
 */
 template<class _T>
 template <template <class> class _MatType, class _TM, HasMatrixType _Concept>
 inline void LanczosMethod<_T>::diagS(
-                                        arma::vec&              _eigVal, 
-                                        arma::Mat<_T>&          _eigVec, 
+                                        arma::vec&              _eigVal,
+                                        arma::Mat<_T>&          _eigVec,
                                         const _MatType<_TM>&    _M,
-                                        size_t                  N_Krylov, 
+                                        size_t                  N_Krylov,
                                         arma::Col<_T>&          _psi0,
                                         arma::Mat<_T>&          _psiMat,
                                         arma::Mat<_T>&          _krylovVec,
@@ -253,10 +265,14 @@ inline void LanczosMethod<_T>::diagS(
 {
     LOGINFO("Starting Lanczos' Diagonalization", LOG_TYPES::TRACE, 3);
     // check the number of states constraint
-    if (N_Krylov < 2 || N_Krylov > _M.n_rows)
+    if(N_Krylov < 2 || N_Krylov > _M.n_rows)
+    {
         throw std::runtime_error("Cannot create such small Krylov space, it does not make sense...");
-    if (_M.n_cols != _M.n_rows)
+    }
+    if(_M.n_cols != _M.n_rows)
+    {
         throw std::runtime_error("The matrix is not square...");
+    }
 
     // set Krylov subspace - Q vectors constructing Lanczos basis.
     _krylovVec.zeros(_M.n_rows, N_Krylov);
@@ -279,10 +295,13 @@ inline void LanczosMethod<_T>::diagS(
     _psiMat(0, 0)               = ai;
     _psiMat(0, 1)               = bip1;
 
-    if (bip1 == 0.0) {
+    if (bip1 == 0.0)
+    {
         LOGINFO("Early termination in Lanczos due to zero bip1", LOG_TYPES::TRACE, 1);
         return;
-    } else if (std::abs(bip1) < 1e-12) {
+    }
+    else if (std::abs(bip1) < 1e-12)
+    {
         LOGINFO("Small bip1 detected; applying regularization.", LOG_TYPES::DEBUG, 1);
         bip1 = 1e-12;
     }
@@ -291,7 +310,7 @@ inline void LanczosMethod<_T>::diagS(
     {
         // create new i'th vector (q := r/beta_{i-1})
         carryVec0           = carryVec1 / bip1;
-        
+
         // reorthogonalize
         LanczosMethod<_T>::reorthogonalize(carryVec0, _krylovVec.cols(0, i - 1), _tol);
 
@@ -306,10 +325,13 @@ inline void LanczosMethod<_T>::diagS(
         // new carry
         carryVec1           = carryVec1 - (ai * carryVec0) - (bi * _psi0);
         bip1                = (_T)arma::norm(carryVec1);
-        if (bip1 == 0.0) {
+        if (bip1 == 0.0)
+        {
             LOGINFO("Early termination in Lanczos due to zero bip1", LOG_TYPES::TRACE, 1);
             // break;
-        } else if (std::abs(bip1) < 1e-16) {
+        }
+        else if (std::abs(bip1) < 1e-16)
+        {
             LOGINFO("Small bip1 detected; applying regularization.", LOG_TYPES::DEBUG, 1);
             bip1 = 1e-16;
         }
@@ -334,7 +356,8 @@ inline void LanczosMethod<_T>::diagS(
     // last reorthogonalization
     // LanczosMethod<_T>::reorthogonalize(carryVec1, _krylovVec.cols(0, N_Krylov - 1), 1e-16);
 
-    if (!arma::approx_equal(_psiMat, _psiMat.t(), "absdiff", 1e-12)) {
+    if (!arma::approx_equal(_psiMat, _psiMat.t(), "absdiff", 1e-12))
+    {
         LOGINFO("Matrix is not symmetric; check orthogonalization.", LOG_TYPES::ERROR, 1);
     }
 
@@ -356,18 +379,20 @@ inline void LanczosMethod<_T>::diagS(
 template<class _T>
 template <template <class> class _MatType, class _TM, HasMatrixType _Concept>
 inline void LanczosMethod<_T>::diagS(
-                                        arma::vec&              _eigVal, 
-                                        arma::Mat<_T>&          _eigVec, 
+                                        arma::vec&              _eigVal,
+                                        arma::Mat<_T>&          _eigVec,
                                         const _MatType<_TM>&    _M,
-                                        size_t                  N_Krylov, 
+                                        size_t                  N_Krylov,
                                         arma::Col<_T>&          _psi0,
                                         arma::Mat<_T>&          _psiMat
                                     )
 {
     LOGINFO("Starting Lanczos' Diagonalization", LOG_TYPES::TRACE, 3);
     // check the number of states constraint
-    if (N_Krylov < 2)
+    if(N_Krylov < 2)
+    {
         throw std::runtime_error("Cannot create such small Krylov space, it does not make sense...");
+    }
 
     _psiMat.zeros(N_Krylov, N_Krylov);
 
@@ -385,10 +410,13 @@ inline void LanczosMethod<_T>::diagS(
     _psiMat(0, 0)               = ai;
     _psiMat(0, 1)               = bip1;
 
-    if (bip1 == 0.0) {
+    if (bip1 == 0.0)
+    {
         LOGINFO("Early termination in Lanczos due to zero bip1", LOG_TYPES::TRACE, 1);
         return;
-    } else if (std::abs(bip1) < 1e-12) {
+    }
+    else if (std::abs(bip1) < 1e-12)
+    {
         LOGINFO("Small bip1 detected; applying regularization.", LOG_TYPES::DEBUG, 1);
         bip1 = 1e-12;
     }
@@ -398,7 +426,7 @@ inline void LanczosMethod<_T>::diagS(
     {
         // create new i'th vector
         carryVec0           = carryVec1 / bip1;
-        
+
         // put on the matrix again
         carryVec1           = _M * carryVec0;
         ai                  = arma::cdot(carryVec0, carryVec1);
@@ -407,10 +435,13 @@ inline void LanczosMethod<_T>::diagS(
         // new carry
         carryVec1           = carryVec1 - (ai * carryVec0) - (bi * _psi0);
         bip1                = (_T)arma::norm(carryVec1);
-        if (bip1 == 0.0) {
+        if (bip1 == 0.0)
+        {
             LOGINFO("Early termination in Lanczos due to zero bip1", LOG_TYPES::TRACE, 1);
             break;
-        } else if (std::abs(bip1) < 1e-12) {
+        }
+        else if (std::abs(bip1) < 1e-12)
+        {
             LOGINFO("Small bip1 detected; applying regularization.", LOG_TYPES::DEBUG, 1);
             bip1 = 1e-12;
         }
@@ -428,7 +459,8 @@ inline void LanczosMethod<_T>::diagS(
     _psiMat(N_Krylov - 1, N_Krylov - 2)         = bip1;
     _psiMat(N_Krylov - 1, N_Krylov - 1)         = ai;
 
-    if (!arma::approx_equal(_psiMat, _psiMat.t(), "absdiff", 1e-12)) {
+    if (!arma::approx_equal(_psiMat, _psiMat.t(), "absdiff", 1e-12))
+    {
         LOGINFO("Matrix is not symmetric; check orthogonalization.", LOG_TYPES::ERROR, 1);
     }
 
@@ -504,11 +536,12 @@ inline void LanczosMethod<_T>::diagS(
 template<typename _T>
 inline arma::Col<_T> LanczosMethod<_T>::trueState(const arma::Mat<_T>& _eigenVectors, const arma::Mat<_T>& _krylovVectors, uint _state)
 {
-    if (_state >= _eigenVectors.n_cols || _krylovVectors.n_cols != _eigenVectors.n_cols)
+    if(_state >= _eigenVectors.n_cols || _krylovVectors.n_cols != _eigenVectors.n_cols)
+    {
         throw std::runtime_error("Bounds for the number of Lanczos states are not satisfied: " + std::to_string(_state) +
             " is out of bounds for " + VEQ(_eigenVectors.n_cols));
+    }
 
-    
     const arma::Col<_T> ritzVector = arma::normalise(_eigenVectors.col(_state));
     return _krylovVectors * ritzVector;
 
@@ -518,7 +551,7 @@ inline arma::Col<_T> LanczosMethod<_T>::trueState(const arma::Mat<_T>& _eigenVec
     //  stateOut += ritzVector(j) * _krylovVectors.col(j) / arma::norm(_krylovVectors.col(j));
     // }
 
-    // // norm of the state 
+    // // norm of the state
     // stateOut = stateOut / arma::norm(stateOut);
     // return stateOut;
 }
@@ -528,8 +561,10 @@ inline arma::Col<_T> LanczosMethod<_T>::trueState(const arma::Mat<_T>& _eigenVec
 template <typename _T>
 inline arma::Col<_T> LanczosMethod<_T>::trueState(const arma::Col<_T>& _eigenVector, const arma::Mat<_T>& _krylovVectors)
 {
-    if (_krylovVectors.n_cols != _eigenVector.n_rows)
+    if(_krylovVectors.n_cols != _eigenVector.n_rows)
+    {
         throw std::runtime_error("Dimension mismatch: Krylov matrix columns must match eigenvector size.");
+    }
     return _krylovVectors * _eigenVector;
 }
 

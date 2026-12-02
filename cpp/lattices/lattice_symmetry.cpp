@@ -23,8 +23,10 @@ namespace LatticeSym
 
     std::vector<Perm> translation_perms(std::size_t Lx, std::size_t Ly, std::size_t sites_per_cell)
     {
-        if (Lx == 0 || Ly == 0 || sites_per_cell == 0)
+        if(Lx == 0 || Ly == 0 || sites_per_cell == 0)
+        {
             throw std::invalid_argument("Translation table requires positive extents and sites per cell.");
+        }
 
         const std::size_t Ns    = Lx * Ly * sites_per_cell;
         std::vector<Perm> perms;
@@ -53,10 +55,14 @@ namespace LatticeSym
 
     PhasedTranslation phased_translation(std::size_t Lx, std::size_t Ly, std::size_t Lz, std::size_t sites_per_cell, std::size_t axis, double flux)
     {
-        if (Lx == 0 || Ly == 0 || Lz == 0 || sites_per_cell == 0)
+        if(Lx == 0 || Ly == 0 || Lz == 0 || sites_per_cell == 0)
+        {
             throw std::invalid_argument("Phased translation requires positive extents and sites per cell.");
-        if (axis > 2)
+        }
+        if(axis > 2)
+        {
             throw std::invalid_argument("Phased translation axis must be 0, 1 or 2.");
+        }
 
         const std::size_t L[3]  = { Lx, Ly, Lz };
         const std::size_t Ns    = Lx * Ly * Lz * sites_per_cell;
@@ -72,8 +78,10 @@ namespace LatticeSym
             const auto sub  = site % sites_per_cell;
             std::size_t c[3] = { cell % Lx, (cell / Lx) % Ly, cell / (Lx * Ly) };
 
-            if (c[axis] == L[axis] - 1)
+            if(c[axis] == L[axis] - 1)
+            {
                 translation.phase[site] = wrap_phase;
+            }
             c[axis]                 = (c[axis] + 1) % L[axis];
             translation.perm[site]  = static_cast<uint32_t>(((c[2] * Ly + c[1]) * Lx + c[0]) * sites_per_cell + sub);
         }
@@ -84,20 +92,26 @@ namespace LatticeSym
 
     std::vector<Perm> point_group_perms_square(std::size_t Lx, std::size_t Ly)
     {
-        if (Lx == 0 || Ly == 0)
+        if(Lx == 0 || Ly == 0)
+        {
             throw std::invalid_argument("Point group table requires positive extents.");
+        }
 
         const std::size_t Ns    = Lx * Ly;
         std::vector<Perm> ops;
 
         Perm identity(Ns);
-        for (std::size_t site = 0; site < Ns; ++site)
+        for(std::size_t site = 0; site < Ns; ++site)
+        {
             identity[site]  = static_cast<uint32_t>(site);
+        }
         ops.push_back(std::move(identity));
 
         // D4 exists only for the square aspect ratio.
-        if (Lx != Ly)
+        if(Lx != Ly)
+        {
             return ops;
+        }
 
         const std::size_t L     = Lx;
         const auto site_at      = [L](std::size_t x, std::size_t y) { return (y % L) * L + (x % L); };
@@ -135,8 +149,10 @@ namespace LatticeSym
         auto trans  = translation_perms(Lx, Ly, sites_per_cell);
 
         // Point-group composition is implemented for Bravais square cells only.
-        if (!full_point_group || sites_per_cell > 1)
+        if(!full_point_group || sites_per_cell > 1)
+        {
             return trans;
+        }
 
         const auto point    = point_group_perms_square(Lx, Ly);
 
@@ -150,11 +166,15 @@ namespace LatticeSym
             {
                 // c = t o p: point-group element first, then the translation.
                 Perm c(p.size());
-                for (std::size_t site = 0; site < p.size(); ++site)
+                for(std::size_t site = 0; site < p.size(); ++site)
+                {
                     c[site] = t[p[site]];
+                }
 
-                if (!seen.emplace(c, true).second)
+                if(!seen.emplace(c, true).second)
+                {
                     continue;
+                }
                 combined.push_back(std::move(c));
             }
         }
@@ -166,8 +186,10 @@ namespace LatticeSym
     std::vector<std::vector<uint32_t>> cayley_table(const std::vector<Perm>& perms)
     {
         const std::size_t n = perms.size();
-        if (n == 0)
+        if(n == 0)
+        {
             return {};
+        }
         const std::size_t Ns    = perms.front().size();
 
         // Inverse permutations: inv[perm[s]] = s.
@@ -175,8 +197,10 @@ namespace LatticeSym
         std::map<Perm, std::size_t> index_of;
         for (std::size_t i = 0; i < n; ++i)
         {
-            for (std::size_t site = 0; site < Ns; ++site)
+            for(std::size_t site = 0; site < Ns; ++site)
+            {
                 inverses[i][perms[i][site]] = static_cast<uint32_t>(site);
+            }
             index_of.emplace(perms[i], i);
         }
 
@@ -187,12 +211,16 @@ namespace LatticeSym
             for (std::size_t j = 0; j < n; ++j)
             {
                 // composed = g_i^{-1} o g_j (destination arrays compose right to left).
-                for (std::size_t site = 0; site < Ns; ++site)
+                for(std::size_t site = 0; site < Ns; ++site)
+                {
                     composed[site]  = inverses[i][perms[j][site]];
+                }
 
                 const auto found    = index_of.find(composed);
-                if (found == index_of.end())
+                if(found == index_of.end())
+                {
                     throw std::invalid_argument("Cayley table input is not closed under composition.");
+                }
                 cayley[i][j]        = static_cast<uint32_t>(found->second);
             }
         }

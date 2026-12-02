@@ -29,10 +29,14 @@ namespace lattices::kspace
             const auto last  = name.find_last_not_of(" \t");
             name = first == std::string::npos ? std::string() : name.substr(first, last - first + 1);
             std::transform(name.begin(), name.end(), name.begin(), [](unsigned char ch) { return std::tolower(ch); });
-            if (name == "g" || name == "gamma" || name == "\\gamma")
+            if(name == "g" || name == "gamma" || name == "\\gamma")
+            {
                 return "gamma";
-            if (!name.empty() && name.back() == '\'')
+            }
+            if(!name.empty() && name.back() == '\'')
+            {
                 name.back() = 'p';
+            }
             return name;
         }
 
@@ -50,17 +54,21 @@ namespace lattices::kspace
         switch (lat.get_Type())
         {
         case LatticeTypes::SQ:
-            if (lat.get_Dim() == 1)
+            if(lat.get_Dim() == 1)
+            {
                 return {
                     { "Gamma",  { 0.0, 0.0, 0.0 }, "$0$",       "1D BZ center" },
                     { "X",      { 0.5, 0.0, 0.0 }, "$\\pi$",    "Zone boundary" },
                     { "Gamma2", { 1.0, 0.0, 0.0 }, "$2\\pi$",   "Wrapped Gamma" } };
-            if (lat.get_Dim() == 2)
+            }
+            if(lat.get_Dim() == 2)
+            {
                 return {
                     gamma_point(),
                     { "X",      { 0.5, 0.0, 0.0 }, "$X$",       "Zone face center" },
                     { "M",      { 0.5, 0.5, 0.0 }, "$M$",       "Zone corner" },
                     { "Y",      { 0.0, 0.5, 0.0 }, "$Y$",       "Zone face center (y)" } };
+            }
             return {
                 gamma_point(),
                 { "X",          { 0.5, 0.0, 0.0 }, "$X$",       "Face center" },
@@ -86,12 +94,18 @@ namespace lattices::kspace
         switch (lat.get_Type())
         {
         case LatticeTypes::SQ:
-            if (lat.get_Dim() == 1)
+            if(lat.get_Dim() == 1)
+            {
                 labels = { "Gamma", "X", "Gamma2" };
-            else if (lat.get_Dim() == 2)
+            }
+            else if(lat.get_Dim() == 2)
+            {
                 labels = { "Gamma", "X", "M", "Gamma" };
+            }
             else
+            {
                 labels = { "Gamma", "X", "M", "Gamma", "R", "X" };
+            }
             break;
         case LatticeTypes::TRI:
             labels = { "Gamma", "M", "K", "Gamma" };
@@ -117,8 +131,10 @@ namespace lattices::kspace
             const auto wanted = canonical_label(name);
             const auto found  = std::find_if(points.begin(), points.end(),
                 [&](const HighSymmetryPoint& p) { return lower_case(p.label) == wanted; });
-            if (found == points.end())
+            if(found == points.end())
+            {
                 throw std::invalid_argument("Unknown high-symmetry point: " + name);
+            }
             path.push_back(*found);
         }
         return path;
@@ -128,10 +144,14 @@ namespace lattices::kspace
 
     BzPath brillouin_zone_path(const Lattice& lat, const std::vector<HighSymmetryPoint>& path, std::size_t points_per_segment)
     {
-        if (path.size() < 2)
+        if(path.size() < 2)
+        {
             throw std::invalid_argument("A Brillouin-zone path needs at least two points.");
-        if (points_per_segment == 0)
+        }
+        if(points_per_segment == 0)
+        {
             throw std::invalid_argument("A path segment needs at least one point.");
+        }
 
         const arma::mat B   = lat.reciprocal_vectors();
         const std::size_t n = points_per_segment * (path.size() - 1);
@@ -152,8 +172,10 @@ namespace lattices::kspace
                 const arma::vec f = f0 + (f1 - f0) * (double(j) / double(points_per_segment));
                 out.frac.row(row) = f.t();
                 out.k.row(row)    = (B * f).t();
-                if (row > 0)
+                if(row > 0)
+                {
                     out.dist(row) = out.dist(row - 1) + arma::norm(out.k.row(row) - out.k.row(row - 1));
+                }
             }
             out.labels.push_back({ row, path[seg + 1].latex_label });
         }
@@ -164,8 +186,10 @@ namespace lattices::kspace
 
     arma::mat k_grid(const Lattice& lat, const std::array<std::size_t, 3>& n, const std::array<double, 3>& flux)
     {
-        if (n[0] == 0 || n[1] == 0 || n[2] == 0)
+        if(n[0] == 0 || n[1] == 0 || n[2] == 0)
+        {
             throw std::invalid_argument("A k grid needs at least one point per axis.");
+        }
 
         const arma::mat B       = lat.reciprocal_vectors();
         const double two_pi     = static_cast<double>(TWOPI);

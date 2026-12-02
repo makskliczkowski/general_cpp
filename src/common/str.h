@@ -53,19 +53,26 @@ inline std::string str_p(const _T v, const int n = 2, bool scientific = false) {
     // Fast path for the common float/double case: std::to_chars writes into a
     // stack buffer with no stream construction, allocation or locale lookup,
     // matching the old std::fixed / std::scientific formatting byte-for-byte.
-    if constexpr (std::is_same_v<_T, float> || std::is_same_v<_T, double>) {
+    if constexpr (std::is_same_v<_T, float> || std::is_same_v<_T, double>)
+    {
         char _buf[64];
         const auto _fmt = scientific ? std::chars_format::scientific
                                      : std::chars_format::fixed;
         const auto _res = std::to_chars(_buf, _buf + sizeof(_buf), v, _fmt, n);
         return std::string(_buf, _res.ptr);
-    } else {
+    }
+    else
+    {
         std::ostringstream out;
         out.precision(n);
         if (scientific)
+        {
             out << std::scientific;
+        }
         else
+        {
             out << std::fixed;
+        }
         out << v;
         return out.str();
     }
@@ -73,7 +80,9 @@ inline std::string str_p(const _T v, const int n = 2, bool scientific = false) {
 
 template <>
 inline std::string str_p(const int v, const int n, bool scientific) {
-    (void)n; (void)scientific;  // integers ignore precision / scientific
+    // integers ignore precision / scientific
+    (void)n;
+    (void)scientific;
     char _buf[32];
     const auto _res = std::to_chars(_buf, _buf + sizeof(_buf), v);
     return std::string(_buf, _res.ptr);
@@ -86,9 +95,12 @@ inline std::string str_p(const std::complex<double> v, const int n, bool scienti
     char* p = buf;
     *p++ = '[';
     auto r = std::to_chars(p, buf + sizeof(buf) - 4, v.real(), fmt, n);
-    p = r.ptr; *p++ = ','; *p++ = ' ';
+    p = r.ptr;
+    *p++ = ',';
+    *p++ = ' ';
     r = std::to_chars(p, buf + sizeof(buf) - 1, v.imag(), fmt, n);
-    p = r.ptr; *p++ = ']';
+    p = r.ptr;
+    *p++ = ']';
     return std::string(buf, p);
 }
 template <>
@@ -101,12 +113,23 @@ inline std::string str_p(const char* v, [[maybe_unused]] const int n, [[maybe_un
 }
 template <>
 inline std::string str_p(strVec v, [[maybe_unused]] const int n, [[maybe_unused]] bool scientific) {
-    if (v.empty()) return {};
+    if (v.empty())
+    {
+        return {};
+    }
     std::size_t total = v.size() - 1;
-    for (const auto& s : v) total += s.size();
-    std::string out; out.reserve(total);
-    for (std::size_t i = 0; i < v.size(); ++i) {
-        if (i) out += ' ';
+    for (const auto& s : v)
+    {
+        total += s.size();
+    }
+    std::string out;
+    out.reserve(total);
+    for (std::size_t i = 0; i < v.size(); ++i)
+    {
+        if (i)
+        {
+            out += ' ';
+        }
         out += v[i];
     }
     return out;
@@ -165,7 +188,7 @@ namespace StrParser
     };
 
     template <typename _T = std::string>
-    inline std::string colorize(const _T& v, std::string_view color = StrColors::white) 
+    inline std::string colorize(const _T& v, std::string_view color = StrColors::white)
     {
         return std::string(color) + str_p(v) + "\033[0m";
     }
@@ -211,19 +234,27 @@ inline void sepP(Sink& out, char sep, uint16_t width, uint16_t prec, bool scien,
         if constexpr(std::is_same_v<Sink, std::string>)
         {
             if(!first && !trailing)
+            {
                 out += sep;
+            }
             out += text;
             if(trailing)
+            {
                 out += sep;
+            }
         }
         else
         {
             if(!first && !trailing)
+            {
                 out << sep;
+            }
             out.width(width);
             out << text;
             if(trailing)
+            {
                 out << sep;
+            }
         }
         first = false;
     };
@@ -245,6 +276,6 @@ inline void strSeparated(std::string& out, char sep, Types... elements) {
     sepP(out, sep, 0, 2, false, false, elements...);
 }
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------

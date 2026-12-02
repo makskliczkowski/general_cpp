@@ -75,9 +75,13 @@ namespace genutils::statistics
         [[nodiscard]] constexpr double squared_magnitude(const T& value) noexcept
         {
             if constexpr(requires { std::norm(value); })
+            {
                 return static_cast<double>(std::norm(value));
+            }
             else
+            {
                 return static_cast<double>(value * value);
+            }
         }
 
         template<typename T>
@@ -91,11 +95,15 @@ namespace genutils::statistics
         [[nodiscard]] double standard_error(const std::vector<T>& values, const T& center)
         {
             if(values.size() < 2)
+            {
                 return 0.0;
+            }
 
             double sum = 0.0;
             for(const auto& value : values)
+            {
                 sum += squared_magnitude(value - center);
+            }
             return std::sqrt(sum / static_cast<double>(values.size() * (values.size() - 1)));
         }
 
@@ -122,7 +130,9 @@ namespace genutils::statistics
             : bin_size_(bin_size)
         {
             if(bin_size_ == 0)
+            {
                 throw std::invalid_argument("BinnedAccumulator requires a non-zero bin size.");
+            }
         }
 
         /**
@@ -154,7 +164,9 @@ namespace genutils::statistics
         void add(const Range& samples)
         {
             for(const auto& sample : samples)
+            {
                 add(static_cast<T>(sample));
+            }
         }
 
         /**
@@ -173,14 +185,20 @@ namespace genutils::statistics
         [[nodiscard]] Estimate<T> estimate() const
         {
             if(samples_ == 0)
+            {
                 return {};
+            }
 
             const auto value = total_ / static_cast<double>(samples_);
             T bin_center {};
             for(const auto& bin : completed_means_)
+            {
                 bin_center += bin;
+            }
             if(!completed_means_.empty())
+            {
                 bin_center = bin_center / static_cast<double>(completed_means_.size());
+            }
 
             return {
                 .value          = value,
@@ -190,10 +208,22 @@ namespace genutils::statistics
             };
         }
 
-        [[nodiscard]] std::size_t bin_size() const noexcept { return bin_size_; }
-        [[nodiscard]] std::size_t samples() const noexcept { return samples_; }
-        [[nodiscard]] std::size_t completed_bins() const noexcept { return completed_means_.size(); }
-        [[nodiscard]] std::size_t partial_bin_size() const noexcept { return partial_count_; }
+        [[nodiscard]] std::size_t bin_size() const noexcept
+        {
+            return bin_size_;
+        }
+        [[nodiscard]] std::size_t samples() const noexcept
+        {
+            return samples_;
+        }
+        [[nodiscard]] std::size_t completed_bins() const noexcept
+        {
+            return completed_means_.size();
+        }
+        [[nodiscard]] std::size_t partial_bin_size() const noexcept
+        {
+            return partial_count_;
+        }
 
     private:
         std::size_t bin_size_ = 1;
@@ -233,7 +263,9 @@ namespace genutils::statistics
     {
         const auto result = binned_mean(samples, 1);
         if(result.samples == 0)
+        {
             throw std::invalid_argument("jackknife_mean requires at least one sample.");
+        }
         return result;
     }
 
@@ -258,11 +290,15 @@ namespace genutils::statistics
 
         std::vector<Sample> values(std::ranges::begin(samples), std::ranges::end(samples));
         if(values.empty())
+        {
             throw std::invalid_argument("jackknife requires at least one sample.");
+        }
 
         const auto value = static_cast<Result>(estimator(values));
         if(values.size() == 1)
-            return Estimate<Result> { value, 0.0, 1, 1 };
+        {
+            return Estimate<Result>{value, 0.0, 1, 1};
+        }
 
         std::vector<Result> replicas;
         replicas.reserve(values.size());
@@ -272,19 +308,27 @@ namespace genutils::statistics
         {
             reduced.clear();
             for(std::size_t index = 0; index < values.size(); ++index)
+            {
                 if(index != omitted)
+                {
                     reduced.push_back(values[index]);
+                }
+            }
             replicas.push_back(static_cast<Result>(estimator(reduced)));
         }
 
         Result replica_center {};
         for(const auto& replica : replicas)
+        {
             replica_center += replica;
+        }
         replica_center = replica_center / static_cast<double>(replicas.size());
 
         double variance = 0.0;
         for(const auto& replica : replicas)
+        {
             variance += detail::squared_magnitude(replica - replica_center);
+        }
         variance *= static_cast<double>(replicas.size() - 1) / static_cast<double>(replicas.size());
 
         return Estimate<Result> { value, std::sqrt(variance), values.size(), values.size() };
@@ -313,9 +357,13 @@ namespace genutils::statistics
             : bin_size_(bin_size), denominator_tolerance_(denominator_tolerance)
         {
             if(bin_size_ == 0)
+            {
                 throw std::invalid_argument("RatioBinnedAccumulator requires a non-zero bin size.");
+            }
             if(denominator_tolerance_ < 0.0)
+            {
                 throw std::invalid_argument("RatioBinnedAccumulator requires a non-negative tolerance.");
+            }
         }
 
         /**
@@ -360,12 +408,16 @@ namespace genutils::statistics
 
             const auto scale = std::max(1.0, static_cast<double>(samples_));
             if(samples_ == 0 || result.denominator_magnitude <= denominator_tolerance_ * scale)
+            {
                 return result;
+            }
 
             result.value    = total_numerator_ / total_denominator_;
             result.reliable = true;
             if(completed_bins_.size() < 2)
+            {
                 return result;
+            }
 
             Numerator completed_numerator {};
             Denominator completed_denominator {};
@@ -392,21 +444,37 @@ namespace genutils::statistics
 
             Ratio center {};
             for(const auto& replica : replicas)
+            {
                 center += replica;
+            }
             center = center / static_cast<double>(replicas.size());
 
             double variance = 0.0;
             for(const auto& replica : replicas)
+            {
                 variance += detail::squared_magnitude(replica - center);
+            }
             variance *= static_cast<double>(replicas.size() - 1) / static_cast<double>(replicas.size());
             result.standard_error = std::sqrt(variance);
             return result;
         }
 
-        [[nodiscard]] std::size_t bin_size() const noexcept { return bin_size_; }
-        [[nodiscard]] std::size_t samples() const noexcept { return samples_; }
-        [[nodiscard]] std::size_t completed_bins() const noexcept { return completed_bins_.size(); }
-        [[nodiscard]] std::size_t partial_bin_size() const noexcept { return partial_count_; }
+        [[nodiscard]] std::size_t bin_size() const noexcept
+        {
+            return bin_size_;
+        }
+        [[nodiscard]] std::size_t samples() const noexcept
+        {
+            return samples_;
+        }
+        [[nodiscard]] std::size_t completed_bins() const noexcept
+        {
+            return completed_bins_.size();
+        }
+        [[nodiscard]] std::size_t partial_bin_size() const noexcept
+        {
+            return partial_count_;
+        }
 
     private:
         std::size_t bin_size_ = 1;
@@ -454,7 +522,9 @@ namespace genutils::statistics
             ++denominator;
         }
         if(numerator != numerator_end || denominator != denominator_end)
+        {
             throw std::invalid_argument("jackknife_ratio requires ranges of equal length.");
+        }
         return accumulator.estimate();
     }
 

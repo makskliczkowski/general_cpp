@@ -123,7 +123,9 @@ inline std::ostream& operator<< (std::ostream& out, const v_1d<T>& v) {
     if (!v.empty())
     {
         for (std::size_t i = 0; i < v.size(); i++)
+        {
             out << STRP(v[i], 10) << ",";
+        }
         out << "\b";
         // use two ANSI backspace characters '\b' to overwrite final ", "
     }
@@ -139,8 +141,12 @@ inline std::ostream& operator<< (std::ostream& out, const v_1d<T>& v) {
 template <typename T>
 inline std::ostream& operator<< (std::ostream& out, const v_2d<T>& v) {
     if (!v.empty())
+    {
         for (const auto& it : v)
+        {
             out << "\t" << it << EL;
+        }
+    }
     return out;
 }
 
@@ -156,13 +162,19 @@ inline std::ostream& operator<< (std::ostream& out, const v_2d<T>& v) {
 * @returns true if the values differ by at most the tolerance
 */
 template <typename _T1, typename _T2, typename _T3>
-[[nodiscard]] inline bool valueEqualsPrecision(_T1 value, _T2 equals, _T3 tolerance) { return std::abs(value - equals) <= tolerance; }
+[[nodiscard]] inline bool valueEqualsPrecision(_T1 value, _T2 equals, _T3 tolerance)
+{
+    return std::abs(value - equals) <= tolerance;
+}
 
 /**
 * @brief Checks if value is exactly equal to some param
 */
 template <typename _T1, typename _T2>
-[[nodiscard]] inline bool valueEqualsPrecision(_T1 value, _T2 equals) { return value == equals; }
+[[nodiscard]] inline bool valueEqualsPrecision(_T1 value, _T2 equals)
+{
+    return value == equals;
+}
 
 #define VEQ(name)                   valueEquals(#name,(name)    , 2)
 #define VEQV(name,val)              valueEquals(#name,(val)     , 2)
@@ -188,10 +200,19 @@ std::ostream& operator<< (std::ostream& out, const cpx v);
 * @returns "name=val" string
 */
 template <typename T>
-[[nodiscard]] inline std::string valueEquals(const char name[], T value, int prec = 2)       { return std::string(name) + "=" + str_p(value, prec); }
+[[nodiscard]] inline std::string valueEquals(const char name[], T value, int prec = 2)
+{
+    return std::string(name) + "=" + str_p(value, prec);
+}
 template <typename T>
-[[nodiscard]] inline std::string valueEqualsS(const char name[], T value, int prec = 2)      { return std::string(name) + "=" + str_p(value, prec, true); }
-[[nodiscard]] inline std::string valueEquals(const char name[], std::string value, int prec)  { return std::string(name) + "=" + value; }
+[[nodiscard]] inline std::string valueEqualsS(const char name[], T value, int prec = 2)
+{
+    return std::string(name) + "=" + str_p(value, prec, true);
+}
+[[nodiscard]] inline std::string valueEquals(const char name[], std::string value, int prec)
+{
+    return std::string(name) + "=" + value;
+}
 
 // #########################################################################
 // Progress bar implementation
@@ -233,7 +254,8 @@ public:
             this->percentage        =   100.0 / discreteSteps;
             this->percentageSteps   =   (int)std::ceil(this->percentage * discreteSteps / 100.0);
         }
-        else {
+        else
+        {
             this->percentage        = 100 * (double)percentageSteps / discreteSteps;
         }
         this->currUpdateVal     = 0;
@@ -288,6 +310,6 @@ std::type_info const& var_type(V const& v)
     return std::visit( [](auto&&x)->decltype(auto){ return typeid(x); }, v );
 }
 
-// -------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -------------------------------------------------------------------------
+// --------------------------------------------------------------------------

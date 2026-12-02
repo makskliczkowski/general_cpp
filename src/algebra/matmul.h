@@ -14,10 +14,11 @@
 #pragma once
 
     // ############################################################# MATRIX MULTIPLICATION #############################################################
-    
+
     // #################################################################################################################################################
 
-    namespace MatMul {
+    namespace MatMul
+    {
         /*
         * @brief same as in https://numpy.org/doc/stable/reference/generated/numpy.outer.html
         * @param A first vector
@@ -31,8 +32,12 @@
             arma::Mat<res_typ> out(A.n_elem, B.n_elem, arma::fill::zeros);
 
             for(size_t i = 0; i < A.n_elem; i++)
+            {
                 for(size_t j = 0; j < B.n_elem; j++)
+                {
                     out(i, j) = res_typ(A(i) * B(j));
+                }
+            }
 
             return out;
         }
@@ -45,10 +50,11 @@
         * @param setVec column vector to set the elements from
         */
         template <typename _type>
-        inline void setKetBra(arma::Mat<_type>& setMat, const arma::Col<_type>& setVec) {
+        inline void setKetBra(arma::Mat<_type>& setMat, const arma::Col<_type>& setVec)
+        {
             setMat = arma::cdot(setVec, setVec.as_row());
         }
-        
+
         // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
         /*
@@ -58,11 +64,16 @@
         * @param plus if add or substract
         */
         template <typename _type>
-        inline void setKetBra(arma::Mat<_type>& setMat, const arma::Col<_type>& setVec, bool plus) {
-            if (plus)
+        inline void setKetBra(arma::Mat<_type>& setMat, const arma::Col<_type>& setVec, bool plus)
+        {
+            if(plus)
+            {
                 setMat += arma::cdot(setVec, setVec.as_row());
+            }
             else
+            {
                 setMat -= arma::cdot(setVec, setVec.as_row());
+            }
         }
 
         // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -81,13 +92,19 @@
         {
             if (update)
             {
-                if (!minus)
+                if(!minus)
+                {
                     m2Set.submat(row, col, row + nrow - 1, col + ncol - 1) += mSet;
+                }
                 else
+                {
                     m2Set.submat(row, col, row + nrow - 1, col + ncol - 1) -= mSet;
+                }
             }
             else
+            {
                 m2Set.submat(row, col, row + nrow - 1, col + ncol - 1) = mSet;
+            }
         }
 
         // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -106,13 +123,19 @@
         {
             if (update)
             {
-                if (!minus)
+                if(!minus)
+                {
                     m2Set += mSet.submat(row, col, row + nrow - 1, col + ncol - 1);
+                }
                 else
+                {
                     m2Set -= mSet.submat(row, col, row + nrow - 1, col + ncol - 1);
+                }
             }
             else
+            {
                 m2Set = mSet.submat(row, col, row + nrow - 1, col + ncol - 1);
+            }
         }
 
         // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -37,10 +37,14 @@ static constexpr bool MC_PT_SWAP_CONFIG_ONLY = true;
 template <typename _T, typename _stateType, typename _CT>
 void MonteCarlo::MonteCarloSolver<_T, _stateType, _CT>::resetRandom(size_t _seed)
 {
-    if (this->ran_) 
+    if (this->ran_)
+    {
         this->ran_->newSeed(_seed);
+    }
     else
+    {
         this->ran_ = std::make_shared<randomGen>(_seed);
+    }
 }
 // template instantiation
 template void MonteCarlo::MonteCarloSolver<double, arma::Col<double>, arma::Mat<double>>::resetRandom(size_t);
@@ -76,8 +80,8 @@ MonteCarlo::MonteCarloSolver<_T, _stateType, _CT>::MonteCarloSolver(const MonteC
 * @brief Move constructor for MonteCarloSolver.
 *
 * This constructor initializes a MonteCarloSolver object by moving the resources
-* from another MonteCarloSolver object. It transfers ownership of the random 
-* generator, progress bar, and other relevant information from the source object 
+* from another MonteCarloSolver object. It transfers ownership of the random
+* generator, progress bar, and other relevant information from the source object
 * to the newly created object.
 *
 * @tparam _T The type parameter for the solver.
@@ -186,7 +190,7 @@ void MonteCarlo::MCS_train_t::hi(const std::string& _in) const
 
 // ##########################################################################################################################################
 
-namespace MonteCarlo 
+namespace MonteCarlo
 {
     // #################################################################################################################################
     // template instantiation
@@ -200,7 +204,7 @@ namespace MonteCarlo
     // #################################################################################################################################
 
     template <typename _T, typename _stateType, typename _Config_t>
-    double MonteCarloSolver<_T, _stateType, _Config_t>::getRandomVal() const 
+    double MonteCarloSolver<_T, _stateType, _Config_t>::getRandomVal() const
     {
         return (this->ran_) ? this->ran_->template random<double>() : 0.0;
     }
@@ -216,11 +220,11 @@ namespace MonteCarlo
 
     /**
     * @brief Sets the random number generator for the Monte Carlo solver.
-    * 
+    *
     * This function sets the random number generator to be used by the Monte Carlo solver.
     * If a random number generator is already set, it deletes the existing one before
     * setting the new generator.
-    * 
+    *
     * @tparam _T The type of the elements being processed by the solver.
     * @tparam _stateType The type representing the state in the solver.
     * @tparam _Config_t The type representing the configuration of the solver.
@@ -230,7 +234,9 @@ namespace MonteCarlo
     void MonteCarloSolver<_T, _stateType, _Config_t>::setRandomGen(randomGen* _ran)
     {
         if (_ran)
+        {
             this->ran_ = std::make_shared<randomGen>(*_ran);
+        }
     }
     // template instantiation
     template void MonteCarloSolver<double, double, arma::Col<double>>::setRandomGen(randomGen*);
@@ -244,10 +250,10 @@ namespace MonteCarlo
 
     /**
     * @brief Sets the progress bar for the Monte Carlo solver.
-    * 
+    *
     * This function sets the progress bar for the Monte Carlo solver. If a progress bar
     * is already set, it deletes the existing progress bar before setting the new one.
-    * 
+    *
     * @tparam _T The type of the elements being processed.
     * @tparam _stateType The type representing the state of the solver.
     * @tparam _Config_t The type representing the configuration of the solver.
@@ -257,7 +263,9 @@ namespace MonteCarlo
     void MonteCarloSolver<_T, _stateType, _Config_t>::setProgressBar(pBar* _pBar)
     {
         if (_pBar)
+        {
             this->pBar_ = std::make_unique<pBar>(*_pBar);
+        }
     }
     // template instantiation
     template void MonteCarloSolver<double, double, arma::Col<double>>::setProgressBar(pBar*);
@@ -285,7 +293,7 @@ namespace MonteCarlo
     // #################################################################################################################################
 
     template <typename T, typename U, typename V>
-    MonteCarloSolver<T, U, V>::~MonteCarloSolver() 
+    MonteCarloSolver<T, U, V>::~MonteCarloSolver()
     {
         DESTRUCTOR_CALL;
     }
@@ -297,12 +305,12 @@ namespace MonteCarlo
     // mix
     template MonteCarloSolver<double, std::complex<double>, arma::Col<std::complex<double>>>::~MonteCarloSolver();
     template MonteCarloSolver<std::complex<double>, double, arma::Col<double>>::~MonteCarloSolver();
-    
+
     // #################################################################################################################################
 };
 
 // ##########################################################################################################################################
-namespace MonteCarlo 
+namespace MonteCarlo
 {
     // #################################################################################################################################
 
@@ -316,33 +324,39 @@ namespace MonteCarlo
     * @return A vector of generated beta values.
     */
     template <typename _T, typename _stateType, typename _Config_t>
-    std::vector<double> ParallelTempering<_T, _stateType, _Config_t>::generateBetas(size_t nBetas, BetaSpacing spacing, double minBeta, double maxBeta) 
+    std::vector<double> ParallelTempering<_T, _stateType, _Config_t>::generateBetas(size_t nBetas, BetaSpacing spacing, double minBeta, double maxBeta)
     {
         std::vector<double> betas;
-        
-        if (nBetas == 1)
-            return { 1.0 };
 
-        if (nBetas < 1 || minBeta <= 0.0 || maxBeta <= minBeta) {
+        if (nBetas == 1)
+        {
+            return {1.0};
+        }
+
+        if (nBetas < 1 || minBeta <= 0.0 || maxBeta <= minBeta)
+        {
             throw std::invalid_argument("Invalid arguments for beta generation");
         }
 
-        switch (spacing) 
+        switch (spacing)
         {
         case BetaSpacing::LINEAR:
-            for (size_t i = 0; i < nBetas; ++i) {
+            for (size_t i = 0; i < nBetas; ++i)
+            {
                 betas.push_back(minBeta + i * (maxBeta - minBeta) / (nBetas - 1));
             }
             break;
         case BetaSpacing::GEOMETRIC: {
             double ratio = std::pow(maxBeta / minBeta, 1.0 / (nBetas - 1));
-            for (size_t i = 0; i < nBetas; ++i) {
+            for (size_t i = 0; i < nBetas; ++i)
+            {
                 betas.push_back(minBeta * std::pow(ratio, i));
             }
             break;
         }
         case BetaSpacing::LOGARITHMIC:
-            for (size_t i = 0; i < nBetas; ++i) {
+            for (size_t i = 0; i < nBetas; ++i)
+            {
                 betas.push_back(minBeta + (maxBeta - minBeta) * std::log(1.0 + i) / std::log(1.0 + nBetas - 1));
             }
             break;
@@ -410,14 +424,18 @@ namespace MonteCarlo
     */
     template <typename _T, class _stateType, class _Config_t>
     ParallelTempering<_T, _stateType, _Config_t>::ParallelTempering(Solver_p _MCS, const std::vector<double>& _betas, size_t _nSolvers)
-        : threadPool_(_nSolvers), nSolvers_(_nSolvers), betas_(_betas), 
+        : threadPool_(_nSolvers), nSolvers_(_nSolvers), betas_(_betas),
         lastLosses_(_nSolvers, std::numeric_limits<_T>::max()), lastStdLosses_(_nSolvers, 0.0),
         accepted_(_nSolvers, 0), total_(_nSolvers, 0)
     {
         if (_nSolvers < 1)
+        {
             throw std::invalid_argument("The number of solvers must be greater than 1.");
+        }
         if (_nSolvers != this->betas_.size() && this->betas_.size() != 0)
+        {
             throw std::invalid_argument("The number of solvers must match the number of betas.");
+        }
         else if (this->betas_.size() == 0)
         {
             this->betas_ = std::vector<double>(_nSolvers);
@@ -457,12 +475,14 @@ namespace MonteCarlo
 
     template <typename _T, class _stateType, class _Config_t>
     ParallelTempering<_T, _stateType, _Config_t>::ParallelTempering(Solver_p _MCS, size_t _nSolvers, BetaSpacing _spacing, double _minBeta, double _maxBeta)
-        : threadPool_(_nSolvers), nSolvers_(_nSolvers), betas_(generateBetas(_nSolvers, _spacing, _minBeta, _maxBeta)), 
+        : threadPool_(_nSolvers), nSolvers_(_nSolvers), betas_(generateBetas(_nSolvers, _spacing, _minBeta, _maxBeta)),
         lastLosses_(_nSolvers, std::numeric_limits<_T>::max()), lastStdLosses_(_nSolvers, 0.0),
         accepted_(_nSolvers, 0), total_(_nSolvers, 0)
     {
         if (_nSolvers < 1)
+        {
             throw std::invalid_argument("The number of solvers must be greater than 1.");
+        }
 
         this->MCSs_.push_back(_MCS);
         this->replicate(this->nSolvers_);
@@ -498,7 +518,9 @@ namespace MonteCarlo
         accepted_(_MCSs.size(), 0), total_(_MCSs.size(), 0)
     {
         if (this->nSolvers_ < 1)
+        {
             throw std::invalid_argument("The number of solvers must be greater than 0.");
+        }
 
         // Initialize the counters
         this->finished_     = std::vector<bool>(this->nSolvers_, false);
@@ -528,12 +550,15 @@ namespace MonteCarlo
     void ParallelTempering<_T, _stateType, _Config_t>::replicate(size_t _nSolvers)
     {
         if (_nSolvers < 1)
+        {
             throw std::invalid_argument("The number of solvers must be greater than 1.");
+        }
 
-        for (size_t i = 1; i < _nSolvers; ++i) {
+        for (size_t i = 1; i < _nSolvers; ++i)
+        {
             auto _MCS = this->MCSs_[0]->clone();
             _MCS->setReplica(i);
-            this->MCSs_.push_back(_MCS);        
+            this->MCSs_.push_back(_MCS);
         }
     }
 
@@ -565,18 +590,22 @@ namespace MonteCarlo
     */
     template <typename _T, class _stateType, class _Config_t>
     ParallelTempering<_T, _stateType, _Config_t>::ParallelTempering(const std::vector<Solver_p>& _MCSs, const std::vector<double>& _betas)
-        : threadPool_(_MCSs.size()), nSolvers_(_MCSs.size()), MCSs_(_MCSs), betas_(_betas), 
+        : threadPool_(_MCSs.size()), nSolvers_(_MCSs.size()), MCSs_(_MCSs), betas_(_betas),
         lastLosses_(_MCSs.size(), std::numeric_limits<_T>::max()), lastStdLosses_(_MCSs.size(), 0.0),
         accepted_(_MCSs.size(), 0), total_(_MCSs.size(), 0)
     {
         if (this->nSolvers_ < 1)
+        {
             throw std::invalid_argument("The number of solvers must be greater than 0.");
+        }
         if (this->nSolvers_ != this->betas_.size() && this->betas_.size() != 0)
+        {
             throw std::invalid_argument("The number of solvers must match the number of betas.");
+        }
         else if (this->betas_.size() == 0)
         {
             this->betas_ = std::vector<double>(this->nSolvers_);
-            for (size_t i = 0; i < this->nSolvers_; ++i) 
+            for (size_t i = 0; i < this->nSolvers_; ++i)
             {
                 this->betas_[i] = 1.0 / (double)(i + 1);
                 this->MCSs_[i]->setBeta(this->betas_[i]);
@@ -605,11 +634,11 @@ namespace MonteCarlo
 
     /**
     * @brief Executes a training step for the ParallelTempering algorithm.
-    * 
-    * This function performs a training step for each Monte Carlo solver in the 
-    * ParallelTempering instance and then attempts to swap configurations between 
+    *
+    * This function performs a training step for each Monte Carlo solver in the
+    * ParallelTempering instance and then attempts to swap configurations between
     * solvers to enhance sampling efficiency.
-    * 
+    *
     * @tparam _T The data type used by the Monte Carlo solvers.
     * @tparam _stateType The state type used by the Monte Carlo solvers.
     * @tparam _Config_t The container type used by the Monte Carlo solvers.
@@ -622,9 +651,9 @@ namespace MonteCarlo
     */
     template <typename _T, class _stateType, class _Config_t>
     template <bool useMPI>
-    void ParallelTempering<_T, _stateType, _Config_t>::trainStep(size_t i,    
-                                            const MonteCarlo::MCS_train_t& _par, 
-                                            const bool quiet, 
+    void ParallelTempering<_T, _stateType, _Config_t>::trainStep(size_t i,
+                                            const MonteCarlo::MCS_train_t& _par,
+                                            const bool quiet,
                                             const bool randomStart,
                                             Timer* _timer)
     {
@@ -635,7 +664,8 @@ namespace MonteCarlo
 #ifndef USE_MPI
             throw std::runtime_error("MPI is not enabled in this build.");
 #else
-        int rank, size;
+        int rank;
+        int size;
         MPI_Comm_rank(MPI_COMM_WORLD, &rank);
         MPI_Comm_size(MPI_COMM_WORLD, &size);
 
@@ -646,19 +676,21 @@ namespace MonteCarlo
         }
 
         // Submit tasks to the thread pool
-        for (size_t j = local_start; j < local_end; ++j) 
+        for (size_t j = local_start; j < local_end; ++j)
         {
-            if (this->finished_[j]) 
+            if (this->finished_[j])
+            {
                 continue;
+            }
 
             this->threadPool_.submit([this, i, j, &_par, quiet, randomStart, &_timer]() {
-                try 
-                {                    
+                try
+                {
                     this->finished_[j] = this->MCSs_[j]->trainStep(
-                        i, this->losses_[j], this->meanLosses_[j], this->stdLosses_[j], 
+                        i, this->losses_[j], this->meanLosses_[j], this->stdLosses_[j],
                         _par, quiet, randomStart, j == 0 ? _timer : nullptr);
-                } 
-                catch (const std::exception& e) 
+                }
+                catch (const std::exception& e)
                 {
                     LOGINFO("Error in training step for solver " + std::to_string(j) + ": " + e.what(), LOG_TYPES::ERROR, 4);
                     this->total_.at(j)             = 0;
@@ -671,13 +703,15 @@ namespace MonteCarlo
             });
         }
         // Wait for all tasks to complete
-        this->threadPool_.waitAll(); 
+        this->threadPool_.waitAll();
 
         // update counters
         for (size_t j = local_start; j < local_end; ++j)
         {
             if (this->finished_[j] || this->errors_[j])
+            {
                 continue;
+            }
             this->total_.at(j)         = this->MCSs_.at(j)->getTotal();
             this->accepted_.at(j)      = this->MCSs_.at(j)->getAccepted();
             this->lastLosses_.at(j)    = this->MCSs_.at(j)->getLastLoss();
@@ -703,8 +737,8 @@ namespace MonteCarlo
     * @brief Swaps the states of two Monte Carlo simulations in the Parallel Tempering algorithm.
     *
     * This function calculates the acceptance probability for swapping the states of two Monte Carlo
-    * simulations at indices `i` and `j`. The acceptance probability is based on the difference in 
-    * their last loss values and their respective beta values. If a randomly generated value is less 
+    * simulations at indices `i` and `j`. The acceptance probability is based on the difference in
+    * their last loss values and their respective beta values. If a randomly generated value is less
     * than the calculated acceptance probability, the states are swapped.
     *
     * @tparam _T The data type used for the loss values and probabilities.
@@ -713,11 +747,11 @@ namespace MonteCarlo
     */
     template <typename _T, class _stateType, class _Config_t>
     void ParallelTempering<_T, _stateType, _Config_t>::swap(size_t i, size_t j)
-    {        
-        if (i == j  || i >= this->nSolvers_ || j >= this->nSolvers_ 
-                    || this->finished_[i]   || this->finished_[j] 
-                    || this->errors_[i]     || this->errors_[j])
+    {
+        if (i == j || i >= this->nSolvers_ || j >= this->nSolvers_ || this->finished_[i] || this->finished_[j] || this->errors_[i] || this->errors_[j])
+        {
             return;
+        }
 
         // Calculate the acceptance probability
         const _T _loss_i                = this->MCSs_[i]->getLastLoss();
@@ -727,16 +761,21 @@ namespace MonteCarlo
         const double _absprob           = std::exp(algebra::real(_delta));
         if (this->MCSs_[i]->getRandomVal() < _absprob)
         {
-            std::lock_guard<std::mutex> lock(this->swapMutex_); // use the mutex to protect the swap operation
-            if constexpr (MC_PT_SWAP_CONFIG_ONLY)
-                this->MCSs_[i]->swapConfig(this->MCSs_[j]);         // swap the configurations
+            // use the mutex to protect the swap operation
+            std::lock_guard<std::mutex> lock(this->swapMutex_);
+            if constexpr(MC_PT_SWAP_CONFIG_ONLY)
+            {
+                // swap the configurations
+                this->MCSs_[i]->swapConfig(this->MCSs_[j]);
+            }
             else
             {
                 std::swap(this->betas_[i], this->betas_[j]);        // swap the beta values
                 this->MCSs_[i]->setBeta(this->betas_[i]);           // set the beta value for the swapped solver
                 this->MCSs_[j]->setBeta(this->betas_[j]);           // set the beta value for the swapped solver
                 // swap losses
-                std::swap(this->lastLosses_[i], this->lastLosses_[j]); // swap the last losses
+                // swap the last losses
+                std::swap(this->lastLosses_[i], this->lastLosses_[j]);
                 // swap counters
                 std::swap(this->total_[i], this->total_[j]);         // swap the total counts
                 std::swap(this->accepted_[i], this->accepted_[j]);   // swap the accepted counts
@@ -744,7 +783,7 @@ namespace MonteCarlo
             LOGINFO(std::format("Swapped solvers {} and {} with p={:.2f}", i, j, _absprob), LOG_TYPES::DEBUG, 5);
         }
     }
-    
+
     // template instantiation
     template void ParallelTempering<double>::swap(size_t i, size_t j);
     template void ParallelTempering<float>::swap(size_t i, size_t j);
@@ -752,7 +791,7 @@ namespace MonteCarlo
     template void ParallelTempering<double, std::complex<double>, arma::Col<std::complex<double>>>::swap(size_t i, size_t j);
 
     // ######################################################################################################################################
-    
+
     /**
     * @brief Perform swaps between solvers in parallel tempering, skipping finished solvers.
     *
@@ -771,25 +810,32 @@ namespace MonteCarlo
         size_t i = 0;
         while (i < this->nSolvers_ - 1)
         {
-            if (this->finished_[i] || this->errors_[i])             // Skip finished solvers
+            // Skip finished solvers
+            if (this->finished_[i] || this->errors_[i])
             {
                 ++i;
                 continue;
             }
 
             size_t j = i + 1;
-            
+
             // Find the next unfinished solver
             while (j < this->nSolvers_ && (this->finished_[j] || this->errors_[j]))
+            {
                 ++j;
+            }
 
-            if (j < this->nSolvers_ && i != j)                      // If a valid solver is found and i != j, perform the swap
+            // If a valid solver is found and i != j, perform the swap
+            if (j < this->nSolvers_ && i != j)
             {
                 this->swap(i, j);
                 i = j;
             }
-            else 
-                break;                                              // Exit the loop if no valid solver is found
+            else
+            {
+                // Exit the loop if no valid solver is found
+                break;
+            }
         }
     }
     // template instantiation
@@ -803,15 +849,15 @@ namespace MonteCarlo
     /**
     * @brief Trains a single Markov Chain Monte Carlo (MCMC) simulation without using parallel tempering.
     * This is equivalent to not using the replica exchange algorithm.
-    * 
-    * This function trains a single MCMC simulation using the parameters provided. It utilizes the 
+    *
+    * This function trains a single MCMC simulation using the parameters provided. It utilizes the
     * first MCMC simulation in the `MCSs_` vector to perform the training. The training process is
     * executed in a single thread and given by the inherited `train` function.
-    * 
+    *
     * @tparam _T The type of the data being processed.
     * @tparam _stateType The type representing the state of the MCMC simulation.
     * @tparam _Config_t The type representing the configuration of the MCMC simulation.
-    * 
+    *
     * @param _par The parameters for the MCMC training.
     * @param quiet A boolean flag indicating whether to suppress output during training.
     * @param ranStart A boolean flag indicating whether to start the training with a random state.
@@ -835,21 +881,21 @@ namespace MonteCarlo
 
     /**
     * @brief Trains the Parallel Tempering model using Monte Carlo simulations.
-    * 
+    *
     * @tparam _T The data type used for the training.
     * @tparam _stateType The type representing the state of the system.
     * @tparam _Config_t The configuration type.
     * @tparam useMPI A boolean template parameter indicating whether to use MPI for parallel processing.
-    * 
+    *
     * @param _par The parameters for the Monte Carlo simulation training.
     * @param quiet A boolean flag indicating whether to suppress output.
     * @param ranStart A boolean flag indicating whether to start with a random state.
     * @param _t The starting time point for the training.
     * @param progPrc The progress percentage for the progress bar.
-    * 
+    *
     * @throws std::invalid_argument If the number of solvers is less than 1.
     * @throws std::runtime_error If MPI is not enabled in the build but useMPI is true.
-    * 
+    *
     * This function initializes the training process for the Parallel Tempering model. It supports both single and multiple solvers.
     * If MPI is enabled and useMPI is true, it initializes the MPI environment. The function sets up the progress bar, resets the solvers,
     * and performs the training steps. During each training step, it updates the progress bar and checks if all solvers have finished training.
@@ -859,20 +905,24 @@ namespace MonteCarlo
     template <bool useMPI>
     void ParallelTempering<_T, _stateType, _Config_t>::train(const MCS_train_t& _par, bool quiet, bool ranStart, clk::time_point _t, uint progPrc)
     {
-        if (this->nSolvers_ == 1) {
+        if (this->nSolvers_ == 1)
+        {
             return this->trainSingle(_par, quiet, ranStart, _t, progPrc);
         }
 
-        if (this->nSolvers_ < 1) {
+        if (this->nSolvers_ < 1)
+        {
             throw std::invalid_argument("The number of solvers must be greater than 0.");
         }
-        Timer _timer;                                                       // timer for the training
-        
+        // timer for the training
+        Timer _timer;
+
         // Initialize MPI if useMPI is true
-        if constexpr (useMPI) 
+        if constexpr (useMPI)
         {
             #ifdef USE_MPI
-                MPI_Init(nullptr, nullptr);                                 // Initialize MPI environment
+                // Initialize MPI environment
+                MPI_Init(nullptr, nullptr);
             #else
                 throw std::runtime_error("MPI is not enabled in this build.");
             #endif
@@ -880,33 +930,51 @@ namespace MonteCarlo
 
         // Initialize the progress bar and training information
         {
-            this->pBar_ = std::make_unique<pBar>(progPrc, _par.MC_sam_);    // set the progress bar     
-            
-            _par.hi();                                                      // set the info about training
+            // set the progress bar
+            this->pBar_ = std::make_unique<pBar>(progPrc, _par.MC_sam_);
+
+            // set the info about training
+            _par.hi();
             for (size_t i = 0; i < this->nSolvers_; ++i)
-                this->MCSs_[i]->reset(_par.nblck_);                         // reset the derivatives
+            {
+                // reset the derivatives
+                this->MCSs_[i]->reset(_par.nblck_);
+            }
         }
-        const size_t _config_size = this->MCSs_[0]->getConfigSize();        // get the size of the configuration
+        // get the size of the configuration
+        const size_t _config_size = this->MCSs_[0]->getConfigSize();
 
         // resize the losses
-        this->losses_.resize(this->nSolvers_);                              // losses for each solver
-        for (size_t i = 0; i < this->nSolvers_; ++i)    
-            this->losses_[i].resize(_par.nblck_);                           // losses for each solver
-        
+        // losses for each solver
+        this->losses_.resize(this->nSolvers_);
+        for (size_t i = 0; i < this->nSolvers_; ++i)
+        {
+            // losses for each solver
+            this->losses_[i].resize(_par.nblck_);
+        }
+
         // resize the means
-        this->meanLosses_.resize(this->nSolvers_);                          // mean losses for each solver
-        for (size_t i = 0; i < this->nSolvers_; ++i) {
-            this->meanLosses_[i].resize(_par.MC_sam_);                      // mean losses for each solver
-        }    
+        // mean losses for each solver
+        this->meanLosses_.resize(this->nSolvers_);
+        for (size_t i = 0; i < this->nSolvers_; ++i)
+        {
+            // mean losses for each solver
+            this->meanLosses_[i].resize(_par.MC_sam_);
+        }
         // resize the standard deviations
-        this->stdLosses_.resize(this->nSolvers_);                           // standard deviation of the losses for each solver
-        for (size_t i = 0; i < this->nSolvers_; ++i) {
-            this->stdLosses_[i].resize(_par.MC_sam_);                       // standard deviation of the losses for each solver
-        }    
+        // standard deviation of the losses for each solver
+        this->stdLosses_.resize(this->nSolvers_);
+        for (size_t i = 0; i < this->nSolvers_; ++i)
+        {
+            // standard deviation of the losses for each solver
+            this->stdLosses_[i].resize(_par.MC_sam_);
+        }
         // resize the best losses
-        this->bestLosses_.clear();                                          // best losses for each solver
-        this->bestLosses_.resize(_par.MC_sam_);                             
-        this->bestStdLosses_.clear();                                       // best standard deviation of the losses for each solver
+        // best losses for each solver
+        this->bestLosses_.clear();
+        this->bestLosses_.resize(_par.MC_sam_);
+        // best standard deviation of the losses for each solver
+        this->bestStdLosses_.clear();
         this->bestStdLosses_.resize(_par.MC_sam_);
 
         // Set the random state and the number of flips
@@ -921,32 +989,45 @@ namespace MonteCarlo
         LOGINFO("Starting the training process.", LOG_TYPES::INFO, 2);      // inform the user about the start of the training
         for (size_t i = 1; i <= _par.MC_sam_; ++i)                          // go through the training steps
         {
-            try {
-                this->trainStep<useMPI>(i, _par, true, ranStart, &_timer);  // perform the training step
+            try
+            {
+                // perform the training step
+                this->trainStep<useMPI>(i, _par, true, ranStart, &_timer);
             }
-            catch (const std::exception& e) {
+            catch (const std::exception& e)
+            {
                 LOGINFO("Error in training step: " + std::string(e.what()), LOG_TYPES::ERROR, 4);
                 break;
-            }  
+            }
             // ---------------------------------------------------------------
             const bool _progress    = this->pBar_ && (i % pBar_->percentageSteps == 0);
             // ---------------------------------------------------------------
             if (i % int(_config_size / 5))
-                this->swaps();                                              // perform the swaps
+            {
+                // perform the swaps
+                this->swaps();
+            }
             // ---------------------------------------------------------------
             // inform the user about the progress
-            { 
-                double _bestLoss = std::numeric_limits<double>::max(), _bestAcc = 0.0, _bestStd = 0.0;
+            {
+                double _bestLoss = std::numeric_limits<double>::max();
+                double _bestAcc = 0.0;
+                double _bestStd = 0.0;
                 _T _bestLossT = 0.0;
-                size_t _bestIdx = 0, _bestAccIdx = 0;
+                size_t _bestIdx = 0;
+                size_t _bestAccIdx = 0;
                 if (_progress)
+                {
                     LOGINFO(std::format("Iteration: {}", i), LOG_TYPES::TRACE, 3);
+                }
 
                 for (size_t j = 0; j < this->nSolvers_; ++j)
                 {
                     if (this->finished_[j] || this->errors_[j])
+                    {
                         continue;
-                        
+                    }
+
                     const _T _currLossT     = this->lastLosses_.at(j);
                     const _T _currStdT      = this->lastStdLosses_.at(j);
                     const double _currLoss  = algebra::cast<double>(_currLossT);
@@ -964,7 +1045,9 @@ namespace MonteCarlo
                     }
                     // -------------------------------------------------------
                     if (this->total_[j] <= 0)
+                    {
                         continue;
+                    }
 
                     const double _currAcc           = (double)this->accepted_[j] / this->total_[j];
                     if (_currAcc > _bestAcc)
@@ -976,20 +1059,24 @@ namespace MonteCarlo
                         this->bestAccIdx_           = j;
                     }
 
-                    if (_progress) {
-                        LOGINFO(std::format("For a solver {}[β={:.2e}] the loss is: ({:.3e},{:.3e})+-{:.3e} with acceptance {:.2f}", 
+                    if (_progress)
+                    {
+                        LOGINFO(std::format("For a solver {}[β={:.2e}] the loss is: ({:.3e},{:.3e})+-{:.3e} with acceptance {:.2f}",
                             j, betas_[j], _currLoss, algebra::imag(_currLossT), _currStd, _currAcc), LOG_TYPES::TRACE, 4);
                     }
                 }
 
                 std::string _prog = std::format("Iter {}/{}, Best Loss: ({:.3e},{:.3e})+-{:.3e}, Best Acc: {:.2f}%, Best Solver: {}(β={:.2e}), Best Acc Solver: {}",
                     i, _par.MC_sam_, _bestLoss, algebra::imag(_bestLossT), std::abs(_bestStd), _bestAcc * 100, _bestIdx, betas_[_bestIdx], _bestAccIdx);
-                if (!quiet)                                                 // update the progress bar
+                // update the progress bar
+                if (!quiet)
                 {
                     try
                     {
                         if (i % this->pBar_->percentageSteps == 0)
+                        {
                             this->pBar_->printWithTime(LOG_LVL1 + _prog);
+                        }
                     }
                     catch (...)
                     {
@@ -1000,8 +1087,9 @@ namespace MonteCarlo
 
             // ---------------------------------------------------------
             if (_progress)
-            {                    
-                this->MCSs_[this->bestIdx_]->saveWeights(_par.dir + "Weights" + kPS, "weights.h5");     // save the weights (if it is supported by the solver)
+            {
+                // save the weights (if it is supported by the solver)
+                this->MCSs_[this->bestIdx_]->saveWeights(_par.dir + "Weights" + kPS, "weights.h5");
             }
 
             // ---------------------------------------------------------
@@ -1011,22 +1099,26 @@ namespace MonteCarlo
                 // clamp the best losses and the best standard deviation of the losses
                 this->bestLosses_.resize(i + 1);
                 this->bestStdLosses_.resize(i + 1);
-                this->MCSs_[this->bestIdx_]->saveWeights(_par.dir + "Weights" + kPS, "weights.h5");     // save the weights (if it is supported by the solver)
-                break;                                                      // Exit the training loop
+                // save the weights (if it is supported by the solver)
+                this->MCSs_[this->bestIdx_]->saveWeights(_par.dir + "Weights" + kPS, "weights.h5");
+                // Exit the training loop
+                break;
             }
         }
 
-        if constexpr (useMPI) 
-        {                                                                   // Finalize MPI if useMPI is true
+        // Finalize MPI if useMPI is true
+        if constexpr (useMPI)
+        {
             #ifdef USE_MPI
-                MPI_Finalize();  // Finalize MPI environment
+                // Finalize MPI environment
+                MPI_Finalize();
             #else
                 throw std::runtime_error("MPI is not enabled in this build.");
             #endif
         }
     }
 
-    // template instantiation   
+    // template instantiation
     // no MPI
     template void ParallelTempering<double, double, arma::Col<double>>::train<false>(const MCS_train_t&, bool, bool, clk::time_point, uint);
     template void ParallelTempering<float, float, arma::Col<float>>::train<false>(const MCS_train_t&, bool, bool, clk::time_point, uint);

@@ -14,8 +14,10 @@
 #include "../../src/algebra/lin_alg.h"
 #include "../../src/common/flog.h"
 
-namespace algebra {
-    namespace Pfaffian {
+namespace algebra
+{
+    namespace Pfaffian
+    {
         // #################################################################################################################################################
 
         /**
@@ -28,10 +30,14 @@ namespace algebra {
         template <typename _T>
         _T pfaffian_r(const arma::Mat<_T>& A, arma::u64 N)
         {
-            if (N == 0)
+            if(N == 0)
+            {
                 return _T(1.0);
-            else if (N == 1)
+            }
+            else if(N == 1)
+            {
                 return _T(0.0);
+            }
             else
             {
                 _T pfa = 0.0;
@@ -42,8 +48,10 @@ namespace algebra {
                     temp.shed_col(i - 1);
                     temp.shed_row(i - 1);
                     temp.shed_row(0);
-                    if (N > 2)
+                    if(N > 2)
+                    {
                         temp.shed_col(0);
+                    }
                     pfa += _sign * A(0, i - 1) * pfaffian_r(temp, N - 2);
                 }
                 return pfa;
@@ -63,11 +71,12 @@ namespace algebra {
         _T pfaffian_hess(const arma::Mat<_T>& A, arma::u64 N)
         {
             // calculate the Upper Hessenberg decomposition. Take the upper diagonal only
-            arma::Mat<_T> H, Q;
+            arma::Mat<_T> H;
+            arma::Mat<_T> Q;
             arma::hess(Q, H, A);
             return arma::det(Q) * arma::prod(arma::Col<_T>(H.diag(1)).elem(arma::regspace<arma::uvec>(0, N - 1, 2)));
         }
-        
+
         /**
         * @brief Computing the Pfaffian of a skew-symmetric matrix. Using the fact that for an arbitrary skew-symmetric matrix,
         * the pfaffian Pf(B A B^T ) = det(B)Pf(A). This is done via Parlett-Reid algorithm.
@@ -79,10 +88,14 @@ namespace algebra {
         _T pfaffian_p(arma::Mat<_T> A, arma::u64 N)
         {
             if(!(A.n_rows == A.n_cols && A.n_rows == N && N > 0))
+            {
                 throw std::runtime_error("Error: Matrix size must be even for Pfaffian calculation.");
+            }
             // quick return if possible
-            if (N % 2 == 1)
-                return 0; 
+            if(N % 2 == 1)
+            {
+                return 0;
+            }
             // work on a copy of A
 
             _T pfaffian = 1.0;
@@ -114,7 +127,7 @@ namespace algebra {
                         arma::Row<_T> tau   =   A.row(k).subvec(k + 2, N - 1) / A(k, k + 1);
                         // Update the matrix block A(k + 2:, k + 2)
                         const auto col              =   A.col(k + 1).subvec(k + 2, N - 1);
-                        auto subMat                 =   A.submat(k + 2, k + 2, N - 1, N - 1);   
+                        auto subMat                 =   A.submat(k + 2, k + 2, N - 1, N - 1);
                         const auto col_times_row    =   MatMul::outer(col, tau);
                         const auto row_times_col    =   MatMul::outer(tau, col);
                         //col_times_row.print("COL * TAU");
@@ -125,13 +138,15 @@ namespace algebra {
                 }
                 // if we encounter a zero on the super/subdiagonal, the Pfaffian is 0
                 else
+                {
                     return 0.0;
+                }
             }
             return pfaffian;
         }
 
         // #################################################################################################################################################
-    
+
         /**
         * @brief Computing the Pfaffian of a skew-symmetric matrix. Using the fact that for an arbitrary skew-symmetric matrix,
         * the pfaffian Pf(B A B^T ) = det(B)Pf(A). This is done via Schur decomposition.
@@ -142,11 +157,12 @@ namespace algebra {
         template <typename _T>
         _T pfaffian_s(arma::Mat<_T> A, arma::u64 N)
         {
-            arma::Mat<_T> U, S;
+            arma::Mat<_T> U;
+            arma::Mat<_T> S;
             arma::schur(U, S, A);
             return arma::det(U) * arma::prod(arma::Col<_T>(S.diag(1)).elem(arma::regspace<arma::uvec>(0, N - 1, 2)));
         }
-    
+
         // #################################################################################################################################################
 
         template <typename _T>
@@ -168,7 +184,7 @@ namespace algebra {
                 return pfaffian_p<_T>(A, N);
             }
         }
-        
+
         // #################################################################################################################################################
 
         // template specializations

@@ -24,10 +24,16 @@
 bool StrParser::isAlphanum(std::string_view s)
 {
     if (s.empty())
+    {
         return false;
+    }
     for (auto c : s)
+    {
         if (!std::isalnum(static_cast<unsigned char>(c)))
+        {
             return false;
+        }
+    }
     return true;
 }
 
@@ -41,10 +47,16 @@ bool StrParser::isAlphanum(std::string_view s)
 bool StrParser::isNumber(std::string_view s)
 {
     if (s.empty())
+    {
         return false;
+    }
     for (auto c : s)
+    {
         if (!std::isdigit(static_cast<unsigned char>(c)))
+        {
             return false;
+        }
+    }
     return true;
 }
 
@@ -86,7 +98,8 @@ strVec StrParser::split(std::string_view s, std::string_view delimiter)
     std::size_t pos_end     = 0;
     strVec res              = {};
 
-    while ((pos_end = s.find(delimiter, pos_start)) != std::string_view::npos) {
+    while ((pos_end = s.find(delimiter, pos_start)) != std::string_view::npos)
+    {
         res.emplace_back(s.substr(pos_start, pos_end - pos_start));
         pos_start = pos_end + delimiter.size();
     }
@@ -94,6 +107,6 @@ strVec StrParser::split(std::string_view s, std::string_view delimiter)
     return res;
 }
 
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 //! EOF
-// -----------------------------------------------------------------------------
+// --------------------------------------------------------------------------
