@@ -100,7 +100,7 @@ namespace MonteCarlo
     * @var pBar_ Pointer to a progress bar.
     * @note !TODO Add more flexible configuration type for the state - to include also neural networks, etc.
     */
-    template <typename _T, class _stateType	= double, class _Config_t = arma::Col<_stateType>>
+    template <typename _T, class _stateType = double, class _Config_t = arma::Col<_stateType>>
     class MonteCarloSolver
     {
     public:
@@ -113,7 +113,7 @@ namespace MonteCarlo
         using MC_t_p                        =       std::shared_ptr<MC_t>;
         // ---------------------------------------------------------------------------------
     public:
-        const _T epsilon_ 					= 		std::numeric_limits<_T>::epsilon();     // machine epsilon for the data type _T
+        const _T epsilon_                   =       std::numeric_limits<_T>::epsilon();     // machine epsilon for the data type _T
         u64 accepted_                       =       0;                                      // number of accepted steps
         u64 total_                          =       0;                                      // total number of steps
         _T lastLoss_                        =       std::numeric_limits<double>::max();     // last loss value (used for the stopping criterion and the progress bar)
@@ -130,12 +130,12 @@ namespace MonteCarlo
     protected:                                                      
         size_t replica_                     =       1;                                      // number of a current replica
         std::string info_                   =       "Monte Carlo Solver";                   // information about the solver
-	    std::shared_ptr<randomGen> ran_     =       nullptr;                                // consistent quick random number generator
-        std::unique_ptr<pBar> pBar_         =       nullptr;								// for printing out the progress
+        std::shared_ptr<randomGen> ran_     =       nullptr;                                // consistent quick random number generator
+        std::unique_ptr<pBar> pBar_         =       nullptr;                                // for printing out the progress
 
         // !!! for the future use !!!                                                       
-    	virtual void setInfo()			    =		0; 	                                    // set the information about the MCS (e.g., type, number of hidden units, etc.)
-        virtual void init()					=       0;                                      // initialize the MCS (e.g., set the random state, etc.)
+        virtual void setInfo()              =       0;                                      // set the information about the MCS (e.g., type, number of hidden units, etc.)
+        virtual void init()                 =       0;                                      // initialize the MCS (e.g., set the random state, etc.)
     public:                                                     
         virtual void setRandomState(bool x = true) = 0;                                     // set the random state of the MCS
     // *****************************************************************************************************************************
@@ -163,16 +163,16 @@ namespace MonteCarlo
         virtual void setRandomFlipNum(uint _nFlip)                                           = 0; // set the number of flips
     public:
         // getters 
-        auto getRandomVal()					const -> double;                                // get a random value      
-        auto getBeta()						const -> double                                 { return this->beta_;                                       };
-        auto getInfo()						const -> std::string                            { return this->info_;                                       };
-        auto getLastLoss()					const -> _T                                     { return this->lastLoss_;                                   };
-        auto getLastStdLoss()				const -> _T                                     { return this->lastStdLoss_;                                };
-        auto getTotal()						const -> u64                                    { return this->total_;                                      };
-        auto getAccepted()					const -> u64                                    { return this->accepted_;                                   };
-        auto getRatio()						const -> double                                 { return (double)this->accepted_ / (double)this->total_;    };
-        virtual auto getLastConfig()		const -> Config_t                               = 0; // get the last configuration
-        virtual auto getConfigSize()		const -> size_t                                 = 0; // get the size of the configuration
+        auto getRandomVal()                 const -> double;                                // get a random value      
+        auto getBeta()                      const -> double                                 { return this->beta_;                                       };
+        auto getInfo()                      const -> std::string                            { return this->info_;                                       };
+        auto getLastLoss()                  const -> _T                                     { return this->lastLoss_;                                   };
+        auto getLastStdLoss()               const -> _T                                     { return this->lastStdLoss_;                                };
+        auto getTotal()                     const -> u64                                    { return this->total_;                                      };
+        auto getAccepted()                  const -> u64                                    { return this->accepted_;                                   };
+        auto getRatio()                     const -> double                                 { return (double)this->accepted_ / (double)this->total_;    };
+        virtual auto getLastConfig()        const -> Config_t                               = 0; // get the last configuration
+        virtual auto getConfigSize()        const -> size_t                                 = 0; // get the size of the configuration
         // setters
         void setProgressBar(pBar* _pBar);
         void setRandomGen(randomGen* _ran);
@@ -237,7 +237,7 @@ namespace MonteCarlo
     *   - swap() to swap configurations between solvers.
     *   - swaps() to perform multiple swaps.
     */
-    template <typename _T, class _stateType	= double, class _Config_t = arma::Col<_stateType>>
+    template <typename _T, class _stateType = double, class _Config_t = arma::Col<_stateType>>
     class ParallelTempering
     {
     public:

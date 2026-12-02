@@ -39,7 +39,7 @@ inline const std::string kPS =
 template <typename _T>
 std::string makeDir(const _T& folder)
 {
-	return STRP(folder, 3) + kPS;
+    return STRP(folder, 3) + kPS;
 }
 
 /*
@@ -51,7 +51,7 @@ std::string makeDir(const _T& folder)
 template <typename _T, typename... _Ty>
 std::string makeDir(const _T& folder, const _Ty&... folders)
 {
-	return makeDir(folder) + makeDir(folders...);
+    return makeDir(folder) + makeDir(folders...);
 }
 
 /*
@@ -63,7 +63,7 @@ std::string makeDir(const _T& folder, const _Ty&... folders)
 template <typename... _Ty>
 std::string makeDirs(const _Ty&... folders)
 {
-	return makeDir(folders...);
+    return makeDir(folders...);
 }
 
 // --------------------------------------------------------------------
@@ -80,8 +80,8 @@ void createDir(const std::string& dir);
 */
 template <typename... _Ty>
 inline void createDirs(const std::string& dir, const _Ty&... dirs) {
-	createDir(dir);
-	createDirs(dirs...);
+    createDir(dir);
+    createDirs(dirs...);
 }
 
 // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -95,9 +95,9 @@ inline void createDirs(const std::string& dir, const _Ty&... dirs) {
 template <typename... _Ty>
 std::string makeDirsC(const _Ty&... folders)
 {
-	std::string _folder = makeDir(folders...);
-	createDir(_folder);
-	return _folder;
+    std::string _folder = makeDir(folders...);
+    createDir(_folder);
+    return _folder;
 }
 
 #endif

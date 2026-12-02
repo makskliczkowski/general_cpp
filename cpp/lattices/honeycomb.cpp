@@ -3,53 +3,53 @@
 // ####################################################################################################
 
 Honeycomb::Honeycomb(int Lx, int Ly, int Lz, int dim, int _BC)
-	: Lx(Lx), Ly(Ly), Lz(Lz)
+    : Lx(Lx), Ly(Ly), Lz(Lz)
 {
-	this->dim	= dim;
-	this->_BC	= static_cast<BoundaryConditions>(_BC);
-	this->type_	= LatticeTypes::HON;
-	this->type	= SSTR(getSTR_LatticeTypes(this->type_));
+    this->dim   = dim;
+    this->_BC   = static_cast<BoundaryConditions>(_BC);
+    this->type_ = LatticeTypes::HON;
+    this->type  = SSTR(getSTR_LatticeTypes(this->type_));
 
     // fix sites depending on _BC
-	switch (this->dim)
-	{
-	case 1:
-		this->Ly            = 1; 
-		this->Lz            = 1;
-		this->nnForward	    = { 0 };
-		this->nnnForward    = { 0 };
-		break;
-	case 2:
-		this->Lz            = 1;
-		this->nnForward	    = { 0, 1, 2 };  // this may change as it depends on the lattice site % 2
-		this->nnnForward	= { 0, 1, 2 };  // this may change as it depends on the lattice site % 2
-		break;
-	default:
-		break;
-	}
+    switch (this->dim)
+    {
+    case 1:
+        this->Ly            = 1; 
+        this->Lz            = 1;
+        this->nnForward     = { 0 };
+        this->nnnForward    = { 0 };
+        break;
+    case 2:
+        this->Lz            = 1;
+        this->nnForward     = { 0, 1, 2 };  // this may change as it depends on the lattice site % 2
+        this->nnnForward    = { 0, 1, 2 };  // this may change as it depends on the lattice site % 2
+        break;
+    default:
+        break;
+    }
 
-	// we take 2 * Ly because of the fact that we have two elements in one elementary cell always
-	this->Ns = 2 * this->Lx * this->Ly * this->Lz;
+    // we take 2 * Ly because of the fact that we have two elements in one elementary cell always
+    this->Ns = 2 * this->Lx * this->Ly * this->Lz;
 
-	// neighbors
-	Lattice::calculate_nn();
-	Lattice::calculate_nnn();
+    // neighbors
+    Lattice::calculate_nn();
+    Lattice::calculate_nnn();
 
-	// coordinates
-	this->calculate_coordinates();
-	this->calculate_spatial_norm();
+    // coordinates
+    this->calculate_coordinates();
+    this->calculate_spatial_norm();
 
 
-	this->a1    = arma::vec({ sqrt(3) * this->a / 2.0, 3 * this->a / 2.0, 0 });
-	this->a2    = arma::vec({ -sqrt(3) * this->a / 2.0, 3 * this->a / 2.0, 0 });
-	this->a3    = arma::vec({ 0, 0, this->c });
+    this->a1    = arma::vec({ sqrt(3) * this->a / 2.0, 3 * this->a / 2.0, 0 });
+    this->a2    = arma::vec({ -sqrt(3) * this->a / 2.0, 3 * this->a / 2.0, 0 });
+    this->a3    = arma::vec({ 0, 0, this->c });
 
-	this->kVec  = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
-	this->rVec  = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
-	
-	//! make vectors
-	this->calculate_kVec();
-	this->calculate_rVec();
+    this->kVec  = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
+    this->rVec  = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
+    
+    //! make vectors
+    this->calculate_kVec();
+    this->calculate_rVec();
 }
 
 // ####################################################################################################
@@ -217,22 +217,22 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
 */
 void Honeycomb::calculate_coordinates()
 {
-	const int LxLy = Lx * Ly;
-	this->coord = v_2d<int>(this->Ns, v_1d<int>(3, 0));
-	// we must categorize elements by pairs
-	for (uint i = 0; i < Ns; i++) {
-		this->coord[i][0] = (int(1.0 * i / 2.0)) % Lx;						// x axis coordinate
-		this->coord[i][1] = (int(1.0 * i / (2.0 * Lx))) % Ly;				// y axis coordinate
-		this->coord[i][2] = (int(1.0 * i / (LxLy))) % Lz;					// z axis coordinate			
+    const int LxLy = Lx * Ly;
+    this->coord = v_2d<int>(this->Ns, v_1d<int>(3, 0));
+    // we must categorize elements by pairs
+    for (uint i = 0; i < Ns; i++) {
+        this->coord[i][0] = (int(1.0 * i / 2.0)) % Lx;                      // x axis coordinate
+        this->coord[i][1] = (int(1.0 * i / (2.0 * Lx))) % Ly;               // y axis coordinate
+        this->coord[i][2] = (int(1.0 * i / (LxLy))) % Lz;                   // z axis coordinate            
 
-		// we calculate the big Y that is enumerated normally accordingly and then calculate the small y which is twice bigger or twice bigger + 1
-		if (i % 2 == 0)
-			this->coord[i][1] = this->coord[i][1] * 2;
-		else
-			this->coord[i][1] = this->coord[i][1] * 2 + 1;
+        // we calculate the big Y that is enumerated normally accordingly and then calculate the small y which is twice bigger or twice bigger + 1
+        if (i % 2 == 0)
+            this->coord[i][1] = this->coord[i][1] * 2;
+        else
+            this->coord[i][1] = this->coord[i][1] * 2 + 1;
 
-		//stout << VEQ(i) << "->(" << this->coordinates[i][0] << "," << this->coordinates[i][1] << "," << this->coordinates[i][2] << ")\n";
-	}
+        //stout << VEQ(i) << "->(" << this->coordinates[i][0] << "," << this->coordinates[i][1] << "," << this->coordinates[i][2] << ")\n";
+    }
 
 
 }
@@ -242,41 +242,41 @@ void Honeycomb::calculate_coordinates()
 */
 void Honeycomb::calculate_kVec()
 {
-	const auto two_pi_over_Lx = TWOPI / Lx / a;
-	const auto two_pi_over_Ly = TWOPI / Ly / a;
-	const auto two_pi_over_Lz = TWOPI / Lz / c;
+    const auto two_pi_over_Lx = TWOPI / Lx / a;
+    const auto two_pi_over_Ly = TWOPI / Ly / a;
+    const auto two_pi_over_Lz = TWOPI / Lz / c;
 
-	const arma::vec b1 = { 1. / sqrt(3), 1. / 3., 0 };
-	const arma::vec b2 = { -1. / sqrt(3), 1. / 3., 0 };
-	const arma::vec b3 = { 0, 0, 1 };
+    const arma::vec b1 = { 1. / sqrt(3), 1. / 3., 0 };
+    const arma::vec b2 = { -1. / sqrt(3), 1. / 3., 0 };
+    const arma::vec b3 = { 0, 0, 1 };
 
-	for (int qx = 0; qx < Lx; qx++) {
-		double kx = -PI + two_pi_over_Lx * qx;
-		for (int qy = 0; qy < Ly; qy++) {
-			double ky = -PI + two_pi_over_Ly * qy;
-			for (int qz = 0; qz < Lz; qz++) {
-				double kz = -PI + two_pi_over_Lz * qz;
-				uint iter = qz * (Lx * Ly) + qy * Lx + qx;
-				this->kVec.row(iter) = (kx * b1 + ky * b2 + kz * b3).st();
-			}
-		}
-	}
+    for (int qx = 0; qx < Lx; qx++) {
+        double kx = -PI + two_pi_over_Lx * qx;
+        for (int qy = 0; qy < Ly; qy++) {
+            double ky = -PI + two_pi_over_Ly * qy;
+            for (int qz = 0; qz < Lz; qz++) {
+                double kz = -PI + two_pi_over_Lz * qz;
+                uint iter = qz * (Lx * Ly) + qy * Lx + qx;
+                this->kVec.row(iter) = (kx * b1 + ky * b2 + kz * b3).st();
+            }
+        }
+    }
 
 }
 
 void Honeycomb::calculate_rVec()
 {
-	for (int x = 0; x < this->Lx; x++)
-	{
-		for (int y = 0; y < this->Ly; y++)
-		{
-			for (int z = 0; z < this->Lz; z++)
-			{
-				const auto _iter = z * (this->Lx * this->Ly) + y * this->Lx + x;
-				this->rVec.row(_iter) = this->getRealVec(x, y, z).st();
-			}
-		}
-	}
+    for (int x = 0; x < this->Lx; x++)
+    {
+        for (int y = 0; y < this->Ly; y++)
+        {
+            for (int z = 0; z < this->Lz; z++)
+            {
+                const auto _iter = z * (this->Lx * this->Ly) + y * this->Lx + x;
+                this->rVec.row(_iter) = this->getRealVec(x, y, z).st();
+            }
+        }
+    }
 }
 
 // ####################################################################################################'
@@ -302,46 +302,46 @@ void Honeycomb::calculate_rVec()
 */
 v_1d<uint> Honeycomb::get_flux_sites(int X, int Y, int Z) const
 {
-	v_1d<uint> _flux_sites;
-	if (X > Lx || Y > Ly || Z > Lz)
-	{
-		LOGINFO("The site is out of the lattice bounds.", LOG_TYPES::ERROR, 3);
-		return _flux_sites;
-	}
+    v_1d<uint> _flux_sites;
+    if (X > Lx || Y > Ly || Z > Lz)
+    {
+        LOGINFO("The site is out of the lattice bounds.", LOG_TYPES::ERROR, 3);
+        return _flux_sites;
+    }
 
-	if (this->dim < 2)
-	{
-		LOGINFO("The dimension is too low for the hexagonal lattice.", LOG_TYPES::ERROR, 3);
-		return _flux_sites;
-	}
+    if (this->dim < 2)
+    {
+        LOGINFO("The dimension is too low for the hexagonal lattice.", LOG_TYPES::ERROR, 3);
+        return _flux_sites;
+    }
 
-	// calculate the starting point 
-	const uint node_start = 2 * (X + Lx * Y + Lx * Ly * Z) + 1;
-	_flux_sites.push_back(node_start);
+    // calculate the starting point 
+    const uint node_start = 2 * (X + Lx * Y + Lx * Ly * Z) + 1;
+    _flux_sites.push_back(node_start);
 
-	// get neighbor up
-	const auto node_up 		= this->nn[node_start][0];
-	_flux_sites.push_back(node_up);
+    // get neighbor up
+    const auto node_up      = this->nn[node_start][0];
+    _flux_sites.push_back(node_up);
 
-	// get neighbor right (x bond)
-	const auto node_right 	= (node_up > 0) ? this->nn[node_up][2] : -1;
-	_flux_sites.push_back(node_right);
+    // get neighbor right (x bond)
+    const auto node_right   = (node_up > 0) ? this->nn[node_up][2] : -1;
+    _flux_sites.push_back(node_right);
 
-	// get neighbor right again (y bond)
-	const auto node_right_2 = (node_right > 0) ? this->nn[node_right][1] : -1;
-	_flux_sites.push_back(node_right_2);
+    // get neighbor right again (y bond)
+    const auto node_right_2 = (node_right > 0) ? this->nn[node_right][1] : -1;
+    _flux_sites.push_back(node_right_2);
 
-	// get neighbor down (z bond)
-	const auto node_down 	= (node_right_2 > 0) ? this->nn[node_right_2][0] : -1;
-	_flux_sites.push_back(node_down);
+    // get neighbor down (z bond)
+    const auto node_down    = (node_right_2 > 0) ? this->nn[node_right_2][0] : -1;
+    _flux_sites.push_back(node_down);
 
-	// get neighbor left (x bond)
-	const auto node_left 	= (node_down > 0) ? this->nn[node_down][2] : -1;
-	_flux_sites.push_back(node_left);
+    // get neighbor left (x bond)
+    const auto node_left    = (node_down > 0) ? this->nn[node_down][2] : -1;
+    _flux_sites.push_back(node_left);
 
-	// get neighbor left again (y bond)
-	// const uint node_left_2 	= (node_left > 0) ? this->nn[node_left][1] : -1;
-	// _flux_sites.push_back(node_left_2);
+    // get neighbor left again (y bond)
+    // const uint node_left_2   = (node_left > 0) ? this->nn[node_left][1] : -1;
+    // _flux_sites.push_back(node_left_2);
 
     // fixme
     // _flux_sites = {node_up, node_right, node_right_2, node_down, node_left, node_left_2};
@@ -351,5 +351,5 @@ v_1d<uint> Honeycomb::get_flux_sites(int X, int Y, int Z) const
         std::cout << std::format("Flux {} : {}\n", i, _flux_sites[i]);
     }   
 
-	return _flux_sites;
+    return _flux_sites;
 }

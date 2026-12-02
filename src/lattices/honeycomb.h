@@ -40,10 +40,10 @@ public:
     uint get_SitesPerCell()                             const override { return 2; };
 
     // GETTERS NEIGHBORS
-	v_1d<uint> get_nn_ForwardNum(int site, v_1d<uint>)	const override { if (this->dim == 1 || site % 2 == 0) return { 0 }; else return { 1, 2 }; };
-	v_1d<uint> get_nnn_ForwardNum(int site, v_1d<uint>)	const override { if (this->dim == 1 || site % 2 == 0) return { 0 }; else return { 1, 2 }; };
-	uint get_nn_ForwardNum(int site, int num)			const override { return this->nnForward[num]; };
-	uint get_nnn_ForwardNum(int site, int num)			const override { return this->nnnForward[num]; };
+    v_1d<uint> get_nn_ForwardNum(int site, v_1d<uint>)  const override { if (this->dim == 1 || site % 2 == 0) return { 0 }; else return { 1, 2 }; };
+    v_1d<uint> get_nnn_ForwardNum(int site, v_1d<uint>) const override { if (this->dim == 1 || site % 2 == 0) return { 0 }; else return { 1, 2 }; };
+    uint get_nn_ForwardNum(int site, int num)           const override { return this->nnForward[num]; };
+    uint get_nnn_ForwardNum(int site, int num)          const override { return this->nnnForward[num]; };
 
     // CALCULATORS
     void calculate_nn(bool pbcx, bool pbcy, bool pbcz)  override final;
@@ -51,28 +51,28 @@ public:
     void calculate_coordinates()                        override final;
 
     // SYMMETRIES
-	t_3d<int> getNumElems() override 
-	{
-		return std::make_tuple(2 * this->Lx - 1, 4 * this->Ly - 1, 2 * this->Lz - 1);
-	}
+    t_3d<int> getNumElems() override 
+    {
+        return std::make_tuple(2 * this->Lx - 1, 4 * this->Ly - 1, 2 * this->Lz - 1);
+    }
 
-	t_3d<int> get_sym_pos(int x, int y, int z) override 
-	{
-		return std::make_tuple(x + Lx - 1, y + 2 * Ly - 1, z + Lz - 1);
-	}
+    t_3d<int> get_sym_pos(int x, int y, int z) override 
+    {
+        return std::make_tuple(x + Lx - 1, y + 2 * Ly - 1, z + Lz - 1);
+    }
 
-	t_3d<int> get_sym_pos_inv(int x, int y, int z) override 
-	{
-		return std::make_tuple(x - (Lx - 1), y - (2 * Ly - 1), z - (Lz - 1));
-	}
+    t_3d<int> get_sym_pos_inv(int x, int y, int z) override 
+    {
+        return std::make_tuple(x - (Lx - 1), y - (2 * Ly - 1), z - (Lz - 1));
+    }
 
-	bool symmetry_checker(int xx, int yy, int zz) override 
-	{
-		return true;
-	};
+    bool symmetry_checker(int xx, int yy, int zz) override 
+    {
+        return true;
+    };
 private:
-	void calculate_kVec() override;
-	void calculate_rVec() override;
+    void calculate_kVec() override;
+    void calculate_rVec() override;
 public:
     v_1d<uint> get_flux_sites(int X, int Y, int Z) const override final;
 };

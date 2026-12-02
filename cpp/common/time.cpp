@@ -354,14 +354,14 @@ template long Timer::elapsed(const std::string& _point, TimePrecision _prec);
 
 std::string prettyTime(std::time_t now)
 {
-	char buf[42];
-	std::tm now_tm{};
+    char buf[42];
+    std::tm now_tm{};
 #ifdef _WIN32
-	localtime_s(&now_tm, &now);
+    localtime_s(&now_tm, &now);
 #else
-	localtime_r(&now, &now_tm);
+    localtime_r(&now, &now_tm);
 #endif
-	std::strftime(buf, sizeof(buf), "%Y-%m-%d:%X", &now_tm);
-	return std::string(buf);
+    std::strftime(buf, sizeof(buf), "%Y-%m-%d:%X", &now_tm);
+    return std::string(buf);
 }
 #endif // __TIME_H__

@@ -12,33 +12,33 @@
 #ifndef _PRAGMA_CPP
 #define _PRAGMA_CPP
 
-#define RETURNS(...)		-> decltype((__VA_ARGS__))		{ return (__VA_ARGS__); }								// for quickly returning values
-#define DOES(...)											{ return (__VA_ARGS__); }								// for single line void functions
+#define RETURNS(...)        -> decltype((__VA_ARGS__))      { return (__VA_ARGS__); }                               // for quickly returning values
+#define DOES(...)                                           { return (__VA_ARGS__); }                               // for single line void functions
 
 #include <utility>
 // ################################################################################################################
 
-#define DECL_ENUM_ELEMENT( element )		#element
-#define BEGIN_ENUM( ENUM_NAME )				static const char* eSTR##ENUM_NAME []				=
-#define END_ENUM( ENUM_NAME )					; inline const char* getSTR_##ENUM_NAME(enum		\
-																		ENUM_NAME index)							\
-														{ return eSTR##ENUM_NAME [index]; };
-#define BEGIN_ENUMC( ENUM_NAME )				static const char* eSTR##ENUM_NAME []				=
-#define END_ENUMC( ENUM_NAME )				; inline const char* getSTR_##ENUM_NAME(uint		\
-																					index)							\
-														{ return eSTR##ENUM_NAME [index]; };
-#define BEGIN_ENUM_INLINE(ENUM_NAME)		static const inline char* eSTR##ENUM_NAME []		=
-#define END_ENUM_INLINE(ENUM_NAME, CLASS)	; static const char* getSTR_##ENUM_NAME(uint		\
-																					index)							\
-														{ return CLASS::eSTR##ENUM_NAME [index];	};
+#define DECL_ENUM_ELEMENT( element )        #element
+#define BEGIN_ENUM( ENUM_NAME )             static const char* eSTR##ENUM_NAME []               =
+#define END_ENUM( ENUM_NAME )                   ; inline const char* getSTR_##ENUM_NAME(enum        \
+                                                                        ENUM_NAME index)                            \
+                                                        { return eSTR##ENUM_NAME [index]; };
+#define BEGIN_ENUMC( ENUM_NAME )                static const char* eSTR##ENUM_NAME []               =
+#define END_ENUMC( ENUM_NAME )              ; inline const char* getSTR_##ENUM_NAME(uint        \
+                                                                                    index)                          \
+                                                        { return eSTR##ENUM_NAME [index]; };
+#define BEGIN_ENUM_INLINE(ENUM_NAME)        static const inline char* eSTR##ENUM_NAME []        =
+#define END_ENUM_INLINE(ENUM_NAME, CLASS)   ; static const char* getSTR_##ENUM_NAME(uint        \
+                                                                                    index)                          \
+                                                        { return CLASS::eSTR##ENUM_NAME [index];    };
 
 // ################################################################################################################
 
 #ifdef _MSC_VER
-	#include <intrin.h>
-	#include <nmmintrin.h>
-	#define __builtin_popcount __popcnt
-	#define __builtin_popcountll _mm_popcnt_u64
+    #include <intrin.h>
+    #include <nmmintrin.h>
+    #define __builtin_popcount __popcnt
+    #define __builtin_popcountll _mm_popcnt_u64
 #endif
 
 // ################################################################################################################
@@ -98,5 +98,5 @@ inline std::string canonical_file(const char* file)
 
 // ################################################################################################################
 
-#endif	// _PRAGMA_CPP
-#endif	// SIGNATURES_H
+#endif  // _PRAGMA_CPP
+#endif  // SIGNATURES_H

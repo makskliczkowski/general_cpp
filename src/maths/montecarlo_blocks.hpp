@@ -25,23 +25,23 @@
 
 namespace MonteCarlo
 {
-	// #################################################################################################################################
+    // #################################################################################################################################
 
-	template <typename _T = double, typename COLTYPE = arma::Col<_T>>
-	void mean(const COLTYPE& _data, _T* _mean, _T* _std = nullptr);
+    template <typename _T = double, typename COLTYPE = arma::Col<_T>>
+    void mean(const COLTYPE& _data, _T* _mean, _T* _std = nullptr);
 
     template <typename _T>
     void mean(const std::vector<_T>& _data, _T* _mean, _T* _std = nullptr);
 
-	// #################################################################################################################################
+    // #################################################################################################################################
 
-	template <typename _T = double, typename COLTYPE = arma::Col<_T>>
-	void blockmean(const COLTYPE& _data, size_t _blockSize, _T* _mean, _T* _std = nullptr);
+    template <typename _T = double, typename COLTYPE = arma::Col<_T>>
+    void blockmean(const COLTYPE& _data, size_t _blockSize, _T* _mean, _T* _std = nullptr);
 
     template <typename _T>
     void blockmean(const std::vector<_T>& _data, size_t _blockSize, _T* _mean, _T* _std = nullptr);
 
-	// #################################################################################################################################
+    // #################################################################################################################################
 };
 
 #endif // !MONTE_CARLO_BLOCKS_H

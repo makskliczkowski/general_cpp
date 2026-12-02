@@ -16,53 +16,53 @@
 * @brief Constructor for the hexagonal lattice
 */
 HexagonalLattice::HexagonalLattice(int Lx, int Ly, int Lz, int dim, int _BC)
-	: Lx(Lx), Ly(Ly), Lz(Lz)
+    : Lx(Lx), Ly(Ly), Lz(Lz)
 {
-	this->dim	= dim;
-	this->_BC	= static_cast<BoundaryConditions>(_BC);
-	this->type_	= LatticeTypes::HEX;
-	this->type	= SSTR(getSTR_LatticeTypes(this->type_));
+    this->dim   = dim;
+    this->_BC   = static_cast<BoundaryConditions>(_BC);
+    this->type_ = LatticeTypes::HEX;
+    this->type  = SSTR(getSTR_LatticeTypes(this->type_));
 
-	// fix sites depending on _BC
-	switch (this->dim)
-	{
-	case 1:
-		this->Ly = 1; 
-		this->Lz = 1;
-		this->nnForward	= { 0 };
-		this->nnnForward	= { 0 };
-		break;
-	case 2:
-		this->Lz = 1;
-		this->nnForward	= { 0, 1, 2 };
-		this->nnnForward	= { 0, 1, 2 };
-		break;
-	default:
-		break;
-	}
+    // fix sites depending on _BC
+    switch (this->dim)
+    {
+    case 1:
+        this->Ly = 1; 
+        this->Lz = 1;
+        this->nnForward = { 0 };
+        this->nnnForward    = { 0 };
+        break;
+    case 2:
+        this->Lz = 1;
+        this->nnForward = { 0, 1, 2 };
+        this->nnnForward    = { 0, 1, 2 };
+        break;
+    default:
+        break;
+    }
 
-	// we take 2 * Ly because of the fact that we have two elements in one elementary cell always
-	this->Ns = 2 * this->Lx * this->Ly * this->Lz;
+    // we take 2 * Ly because of the fact that we have two elements in one elementary cell always
+    this->Ns = 2 * this->Lx * this->Ly * this->Lz;
 
-	// neighbors
-	this->calculate_nn();
-	this->calculate_nnn();
+    // neighbors
+    this->calculate_nn();
+    this->calculate_nnn();
 
-	// coordinates
-	this->calculate_coordinates();
-	this->calculate_spatial_norm();
+    // coordinates
+    this->calculate_coordinates();
+    this->calculate_spatial_norm();
 
 
-	this->a1 = arma::vec({ sqrt(3) * this->a / 2.0, 3 * this->a / 2.0, 0 });
-	this->a2 = arma::vec({ -sqrt(3) * this->a / 2.0, 3 * this->a / 2.0, 0 });
-	this->a3 = arma::vec({ 0, 0, this->c });
+    this->a1 = arma::vec({ sqrt(3) * this->a / 2.0, 3 * this->a / 2.0, 0 });
+    this->a2 = arma::vec({ -sqrt(3) * this->a / 2.0, 3 * this->a / 2.0, 0 });
+    this->a3 = arma::vec({ 0, 0, this->c });
 
-	this->kVec = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
-	this->rVec = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
-	
-	//! make vectors
-	this->calculate_kVec();
-	this->calculate_rVec();
+    this->kVec = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
+    this->rVec = arma::mat(this->Lx * this->Ly * this->Lz, 3, arma::fill::zeros);
+    
+    //! make vectors
+    this->calculate_kVec();
+    this->calculate_rVec();
 }
 
 // ------------------------------------------------------------- Getters -------------------------------------------------------------
@@ -72,20 +72,20 @@ HexagonalLattice::HexagonalLattice(int Lx, int Ly, int Lz, int dim, int _BC)
 */
 int HexagonalLattice::get_nn(int site, Lattice::direction d) const
 {
-	switch (d) {
-	case X:
-		return this->nn[site][0];
-		break;
-	case Y:
-		return this->dim >= 2 ? this->nn[site][1] : this->nn[site][0];
-		break;
-	case Z:
-		return this->dim == 3 ? this->nn[site][2] : this->nn[site][0];
-		break;
-	default:
-		return this->nn[site][0];
-		break;
-	}
+    switch (d) {
+    case X:
+        return this->nn[site][0];
+        break;
+    case Y:
+        return this->dim >= 2 ? this->nn[site][1] : this->nn[site][0];
+        break;
+    case Z:
+        return this->dim == 3 ? this->nn[site][2] : this->nn[site][0];
+        break;
+    default:
+        return this->nn[site][0];
+        break;
+    }
 }
 
 /*
@@ -93,17 +93,17 @@ int HexagonalLattice::get_nn(int site, Lattice::direction d) const
 */
 arma::vec HexagonalLattice::getRealVec(int x, int y, int z) const
 {
-	// elementary cell Y value (two atoms in each elementary cell)
-	auto yFloor = std::floor(double(y) / 2.0);
-	// how much should we move in y direction with a1 + a2 (each y / 4 gives additional movement in a1 + a2)
-	auto yMove = std::floor(double(yFloor) / 2.0);
+    // elementary cell Y value (two atoms in each elementary cell)
+    auto yFloor = std::floor(double(y) / 2.0);
+    // how much should we move in y direction with a1 + a2 (each y / 4 gives additional movement in a1 + a2)
+    auto yMove = std::floor(double(yFloor) / 2.0);
 
-	// go in y direction
-	arma::vec tmp = (yMove * (this->a1 + this->a2)) + (z * this->a3);
-	tmp += (double)modEUC<int>(Y, 2) * this->a1;
+    // go in y direction
+    arma::vec tmp = (yMove * (this->a1 + this->a2)) + (z * this->a3);
+    tmp += (double)modEUC<int>(Y, 2) * this->a1;
 
-	// go in x is direction, working for negative
-	return tmp + x * (this->a1 - this->a2);
+    // go in x is direction, working for negative
+    return tmp + x * (this->a1 - this->a2);
 }
 
 // ------------------------------------------------------------- nearest neighbors -------------------------------------------------------------
@@ -113,88 +113,88 @@ arma::vec HexagonalLattice::getRealVec(int x, int y, int z) const
 */
 void HexagonalLattice::calculate_nn_pbc()
 {
-	switch (this->dim)
-	{
-	case 1:
-		// One dimension - just a chain of 2*Lx elems
-		this->nn = v_2d<int>(this->Ns, v_1d<int>(2, 0));
-		for (uint i = 0; i < Ns; i++) {
-			// z bond only
-			this->nn[i][0] = (i + 1) % this->Ns;										// this is the neighbor top
-			this->nn[i][1] = modEUC<int>(i-1, this->Ns);							// this is the neighbor bottom
-		}
-		break;
-	case 2:
-		// Two dimensions 
-		// numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
-		this->nn = v_2d<int>(Ns, v_1d<int>(3, 0));
-		// over Lx
-		for (int i = 0; i < Lx; i++) {
-			// over big Y
-			for (int j = 0; j < Ly; j++) {
-				// current elements a corresponding to first site, b corresponding to the second one
-				auto current_elem_a = 2 * i + 2 * Lx * j;								// lower
-				auto current_elem_b = 2 * i + 2 * Lx * j + 1;							// upper
+    switch (this->dim)
+    {
+    case 1:
+        // One dimension - just a chain of 2*Lx elems
+        this->nn = v_2d<int>(this->Ns, v_1d<int>(2, 0));
+        for (uint i = 0; i < Ns; i++) {
+            // z bond only
+            this->nn[i][0] = (i + 1) % this->Ns;                                        // this is the neighbor top
+            this->nn[i][1] = modEUC<int>(i-1, this->Ns);                            // this is the neighbor bottom
+        }
+        break;
+    case 2:
+        // Two dimensions 
+        // numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
+        this->nn = v_2d<int>(Ns, v_1d<int>(3, 0));
+        // over Lx
+        for (int i = 0; i < Lx; i++) {
+            // over big Y
+            for (int j = 0; j < Ly; j++) {
+                // current elements a corresponding to first site, b corresponding to the second one
+                auto current_elem_a = 2 * i + 2 * Lx * j;                               // lower
+                auto current_elem_b = 2 * i + 2 * Lx * j + 1;                           // upper
 
-				// check the elementary cells
-				auto up = modEUC<int>(j + 1, this->Ly);
-				auto down = modEUC<int>(j - 1, this->Ly);
-				auto right = modEUC<int>(i + 1, this->Lx);
-				auto left = modEUC<int>(i - 1, this->Lx);
+                // check the elementary cells
+                auto up = modEUC<int>(j + 1, this->Ly);
+                auto down = modEUC<int>(j - 1, this->Ly);
+                auto right = modEUC<int>(i + 1, this->Lx);
+                auto left = modEUC<int>(i - 1, this->Lx);
 
-				// y and x bonding depends on current y level as the hopping between sites changes 
-				
-				auto y_bond_a = -1;
-				auto y_bond_b = -1;
-				auto x_bond_a = -1;
-				auto x_bond_b = -1;
-				if (modEUC(j, 2) == 0) {
-					// right 
-					// neighbor x does not change for a but y changes -> y_bond
-					y_bond_a = (2 * i + 2 * down * this->Lx + 1);							// site b is the neighbor for a
+                // y and x bonding depends on current y level as the hopping between sites changes 
+                
+                auto y_bond_a = -1;
+                auto y_bond_b = -1;
+                auto x_bond_a = -1;
+                auto x_bond_b = -1;
+                if (modEUC(j, 2) == 0) {
+                    // right 
+                    // neighbor x does not change for a but y changes -> y_bond
+                    y_bond_a = (2 * i + 2 * down * this->Lx + 1);                           // site b is the neighbor for a
 
-					// left 
-					// neighbor y does change for a and x changes -> x_bond
-					x_bond_a = (2 * left + 2 * down * this->Lx + 1);							// site b is the neighbor for a
+                    // left 
+                    // neighbor y does change for a and x changes -> x_bond
+                    x_bond_a = (2 * left + 2 * down * this->Lx + 1);                            // site b is the neighbor for a
 
-					// left 
-					// neighbor x does change for a and y changes -> x_bond
-					y_bond_b = (2 * left + 2 * up * this->Lx);
-					// right 
-					// neighbor x does not change for a but y changes -> y_bond
-					x_bond_b = (2 * i + 2 * up * this->Lx);
-				}
-				else
-				{
-					// right a - x changes for a, y changes for a
-					y_bond_a = (2 * right + 2 * down * this->Lx + 1);
-					// left b - x does not change y changes
-					y_bond_b = (2 * i + 2 * up * this->Lx);
-					// left a - x does not change, y changes;
-					x_bond_a = (2 * i + 2 * down * this->Lx + 1);
-					// right b - x changes, y changes;
-					x_bond_b = (2 * right + 2 * up * this->Lx);
-				}
+                    // left 
+                    // neighbor x does change for a and y changes -> x_bond
+                    y_bond_b = (2 * left + 2 * up * this->Lx);
+                    // right 
+                    // neighbor x does not change for a but y changes -> y_bond
+                    x_bond_b = (2 * i + 2 * up * this->Lx);
+                }
+                else
+                {
+                    // right a - x changes for a, y changes for a
+                    y_bond_a = (2 * right + 2 * down * this->Lx + 1);
+                    // left b - x does not change y changes
+                    y_bond_b = (2 * i + 2 * up * this->Lx);
+                    // left a - x does not change, y changes;
+                    x_bond_a = (2 * i + 2 * down * this->Lx + 1);
+                    // right b - x changes, y changes;
+                    x_bond_b = (2 * right + 2 * up * this->Lx);
+                }
 
-				// x bonding
-				this->nn[current_elem_a][2] = x_bond_a;
-				this->nn[current_elem_b][2] = x_bond_b;
-				// y bonding
-				this->nn[current_elem_a][1] = y_bond_a;
-				this->nn[current_elem_b][1] = y_bond_b;
-				// z bonding
-				this->nn[current_elem_a][0] = current_elem_a + 1;
-				this->nn[current_elem_b][0] = current_elem_b - 1;
-			}
-		}
-		stout << this->nn << EL;
-		break;
-	case 3:
-		/* Three dimensions */
-		break;
-	default:
-		break;
-	}
+                // x bonding
+                this->nn[current_elem_a][2] = x_bond_a;
+                this->nn[current_elem_b][2] = x_bond_b;
+                // y bonding
+                this->nn[current_elem_a][1] = y_bond_a;
+                this->nn[current_elem_b][1] = y_bond_b;
+                // z bonding
+                this->nn[current_elem_a][0] = current_elem_a + 1;
+                this->nn[current_elem_b][0] = current_elem_b - 1;
+            }
+        }
+        stout << this->nn << EL;
+        break;
+    case 3:
+        /* Three dimensions */
+        break;
+    default:
+        break;
+    }
 }
 
 /*
@@ -202,83 +202,83 @@ void HexagonalLattice::calculate_nn_pbc()
 */
 void HexagonalLattice::calculate_nn_obc()
 {
-	switch (this->dim)
-	{
-	case 1:
-		// One dimension - just a chain of 2*Lx elems
-		this->nn = v_2d<int>(this->Ns, v_1d<int>(2, 0));
-		for (uint i = 0; i < this->Ns; i++) {
-			// z bond only - open boundaries: no wrap at either end
-			this->nn[i][0] = ((i + 1) < this->Ns) ? int(i + 1) : -1;				// this is the neighbor top
-			this->nn[i][1] = (i >= 1) ? int(i - 1) : -1;							// this is the neighbor bottom
-		}
-		break;
-	case 2:
-		// Two dimensions 
-		// numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
-		this->nn = std::vector<std::vector<int>>(Ns, std::vector<int>(3, -1));
-		for (int i = 0; i < Lx; i++) {
-			for (int j = 0; j < Ly; j++) {
-				auto current_elem_a = 2 * i + 2 * Lx * j;
-				auto current_elem_b = 2 * i + 2 * Lx * j + 1;
+    switch (this->dim)
+    {
+    case 1:
+        // One dimension - just a chain of 2*Lx elems
+        this->nn = v_2d<int>(this->Ns, v_1d<int>(2, 0));
+        for (uint i = 0; i < this->Ns; i++) {
+            // z bond only - open boundaries: no wrap at either end
+            this->nn[i][0] = ((i + 1) < this->Ns) ? int(i + 1) : -1;                // this is the neighbor top
+            this->nn[i][1] = (i >= 1) ? int(i - 1) : -1;                            // this is the neighbor bottom
+        }
+        break;
+    case 2:
+        // Two dimensions 
+        // numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
+        this->nn = std::vector<std::vector<int>>(Ns, std::vector<int>(3, -1));
+        for (int i = 0; i < Lx; i++) {
+            for (int j = 0; j < Ly; j++) {
+                auto current_elem_a = 2 * i + 2 * Lx * j;
+                auto current_elem_b = 2 * i + 2 * Lx * j + 1;
 
-				auto up = j + 1;
-				auto down = j - 1;
-				auto right = i + 1;
-				auto left = i - 1;
+                auto up = j + 1;
+                auto down = j - 1;
+                auto right = i + 1;
+                auto left = i - 1;
 
-				auto y_bond_a = -1;
-				auto y_bond_b = -1;
-				auto x_bond_a = -1;
-				auto x_bond_b = -1;
-				if (modEUC(j, 2) == 0) {
-					// right 
-					// neighbor x does not change for a but y changes -> y_bond
-					y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;							// site b is the neighbor for a
+                auto y_bond_a = -1;
+                auto y_bond_b = -1;
+                auto x_bond_a = -1;
+                auto x_bond_b = -1;
+                if (modEUC(j, 2) == 0) {
+                    // right 
+                    // neighbor x does not change for a but y changes -> y_bond
+                    y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;                            // site b is the neighbor for a
 
-					// left 
-					// neighbor y does change for a and x changes -> x_bond
-					x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;			// site b is the neighbor for a
+                    // left 
+                    // neighbor y does change for a and x changes -> x_bond
+                    x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;            // site b is the neighbor for a
 
-					// left 
-					// neighbor x does change for a and y changes -> x_bond
-					y_bond_b = left >= 0 && up < Ly ? (2 * left + 2 * up * Lx) : -1;
+                    // left 
+                    // neighbor x does change for a and y changes -> x_bond
+                    y_bond_b = left >= 0 && up < Ly ? (2 * left + 2 * up * Lx) : -1;
 
-					// right 
-					// neighbor x does not change for a but y changes -> y_bond
-					x_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
-				}
-				else 
-				{
-					// right a - x changes for a, y changes for a
-					y_bond_a = right < Lx && down >= 0 ? (2 * right + 2 * down * Lx + 1) : -1;
-					// left b - x does not change y changes
-					y_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
-					// left a - x does not change, y changes;
-					x_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;
-					// right b - x changes, y changes;
-					x_bond_b = right < Lx && up < Ly ? (2 * right + 2 * up * Lx) : -1;
-				}
+                    // right 
+                    // neighbor x does not change for a but y changes -> y_bond
+                    x_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
+                }
+                else 
+                {
+                    // right a - x changes for a, y changes for a
+                    y_bond_a = right < Lx && down >= 0 ? (2 * right + 2 * down * Lx + 1) : -1;
+                    // left b - x does not change y changes
+                    y_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
+                    // left a - x does not change, y changes;
+                    x_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;
+                    // right b - x changes, y changes;
+                    x_bond_b = right < Lx && up < Ly ? (2 * right + 2 * up * Lx) : -1;
+                }
 
-				// x bonding
-				this->nn[current_elem_a][2] = x_bond_a;
-				this->nn[current_elem_b][2] = x_bond_b;
-				// y bonding
-				this->nn[current_elem_a][1] = y_bond_a;
-				this->nn[current_elem_b][1] = y_bond_b;
-				// z bonding
-				this->nn[current_elem_a][0] = current_elem_a + 1;
-				this->nn[current_elem_b][0] = current_elem_b - 1;
-			}
-		}
-		// stout << this->nn << EL;
-		break;
-	case 3:
-		/* Three dimensions */
-		break;
-	default:
-		break;
-	}
+                // x bonding
+                this->nn[current_elem_a][2] = x_bond_a;
+                this->nn[current_elem_b][2] = x_bond_b;
+                // y bonding
+                this->nn[current_elem_a][1] = y_bond_a;
+                this->nn[current_elem_b][1] = y_bond_b;
+                // z bonding
+                this->nn[current_elem_a][0] = current_elem_a + 1;
+                this->nn[current_elem_b][0] = current_elem_b - 1;
+            }
+        }
+        // stout << this->nn << EL;
+        break;
+    case 3:
+        /* Three dimensions */
+        break;
+    default:
+        break;
+    }
 }
 
 /*
@@ -286,89 +286,89 @@ void HexagonalLattice::calculate_nn_obc()
 */
 void HexagonalLattice::calculate_nn_mbc()
 {
-	switch (this->dim)
-	{
-	case 1:
-		// One dimension - just a chain of 2*Lx elems
-		this->nn = v_2d<int>(this->Ns, v_1d<int>(2, 0));
-		for (uint i = 0; i < Ns; i++) {
-			// z bond only
-			this->nn[i][0] = (i + 1) % Ns;							// this is the neighbor top
-			this->nn[i][1] = modEUC<int>(i - 1, Ns);			// this is the neighbor bottom
-		}
-		break;
-	case 2:
-		// Two dimensions 
-		// numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
-		this->nn = v_2d<int>(Ns, v_1d<int>(3, 0));
-		// over Lx
-		for (int i = 0; i < Lx; i++) {
-			// over big Y
-			for (int j = 0; j < Ly; j++) {
-				// current elements a corresponding to first site, b corresponding to the second one
-				auto current_elem_a = 2 * i + 2 * Lx * j;								// lower
-				auto current_elem_b = 2 * i + 2 * Lx * j + 1;							// upper
+    switch (this->dim)
+    {
+    case 1:
+        // One dimension - just a chain of 2*Lx elems
+        this->nn = v_2d<int>(this->Ns, v_1d<int>(2, 0));
+        for (uint i = 0; i < Ns; i++) {
+            // z bond only
+            this->nn[i][0] = (i + 1) % Ns;                          // this is the neighbor top
+            this->nn[i][1] = modEUC<int>(i - 1, Ns);            // this is the neighbor bottom
+        }
+        break;
+    case 2:
+        // Two dimensions 
+        // numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
+        this->nn = v_2d<int>(Ns, v_1d<int>(3, 0));
+        // over Lx
+        for (int i = 0; i < Lx; i++) {
+            // over big Y
+            for (int j = 0; j < Ly; j++) {
+                // current elements a corresponding to first site, b corresponding to the second one
+                auto current_elem_a = 2 * i + 2 * Lx * j;                               // lower
+                auto current_elem_b = 2 * i + 2 * Lx * j + 1;                           // upper
 
-				// check the elementary cells
-				auto up = j + 1;
-				auto down = j - 1;
-				auto right = modEUC<int>(i + 1, Lx);
-				auto left = modEUC<int>(i - 1, Lx);
+                // check the elementary cells
+                auto up = j + 1;
+                auto down = j - 1;
+                auto right = modEUC<int>(i + 1, Lx);
+                auto left = modEUC<int>(i - 1, Lx);
 
-				// y and x bonding depends on current y level as the hopping between sites changes 
+                // y and x bonding depends on current y level as the hopping between sites changes 
 
-				auto y_bond_a = -1;
-				auto y_bond_b = -1;
-				auto x_bond_a = -1;
-				auto x_bond_b = -1;
-				if (modEUC(j, 2) == 0) {
-					// right 
-					// neighbor x does not change for a but y changes -> y_bond
-					y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;							// site b is the neighbor for a
+                auto y_bond_a = -1;
+                auto y_bond_b = -1;
+                auto x_bond_a = -1;
+                auto x_bond_b = -1;
+                if (modEUC(j, 2) == 0) {
+                    // right 
+                    // neighbor x does not change for a but y changes -> y_bond
+                    y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;                            // site b is the neighbor for a
 
-					// left 
-					// neighbor y does change for a and x changes -> x_bond
-					x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;			// site b is the neighbor for a
+                    // left 
+                    // neighbor y does change for a and x changes -> x_bond
+                    x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;            // site b is the neighbor for a
 
-					// left 
-					// neighbor x does change for a and y changes -> x_bond
-					y_bond_b = left >= 0 && up < Ly ? (2 * left + 2 * up * Lx) : -1;
+                    // left 
+                    // neighbor x does change for a and y changes -> x_bond
+                    y_bond_b = left >= 0 && up < Ly ? (2 * left + 2 * up * Lx) : -1;
 
-					// right 
-					// neighbor x does not change for a but y changes -> y_bond
-					x_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
-				}
-				else 
-				{
-					// right a - x changes for a, y changes for a
-					y_bond_a = right < Lx && down >= 0 ? (2 * right + 2 * down * Lx + 1) : -1;
-					// left b - x does not change y changes
-					y_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
-					// left a - x does not change, y changes;
-					x_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;
-					// right b - x changes, y changes;
-					x_bond_b = right < Lx && up < Ly ? (2 * right + 2 * up * Lx) : -1;
-				}
+                    // right 
+                    // neighbor x does not change for a but y changes -> y_bond
+                    x_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
+                }
+                else 
+                {
+                    // right a - x changes for a, y changes for a
+                    y_bond_a = right < Lx && down >= 0 ? (2 * right + 2 * down * Lx + 1) : -1;
+                    // left b - x does not change y changes
+                    y_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
+                    // left a - x does not change, y changes;
+                    x_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;
+                    // right b - x changes, y changes;
+                    x_bond_b = right < Lx && up < Ly ? (2 * right + 2 * up * Lx) : -1;
+                }
 
-				// x bonding
-				this->nn[current_elem_a][2] = x_bond_a;
-				this->nn[current_elem_b][2] = x_bond_b;
-				// y bonding
-				this->nn[current_elem_a][1] = y_bond_a;
-				this->nn[current_elem_b][1] = y_bond_b;
-				// z bonding
-				this->nn[current_elem_a][0] = current_elem_a + 1;
-				this->nn[current_elem_b][0] = current_elem_b - 1;
-			}
-		}
-		stout << this->nn << EL;
-		break;
-	case 3:
-		/* Three dimensions */
-		break;
-	default:
-		break;
-	}
+                // x bonding
+                this->nn[current_elem_a][2] = x_bond_a;
+                this->nn[current_elem_b][2] = x_bond_b;
+                // y bonding
+                this->nn[current_elem_a][1] = y_bond_a;
+                this->nn[current_elem_b][1] = y_bond_b;
+                // z bonding
+                this->nn[current_elem_a][0] = current_elem_a + 1;
+                this->nn[current_elem_b][0] = current_elem_b - 1;
+            }
+        }
+        stout << this->nn << EL;
+        break;
+    case 3:
+        /* Three dimensions */
+        break;
+    default:
+        break;
+    }
 }
 
 /*
@@ -376,90 +376,90 @@ void HexagonalLattice::calculate_nn_mbc()
 */
 void HexagonalLattice::calculate_nn_sbc()
 {
-	this->nn = v_2d<int>(this->Ns);
-	switch (this->dim)
-	{
-	case 1:
-		// One dimension - just a chain of 2*Lx elems
-		for (uint i = 0; i < Ns; i++) {
-			this->nn[i] = v_1d<int>(2, 0);
-			// z bond only
-			this->nn[i][0] = (i + 1) % Ns;												// this is the neighbor top
-			this->nn[i][1] = modEUC<int>(i - 1, Ns);									// this is the neighbor bottom
-		}
-		break;
-	case 2:
-		// Two dimensions 
-		// numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
-		this->nn = v_2d<int>(Ns, v_1d<int>(3, 0));
-		// over Lx
-		for (int i = 0; i < Lx; i++) {
-			// over big Y
-			for (int j = 0; j < Ly; j++) {
-				// current elements a corresponding to first site, b corresponding to the second one
-				auto current_elem_a = 2 * i + 2 * Lx * j;								// lower
-				auto current_elem_b = 2 * i + 2 * Lx * j + 1;							// upper
+    this->nn = v_2d<int>(this->Ns);
+    switch (this->dim)
+    {
+    case 1:
+        // One dimension - just a chain of 2*Lx elems
+        for (uint i = 0; i < Ns; i++) {
+            this->nn[i] = v_1d<int>(2, 0);
+            // z bond only
+            this->nn[i][0] = (i + 1) % Ns;                                              // this is the neighbor top
+            this->nn[i][1] = modEUC<int>(i - 1, Ns);                                    // this is the neighbor bottom
+        }
+        break;
+    case 2:
+        // Two dimensions 
+        // numeration begins from the bottom as 0 to the second as 1 with lattice vectors move
+        this->nn = v_2d<int>(Ns, v_1d<int>(3, 0));
+        // over Lx
+        for (int i = 0; i < Lx; i++) {
+            // over big Y
+            for (int j = 0; j < Ly; j++) {
+                // current elements a corresponding to first site, b corresponding to the second one
+                auto current_elem_a = 2 * i + 2 * Lx * j;                               // lower
+                auto current_elem_b = 2 * i + 2 * Lx * j + 1;                           // upper
 
-				// check the elementary cells
-				auto up = modEUC<int>(j + 1, Ly);
-				auto down = modEUC<int>(j - 1, Ly);
-				auto right = i + 1;
-				auto left = i - 1;
+                // check the elementary cells
+                auto up = modEUC<int>(j + 1, Ly);
+                auto down = modEUC<int>(j - 1, Ly);
+                auto right = i + 1;
+                auto left = i - 1;
 
-				// y and x bonding depends on current y level as the hopping between sites changes 
+                // y and x bonding depends on current y level as the hopping between sites changes 
 
-				auto y_bond_a = -1;
-				auto y_bond_b = -1;
-				auto x_bond_a = -1;
-				auto x_bond_b = -1;
-				if (modEUC(j, 2) == 0) {
-					// right 
-					// neighbor x does not change for a but y changes -> y_bond
-					y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;							// site b is the neighbor for a
+                auto y_bond_a = -1;
+                auto y_bond_b = -1;
+                auto x_bond_a = -1;
+                auto x_bond_b = -1;
+                if (modEUC(j, 2) == 0) {
+                    // right 
+                    // neighbor x does not change for a but y changes -> y_bond
+                    y_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;                            // site b is the neighbor for a
 
-					// left 
-					// neighbor y does change for a and x changes -> x_bond
-					x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;			// site b is the neighbor for a
+                    // left 
+                    // neighbor y does change for a and x changes -> x_bond
+                    x_bond_a = left >= 0 && down >= 0 ? (2 * left + 2 * down * Lx + 1) : -1;            // site b is the neighbor for a
 
-					// left 
-					// neighbor x does change for a and y changes -> x_bond
-					y_bond_b = left >= 0 && up < Ly ? (2 * left + 2 * up * Lx) : -1;
+                    // left 
+                    // neighbor x does change for a and y changes -> x_bond
+                    y_bond_b = left >= 0 && up < Ly ? (2 * left + 2 * up * Lx) : -1;
 
-					// right 
-					// neighbor x does not change for a but y changes -> y_bond
-					x_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
-				}
-				else
-				{
-					// right a - x changes for a, y changes for a
-					y_bond_a = right < Lx&& down >= 0 ? (2 * right + 2 * down * Lx + 1) : -1;
-					// left b - x does not change y changes
-					y_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
-					// left a - x does not change, y changes;
-					x_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;
-					// right b - x changes, y changes;
-					x_bond_b = right < Lx&& up < Ly ? (2 * right + 2 * up * Lx) : -1;
-				}
+                    // right 
+                    // neighbor x does not change for a but y changes -> y_bond
+                    x_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
+                }
+                else
+                {
+                    // right a - x changes for a, y changes for a
+                    y_bond_a = right < Lx&& down >= 0 ? (2 * right + 2 * down * Lx + 1) : -1;
+                    // left b - x does not change y changes
+                    y_bond_b = up < Ly ? (2 * i + 2 * up * Lx) : -1;
+                    // left a - x does not change, y changes;
+                    x_bond_a = down >= 0 ? (2 * i + 2 * down * Lx + 1) : -1;
+                    // right b - x changes, y changes;
+                    x_bond_b = right < Lx&& up < Ly ? (2 * right + 2 * up * Lx) : -1;
+                }
 
-				// x bonding
-				this->nn[current_elem_a][2] = x_bond_a;
-				this->nn[current_elem_b][2] = x_bond_b;
-				// y bonding
-				this->nn[current_elem_a][1] = y_bond_a;
-				this->nn[current_elem_b][1] = y_bond_b;
-				// z bonding
-				this->nn[current_elem_a][0] = current_elem_a + 1;
-				this->nn[current_elem_b][0] = current_elem_b - 1;
-			}
-		}
-		stout << this->nn << EL;
-		break;
-	case 3:
-		/* Three dimensions */
-		break;
-	default:
-		break;
-	}
+                // x bonding
+                this->nn[current_elem_a][2] = x_bond_a;
+                this->nn[current_elem_b][2] = x_bond_b;
+                // y bonding
+                this->nn[current_elem_a][1] = y_bond_a;
+                this->nn[current_elem_b][1] = y_bond_b;
+                // z bonding
+                this->nn[current_elem_a][0] = current_elem_a + 1;
+                this->nn[current_elem_b][0] = current_elem_b - 1;
+            }
+        }
+        stout << this->nn << EL;
+        break;
+    case 3:
+        /* Three dimensions */
+        break;
+    default:
+        break;
+    }
 }
 // ------------------------------------------------------------- next nearest neighbors -------------------------------------------------------------
 
@@ -468,21 +468,21 @@ void HexagonalLattice::calculate_nn_sbc()
 */
 void HexagonalLattice::calculate_nnn_pbc()
 {
-	this->nnn = v_2d<int>(this->Ns);
-	switch (this->dim)
-	{
-	case 1:
-		/* One dimension */
-		break;
-	case 2:
-		/* Two dimensions */
-		break;
-	case 3:
-		/* Three dimensions */
-		break;
-	default:
-		break;
-	}
+    this->nnn = v_2d<int>(this->Ns);
+    switch (this->dim)
+    {
+    case 1:
+        /* One dimension */
+        break;
+    case 2:
+        /* Two dimensions */
+        break;
+    case 3:
+        /* Three dimensions */
+        break;
+    default:
+        break;
+    }
 }
 
 /*
@@ -490,21 +490,21 @@ void HexagonalLattice::calculate_nnn_pbc()
 */
 void HexagonalLattice::calculate_nnn_obc()
 {
-	this->nnn = v_2d<int>(this->Ns);
-	switch (this->dim)
-	{
-	case 1:
-		/* One dimension */
-		break;
-	case 2:
-		/* Two dimensions */
-		break;
-	case 3:
-		/* Three dimensions */
-		break;
-	default:
-		break;
-	}
+    this->nnn = v_2d<int>(this->Ns);
+    switch (this->dim)
+    {
+    case 1:
+        /* One dimension */
+        break;
+    case 2:
+        /* Two dimensions */
+        break;
+    case 3:
+        /* Three dimensions */
+        break;
+    default:
+        break;
+    }
 }
 
 // ------------------------------------------------------------- coordinates -------------------------------------------------------------
@@ -514,22 +514,22 @@ void HexagonalLattice::calculate_nnn_obc()
 */
 void HexagonalLattice::calculate_coordinates()
 {
-	const int LxLy = Lx * Ly;
-	this->coord = v_2d<int>(this->Ns, v_1d<int>(3, 0));
-	// we must categorize elements by pairs
-	for (uint i = 0; i < Ns; i++) {
-		this->coord[i][0] = (int(1.0 * i / 2.0)) % Lx;						// x axis coordinate
-		this->coord[i][1] = (int(1.0 * i / (2.0 * Lx))) % Ly;				// y axis coordinate
-		this->coord[i][2] = (int(1.0 * i / (LxLy))) % Lz;					// z axis coordinate			
+    const int LxLy = Lx * Ly;
+    this->coord = v_2d<int>(this->Ns, v_1d<int>(3, 0));
+    // we must categorize elements by pairs
+    for (uint i = 0; i < Ns; i++) {
+        this->coord[i][0] = (int(1.0 * i / 2.0)) % Lx;                      // x axis coordinate
+        this->coord[i][1] = (int(1.0 * i / (2.0 * Lx))) % Ly;               // y axis coordinate
+        this->coord[i][2] = (int(1.0 * i / (LxLy))) % Lz;                   // z axis coordinate            
 
-		// we calculate the big Y that is enumerated normally accordingly and then calculate the small y which is twice bigger or twice bigger + 1
-		if (i % 2 == 0)
-			this->coord[i][1] = this->coord[i][1] * 2;
-		else
-			this->coord[i][1] = this->coord[i][1] * 2 + 1;
+        // we calculate the big Y that is enumerated normally accordingly and then calculate the small y which is twice bigger or twice bigger + 1
+        if (i % 2 == 0)
+            this->coord[i][1] = this->coord[i][1] * 2;
+        else
+            this->coord[i][1] = this->coord[i][1] * 2 + 1;
 
-		//stout << VEQ(i) << "->(" << this->coordinates[i][0] << "," << this->coordinates[i][1] << "," << this->coordinates[i][2] << ")\n";
-	}
+        //stout << VEQ(i) << "->(" << this->coordinates[i][0] << "," << this->coordinates[i][1] << "," << this->coordinates[i][2] << ")\n";
+    }
 
 
 }
@@ -539,41 +539,41 @@ void HexagonalLattice::calculate_coordinates()
 */
 void HexagonalLattice::calculate_kVec()
 {
-	const auto two_pi_over_Lx = TWOPI / Lx / a;
-	const auto two_pi_over_Ly = TWOPI / Ly / a;
-	const auto two_pi_over_Lz = TWOPI / Lz / c;
+    const auto two_pi_over_Lx = TWOPI / Lx / a;
+    const auto two_pi_over_Ly = TWOPI / Ly / a;
+    const auto two_pi_over_Lz = TWOPI / Lz / c;
 
-	const arma::vec b1 = { 1. / sqrt(3), 1. / 3., 0 };
-	const arma::vec b2 = { -1. / sqrt(3), 1. / 3., 0 };
-	const arma::vec b3 = { 0, 0, 1 };
+    const arma::vec b1 = { 1. / sqrt(3), 1. / 3., 0 };
+    const arma::vec b2 = { -1. / sqrt(3), 1. / 3., 0 };
+    const arma::vec b3 = { 0, 0, 1 };
 
-	for (int qx = 0; qx < Lx; qx++) {
-		double kx = -PI + two_pi_over_Lx * qx;
-		for (int qy = 0; qy < Ly; qy++) {
-			double ky = -PI + two_pi_over_Ly * qy;
-			for (int qz = 0; qz < Lz; qz++) {
-				double kz = -PI + two_pi_over_Lz * qz;
-				uint iter = qz * (Lx * Ly) + qy * Lx + qx;
-				this->kVec.row(iter) = (kx * b1 + ky * b2 + kz * b3).st();
-			}
-		}
-	}
+    for (int qx = 0; qx < Lx; qx++) {
+        double kx = -PI + two_pi_over_Lx * qx;
+        for (int qy = 0; qy < Ly; qy++) {
+            double ky = -PI + two_pi_over_Ly * qy;
+            for (int qz = 0; qz < Lz; qz++) {
+                double kz = -PI + two_pi_over_Lz * qz;
+                uint iter = qz * (Lx * Ly) + qy * Lx + qx;
+                this->kVec.row(iter) = (kx * b1 + ky * b2 + kz * b3).st();
+            }
+        }
+    }
 
 }
 
 void HexagonalLattice::calculate_rVec()
 {
-	for (int x = 0; x < this->Lx; x++)
-	{
-		for (int y = 0; y < this->Ly; y++)
-		{
-			for (int z = 0; z < this->Lz; z++)
-			{
-				const auto _iter = z * (this->Lx * this->Ly) + y * this->Lx + x;
-				this->rVec.row(_iter) = this->getRealVec(x, y, z).st();
-			}
-		}
-	}
+    for (int x = 0; x < this->Lx; x++)
+    {
+        for (int y = 0; y < this->Ly; y++)
+        {
+            for (int z = 0; z < this->Lz; z++)
+            {
+                const auto _iter = z * (this->Lx * this->Ly) + y * this->Lx + x;
+                this->rVec.row(_iter) = this->getRealVec(x, y, z).st();
+            }
+        }
+    }
 }
 
 // ############################################################################################################################################################
@@ -584,49 +584,49 @@ void HexagonalLattice::calculate_rVec()
 
 v_1d<uint> HexagonalLattice::get_flux_sites(int X, int Y, int Z) const
 {
-	v_1d<uint> _flux_sites;
-	if (X > Lx || Y > Ly || Z > Lz)
-	{
-		LOGINFO("The site is out of the lattice bounds.", LOG_TYPES::ERROR, 3);
-		return _flux_sites;
-	}
+    v_1d<uint> _flux_sites;
+    if (X > Lx || Y > Ly || Z > Lz)
+    {
+        LOGINFO("The site is out of the lattice bounds.", LOG_TYPES::ERROR, 3);
+        return _flux_sites;
+    }
 
-	if (this->dim < 2)
-	{
-		LOGINFO("The dimension is too low for the hexagonal lattice.", LOG_TYPES::ERROR, 3);
-		return _flux_sites;
-	}
+    if (this->dim < 2)
+    {
+        LOGINFO("The dimension is too low for the hexagonal lattice.", LOG_TYPES::ERROR, 3);
+        return _flux_sites;
+    }
 
-	// calculate the starting point 
-	const uint node_start = 2 * (X + Lx * Y + Lx * Ly * Z) + 1;
-	_flux_sites.push_back(node_start);
+    // calculate the starting point 
+    const uint node_start = 2 * (X + Lx * Y + Lx * Ly * Z) + 1;
+    _flux_sites.push_back(node_start);
 
-	// get neighbor up
-	const uint node_up 		= this->nn[node_start][0];
-	_flux_sites.push_back(node_up);
+    // get neighbor up
+    const uint node_up      = this->nn[node_start][0];
+    _flux_sites.push_back(node_up);
 
-	// get neighbor right (x bond)
-	const uint node_right 	= (node_up > 0) ? this->nn[node_up][2] : -1;
-	_flux_sites.push_back(node_right);
+    // get neighbor right (x bond)
+    const uint node_right   = (node_up > 0) ? this->nn[node_up][2] : -1;
+    _flux_sites.push_back(node_right);
 
-	// get neighbor right again (y bond)
-	const uint node_right_2 = (node_right > 0) ? this->nn[node_right][1] : -1;
-	_flux_sites.push_back(node_right_2);
+    // get neighbor right again (y bond)
+    const uint node_right_2 = (node_right > 0) ? this->nn[node_right][1] : -1;
+    _flux_sites.push_back(node_right_2);
 
-	// get neighbor down (z bond)
-	const uint node_down 	= (node_right_2 > 0) ? this->nn[node_right_2][3] : -1;
-	_flux_sites.push_back(node_down);
+    // get neighbor down (z bond)
+    const uint node_down    = (node_right_2 > 0) ? this->nn[node_right_2][3] : -1;
+    _flux_sites.push_back(node_down);
 
-	// get neighbor left (x bond)
-	const uint node_left 	= (node_down > 0) ? this->nn[node_down][5] : -1;
-	_flux_sites.push_back(node_left);
+    // get neighbor left (x bond)
+    const uint node_left    = (node_down > 0) ? this->nn[node_down][5] : -1;
+    _flux_sites.push_back(node_left);
 
-	// get neighbor left again (y bond)
-	const uint node_left_2 	= (node_left > 0) ? this->nn[node_left][4] : -1;
-	_flux_sites.push_back(node_left_2);
+    // get neighbor left again (y bond)
+    const uint node_left_2  = (node_left > 0) ? this->nn[node_left][4] : -1;
+    _flux_sites.push_back(node_left_2);
 
-	_flux_sites = {node_up, node_right, node_right_2, node_down, node_left, node_left_2};
-	std::cout << _flux_sites << std::endl;
+    _flux_sites = {node_up, node_right, node_right_2, node_down, node_left, node_left_2};
+    std::cout << _flux_sites << std::endl;
 
-	return _flux_sites;
+    return _flux_sites;
 }

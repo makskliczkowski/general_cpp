@@ -851,7 +851,7 @@ namespace MonteCarlo
         if (this->nSolvers_ < 1) {
             throw std::invalid_argument("The number of solvers must be greater than 0.");
         }
-        Timer _timer;														// timer for the training
+        Timer _timer;                                                       // timer for the training
         
         // Initialize MPI if useMPI is true
         if constexpr (useMPI) 
@@ -865,45 +865,45 @@ namespace MonteCarlo
 
         // Initialize the progress bar and training information
         {
-            this->pBar_ = std::make_unique<pBar>(progPrc, _par.MC_sam_);	// set the progress bar		
+            this->pBar_ = std::make_unique<pBar>(progPrc, _par.MC_sam_);    // set the progress bar     
             
-            _par.hi();														// set the info about training
+            _par.hi();                                                      // set the info about training
             for (size_t i = 0; i < this->nSolvers_; ++i)
-                this->MCSs_[i]->reset(_par.nblck_);						    // reset the derivatives
+                this->MCSs_[i]->reset(_par.nblck_);                         // reset the derivatives
         }
-        const size_t _config_size = this->MCSs_[0]->getConfigSize();		// get the size of the configuration
+        const size_t _config_size = this->MCSs_[0]->getConfigSize();        // get the size of the configuration
 
         // resize the losses
-        this->losses_.resize(this->nSolvers_);							    // losses for each solver
+        this->losses_.resize(this->nSolvers_);                              // losses for each solver
         for (size_t i = 0; i < this->nSolvers_; ++i)    
-            this->losses_[i].resize(_par.nblck_);			    	        // losses for each solver
+            this->losses_[i].resize(_par.nblck_);                           // losses for each solver
         
         // resize the means
-        this->meanLosses_.resize(this->nSolvers_);				            // mean losses for each solver
+        this->meanLosses_.resize(this->nSolvers_);                          // mean losses for each solver
         for (size_t i = 0; i < this->nSolvers_; ++i) {
-            this->meanLosses_[i].resize(_par.MC_sam_);	    		        // mean losses for each solver
+            this->meanLosses_[i].resize(_par.MC_sam_);                      // mean losses for each solver
         }    
         // resize the standard deviations
-        this->stdLosses_.resize(this->nSolvers_);					        // standard deviation of the losses for each solver
+        this->stdLosses_.resize(this->nSolvers_);                           // standard deviation of the losses for each solver
         for (size_t i = 0; i < this->nSolvers_; ++i) {
-            this->stdLosses_[i].resize(_par.MC_sam_);				        // standard deviation of the losses for each solver
+            this->stdLosses_[i].resize(_par.MC_sam_);                       // standard deviation of the losses for each solver
         }    
         // resize the best losses
-        this->bestLosses_.clear();										    // best losses for each solver
-        this->bestLosses_.resize(_par.MC_sam_);					            
-        this->bestStdLosses_.clear();									    // best standard deviation of the losses for each solver
+        this->bestLosses_.clear();                                          // best losses for each solver
+        this->bestLosses_.resize(_par.MC_sam_);                             
+        this->bestStdLosses_.clear();                                       // best standard deviation of the losses for each solver
         this->bestStdLosses_.resize(_par.MC_sam_);
 
         // Set the random state and the number of flips
         for (size_t i = 0; i < this->nSolvers_; ++i)
         {
-            this->MCSs_[i]->setRandomState();       	    			    // set the random state at the begining and the number of flips
-            this->MCSs_[i]->setRandomFlipNum(_par.nFlip);				    // set the random state at the begining and the number of flips
+            this->MCSs_[i]->setRandomState();                               // set the random state at the begining and the number of flips
+            this->MCSs_[i]->setRandomFlipNum(_par.nFlip);                   // set the random state at the begining and the number of flips
         }
 
         // -------------------------------------------------------------------
         LOGINFO("", LOG_TYPES::TRACE, 30, '#', 2);
-        LOGINFO("Starting the training process.", LOG_TYPES::INFO, 2);		// inform the user about the start of the training
+        LOGINFO("Starting the training process.", LOG_TYPES::INFO, 2);      // inform the user about the start of the training
         for (size_t i = 1; i <= _par.MC_sam_; ++i)                          // go through the training steps
         {
             try {

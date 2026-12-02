@@ -21,31 +21,31 @@
 
 namespace Vectors
 {
-	// ###################### F R O M   A R M A D I L L O ######################
+    // ###################### F R O M   A R M A D I L L O ######################
 
-	/*
-	* @brief Transform container type to std::vector of the same subtype
-	* @param _in container with a given type
-	* @returns std::vector of a given type
-	*/
-	template<template <class _Tin> class _T, class _Tin>
-	inline std::vector<_Tin> colToVec(const _T<_Tin>& _in)
-	{
-		std::vector<_Tin> t_(_in.size());
-		auto it = 0;
-		for (const auto& _inner : _in)
-			t_[it++] = _inner;
-		return t_;
-	}
+    /*
+    * @brief Transform container type to std::vector of the same subtype
+    * @param _in container with a given type
+    * @returns std::vector of a given type
+    */
+    template<template <class _Tin> class _T, class _Tin>
+    inline std::vector<_Tin> colToVec(const _T<_Tin>& _in)
+    {
+        std::vector<_Tin> t_(_in.size());
+        auto it = 0;
+        for (const auto& _inner : _in)
+            t_[it++] = _inner;
+        return t_;
+    }
 
-	template<template <class _Tin> class _T, class _Tin>
-	inline void colToVec(const _T<_Tin>& _in, std::vector<_Tin>& _out)
-	{
-		_out = std::vector<_Tin>(_in.size());
-		auto it = 0;
-		for (const auto& _inner : _in)
-			_out[it++] = _inner;
-	}
+    template<template <class _Tin> class _T, class _Tin>
+    inline void colToVec(const _T<_Tin>& _in, std::vector<_Tin>& _out)
+    {
+        _out = std::vector<_Tin>(_in.size());
+        auto it = 0;
+        for (const auto& _inner : _in)
+            _out[it++] = _inner;
+    }
 };
 
 #endif // !CONTAINERS_VECTOR_ARMA_H

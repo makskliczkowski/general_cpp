@@ -27,67 +27,67 @@
 */
 namespace States
 {
-	// ###################### T R A N S F O R M A T I O N ######################
+    // ###################### T R A N S F O R M A T I O N ######################
 
-	/*
-	* @brief Transform vector of indices to full state in Fock real space basis.
-	* @param _Ns number of lattice sites
-	* @param _state single particle orbital indices
-	* @returns an Armadillo vector in the Fock basis
-	*/
-	template<typename _T>
-	inline arma::Col<double> transformIdxToState(uint _Ns, const _T& _state)
-	{
-		arma::Col<double> _out(_Ns, arma::fill::zeros);
-		for (auto& i : _state)
-			_out(i) = 1;
-		return _out;
-	}
+    /*
+    * @brief Transform vector of indices to full state in Fock real space basis.
+    * @param _Ns number of lattice sites
+    * @param _state single particle orbital indices
+    * @returns an Armadillo vector in the Fock basis
+    */
+    template<typename _T>
+    inline arma::Col<double> transformIdxToState(uint _Ns, const _T& _state)
+    {
+        arma::Col<double> _out(_Ns, arma::fill::zeros);
+        for (auto& i : _state)
+            _out(i) = 1;
+        return _out;
+    }
 
-	template <typename _T>
-	inline arma::Row<double> transformIdxToStateR(uint _Ns, const _T& _state)
-	{
-		arma::Row<double> _out(_Ns, arma::fill::zeros);
-		for (auto& i : _state)
-			_out(i) = 1;
-		return _out;
-	}
+    template <typename _T>
+    inline arma::Row<double> transformIdxToStateR(uint _Ns, const _T& _state)
+    {
+        arma::Row<double> _out(_Ns, arma::fill::zeros);
+        for (auto& i : _state)
+            _out(i) = 1;
+        return _out;
+    }
 
-	//template<typename _T>
-	//inline void transformIdxToState(uint _Ns, const _T& _state, arma::Col<double>& _out)
-	//{
-	//	_out = arma::Col<double>(_Ns, arma::fill::zeros);
-	//	for (auto& i : _state)
-	//		_out(i) = 1;
-	//}
+    //template<typename _T>
+    //inline void transformIdxToState(uint _Ns, const _T& _state, arma::Col<double>& _out)
+    //{
+    //  _out = arma::Col<double>(_Ns, arma::fill::zeros);
+    //  for (auto& i : _state)
+    //      _out(i) = 1;
+    //}
 
-	// --------------------------------------------------------------------------
+    // --------------------------------------------------------------------------
 
-	/*
-	* @brief Transform vector of indices to full state in Fock real space basis.
-	* @param _Ns number of lattice sites
-	* @param _state single particle orbital indices
-	* @returns an Armadillo vector in the Fock basis
-	*/
-	template<typename _T>
-	inline sul::dynamic_bitset<> transformIdxToBitset(uint _Ns, const _T& _state)
-	{
-		sul::dynamic_bitset<> _out(_Ns);
-		for (auto& i : _state)
-			_out[_Ns - i - 1] = true;
-		return _out;
-	}
+    /*
+    * @brief Transform vector of indices to full state in Fock real space basis.
+    * @param _Ns number of lattice sites
+    * @param _state single particle orbital indices
+    * @returns an Armadillo vector in the Fock basis
+    */
+    template<typename _T>
+    inline sul::dynamic_bitset<> transformIdxToBitset(uint _Ns, const _T& _state)
+    {
+        sul::dynamic_bitset<> _out(_Ns);
+        for (auto& i : _state)
+            _out[_Ns - i - 1] = true;
+        return _out;
+    }
 
-	//template<typename _T>
-	//inline void transformIdxToBitset(uint _Ns, const _T& _state, sul::dynamic_bitset<>& _out)
-	//{
-	//	_out = sul::dynamic_bitset<>(_Ns);
-	//	for (auto& i : _state)
-	//		_out[_Ns - i - 1] = true;
-	//	return _out;
-	//}
+    //template<typename _T>
+    //inline void transformIdxToBitset(uint _Ns, const _T& _state, sul::dynamic_bitset<>& _out)
+    //{
+    //  _out = sul::dynamic_bitset<>(_Ns);
+    //  for (auto& i : _state)
+    //      _out[_Ns - i - 1] = true;
+    //  return _out;
+    //}
 
-	// --------------------------------------------------------------------------
+    // --------------------------------------------------------------------------
 
 };
 

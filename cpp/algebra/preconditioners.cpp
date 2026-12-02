@@ -35,21 +35,21 @@ namespace algebra
             * @return Preconditioner<T, _symmetric>* A pointer to the chosen preconditioner.
             *         Returns nullptr if the specified type is not recognized.
             */
-			template <typename T, bool _symmetric>
-			inline Preconditioner<T, _symmetric>* choose(Symmetric::PreconditionerType i) {
-				switch (i) {
-				case Symmetric::PreconditionerType::Identity:
-					return new IdentityPreconditioner<T, _symmetric>;
-				case Symmetric::PreconditionerType::Jacobi:
-					return new JacobiPreconditioner<T, _symmetric>;
-				case Symmetric::PreconditionerType::IncompleteCholesky:
-					return new IncompleteCholeskyPreconditioner<T, _symmetric>;
-				case Symmetric::PreconditionerType::IncompleteLU:
-					return new IncompleteLUPreconditioner<T, _symmetric>;
-				default:
-					return nullptr;
-				};
-			}
+            template <typename T, bool _symmetric>
+            inline Preconditioner<T, _symmetric>* choose(Symmetric::PreconditionerType i) {
+                switch (i) {
+                case Symmetric::PreconditionerType::Identity:
+                    return new IdentityPreconditioner<T, _symmetric>;
+                case Symmetric::PreconditionerType::Jacobi:
+                    return new JacobiPreconditioner<T, _symmetric>;
+                case Symmetric::PreconditionerType::IncompleteCholesky:
+                    return new IncompleteCholeskyPreconditioner<T, _symmetric>;
+                case Symmetric::PreconditionerType::IncompleteLU:
+                    return new IncompleteLUPreconditioner<T, _symmetric>;
+                default:
+                    return nullptr;
+                };
+            }
             // template instantiation
             template Preconditioner<double, false>* choose<double, false>(Symmetric::PreconditionerType i);
             template Preconditioner<double, true>* choose<double, true>(Symmetric::PreconditionerType i);

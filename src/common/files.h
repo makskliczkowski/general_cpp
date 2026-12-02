@@ -48,11 +48,11 @@ inline int openFile(T& file, std::string fileName, std::ios_base::openmode mode 
 
 template <typename Type>
 inline void printSepP(std::ostream& output, char sep, uint16_t width, uint16_t prec, Type arg) {
-	output.width(width); output << str_p(arg, prec) << std::string(1, sep);
+    output.width(width); output << str_p(arg, prec) << std::string(1, sep);
 }
 template <typename Type, typename... Types>
 inline void printSepP(std::ostream& output, char sep, uint16_t width, uint16_t prec, Type arg, Types... elements) {
-	printSepP(output, sep, width, prec, arg);	printSepP(output, sep, width, prec, elements...);
+    printSepP(output, sep, width, prec, arg);   printSepP(output, sep, width, prec, elements...);
 }
 
 /*
@@ -65,7 +65,7 @@ inline void printSepP(std::ostream& output, char sep, uint16_t width, uint16_t p
 */
 template <typename... Types>
 inline void printSeparatedP(std::ostream& output, char sep, uint16_t width, bool endline, uint16_t prec, Types... elements) {
-	printSepP(output, sep, width, prec, elements...); if (endline) output << std::endl;
+    printSepP(output, sep, width, prec, elements...); if (endline) output << std::endl;
 }
 
 /*
@@ -78,7 +78,7 @@ inline void printSeparatedP(std::ostream& output, char sep, uint16_t width, bool
 */
 template <typename... Types>
 inline void printSeparated(std::ostream& output, char sep, uint16_t width, bool endline, Types... elements) {
-	printSepP(output, sep, width, 8, elements...); if (endline) output << std::endl;
+    printSepP(output, sep, width, 8, elements...); if (endline) output << std::endl;
 }
 
 #endif

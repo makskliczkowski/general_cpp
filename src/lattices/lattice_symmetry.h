@@ -22,12 +22,12 @@
 
 namespace LatticeSym
 {
-	using Perm = std::vector<uint32_t>;
+    using Perm = std::vector<uint32_t>;
 
-	std::vector<Perm> translation_perms(std::size_t Lx, std::size_t Ly, std::size_t sites_per_cell);
-	std::vector<Perm> point_group_perms_square(std::size_t Lx, std::size_t Ly);
-	std::vector<Perm> space_group_perms(std::size_t Lx, std::size_t Ly, std::size_t sites_per_cell, bool full_point_group);
-	std::vector<std::vector<uint32_t>> cayley_table(const std::vector<Perm>& perms);
+    std::vector<Perm> translation_perms(std::size_t Lx, std::size_t Ly, std::size_t sites_per_cell);
+    std::vector<Perm> point_group_perms_square(std::size_t Lx, std::size_t Ly);
+    std::vector<Perm> space_group_perms(std::size_t Lx, std::size_t Ly, std::size_t sites_per_cell, bool full_point_group);
+    std::vector<std::vector<uint32_t>> cayley_table(const std::vector<Perm>& perms);
 }
 
 #endif // !LATTICE_SYMMETRY_H
