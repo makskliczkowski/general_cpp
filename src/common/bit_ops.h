@@ -1,11 +1,12 @@
 /******************************************************************************
  *
- *  @file src/Include/bit_ops.h
+ *  @file src/common/bit_ops.h
  *  @brief Generic word-level bit operations on 64-bit integers.
  *
  *  @project general_cpp
  *  @author  Maksymilian Kliczkowski
- *  @details Convention-free: functions act on bit indices only; any site-to-bit
+ *  @details Convention-free: functions act on bit indices only. Any site-to-bit
+ *  mapping is the caller's responsibility.
  *
  *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
  *  SPDX-License-Identifier: MIT
@@ -13,8 +14,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef BIT_OPS_H
-#define BIT_OPS_H
 
 /**
 * @brief Generic word-level bit operations on 64-bit integers.
@@ -208,8 +207,6 @@ namespace BitOps
         return ((value << shift) | (value >> (bits - shift))) & mask;
     }
 } // namespace BitOps
-
-#endif //! BIT_OPS_H
 
 // -----------------------------------------------------------------------------
 //! EOF

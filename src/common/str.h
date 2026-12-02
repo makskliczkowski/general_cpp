@@ -1,11 +1,10 @@
 /******************************************************************************
  *
- *  @file src/Include/str.h
+ *  @file src/common/str.h
  *  @brief String utilities, formatting, precise conversion, and colorizer.
  *
  *  @project general_cpp
  *  @author  Maksymilian Kliczkowski
- *
  *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
  *  SPDX-License-Identifier: MIT
  *
@@ -18,8 +17,10 @@
 #include <iostream>
 #include <sstream>
 #include <charconv>
+#include <concepts>
 #include <type_traits>
 #include <complex>
+#include <tuple>
 #include <utility>
 #include <cstdint>
 
@@ -34,21 +35,18 @@ using t_3d = std::tuple<T, T, T>;                                   // 3d tuple
 template<class T>
 using t_2d = std::pair<T, T>;                                       // 2d tuple - pair
 
-#define SSTR ::std::string
-#define STR ::std::to_string
-#define STRS(str) str_p(str, 2, true)
-#define STRP(str,prec) str_p(str, prec)
-#define STRPS(str, prec) str_p(str, prec, true)
-using strVec = v_1d<::std::string>;
+using SSTR      = ::std::string;
+using strVec    = v_1d<::std::string>;
 
 
 // ############################################################### P R E C I S E   S T R I N G ###############################################################
 
 /**
-*@brief Changes a value to a string with a given precision
-*@param v Value to be transformed
-*@param n Precision default 2
-*@return String of a value
+* @brief Changes a value to a string with a given precision
+* @param v Value to be transformed
+* @param n Precision default 2
+* @param scientific Use the scientific format instead of the fixed one
+* @return String of a value
 */
 template <typename _T>
 inline std::string str_p(const _T v, const int n = 2, bool scientific = false) {
@@ -94,15 +92,15 @@ inline std::string str_p(const std::complex<double> v, const int n, bool scienti
     return std::string(buf, p);
 }
 template <>
-inline std::string str_p(std::string_view v, const int n, bool scientific) {
+inline std::string str_p(std::string_view v, [[maybe_unused]] const int n, [[maybe_unused]] bool scientific) {
     return std::string(v);
 }
 template <>
-inline std::string str_p(const char* v, const int n, bool scientific) {
+inline std::string str_p(const char* v, [[maybe_unused]] const int n, [[maybe_unused]] bool scientific) {
     return SSTR(v);
 }
 template <>
-inline std::string str_p(strVec v, const int n, bool scientific) {
+inline std::string str_p(strVec v, [[maybe_unused]] const int n, [[maybe_unused]] bool scientific) {
     if (v.empty()) return {};
     std::size_t total = v.size() - 1;
     for (const auto& s : v) total += s.size();
@@ -112,6 +110,42 @@ inline std::string str_p(strVec v, const int n, bool scientific) {
         out += v[i];
     }
     return out;
+}
+
+/**
+* @brief Converts a number to a string with std::to_string.
+*/
+template <typename _T>
+[[nodiscard]] inline std::string STR(const _T& v)
+{
+    return std::to_string(v);
+}
+
+/**
+* @brief Converts a value to a string in the scientific format, precision 2.
+*/
+template <typename _T>
+[[nodiscard]] inline std::string STRS(const _T& v)
+{
+    return str_p(v, 2, true);
+}
+
+/**
+* @brief Converts a value to a string in the fixed format with the given precision.
+*/
+template <typename _T>
+[[nodiscard]] inline std::string STRP(const _T& v, int prec)
+{
+    return str_p(v, prec);
+}
+
+/**
+* @brief Converts a value to a string in the scientific format with the given precision.
+*/
+template <typename _T>
+[[nodiscard]] inline std::string STRPS(const _T& v, int prec)
+{
+    return str_p(v, prec, true);
 }
 
 namespace StrParser
@@ -138,67 +172,92 @@ namespace StrParser
 
     // ###################################################################################################################################
 
-    bool isNumber(std::string_view s);
-    bool isAlphanum(std::string_view s);
-    bool contanins(std::string_view s, std::string_view sub);
+    [[nodiscard]] bool isNumber(std::string_view s);
+    [[nodiscard]] bool isAlphanum(std::string_view s);
+    [[nodiscard]] bool contanins(std::string_view s, std::string_view sub);
 
     // ###################################################################################################################################
 
-    strVec split(std::string_view s, char delimiter = '\t');
-    strVec split(std::string_view s, std::string_view delimiter = "\t");
-    strVec fromPtr(int argc, char** argv, unsigned int offset = 1);
-
-    // ###################################################################################################################################
-
-    bool endsWith(std::string_view _str, std::string_view _suf);
-    
+    [[nodiscard]] strVec split(std::string_view s, char delimiter = '\t');
+    [[nodiscard]] strVec split(std::string_view s, std::string_view delimiter = "\t");
 };
 
 
 // ############################################################### V E C T O R I Z E ###############################################################
 
-strVec splitStr(std::string_view s, std::string_view delimiter = "\t");
-strVec fromPtr(int argc, char** argv, unsigned int offset = 1);
+[[nodiscard]] strVec splitStr(std::string_view s, std::string_view delimiter = "\t");
 
 // ############################################################### S E P A R A T E D   S T R I N G ###############################################################
 
-template <typename Type>
-inline void strSepP(std::string& _out, char _sep, uint16_t prec, bool scien, Type arg) {
-    _out += str_p(arg, prec, scien);
-}
-
-template <typename Type, typename... Types>
-inline void strSepP(std::string& _out, char _sep, uint16_t prec, bool scien, Type arg, Types... elements) {
-    strSepP(_out, _sep, prec, scien, arg);  
-    _out += std::string(1, _sep);
-    strSepP(_out, _sep, prec, scien, elements...);
+/**
+* @brief Writes the elements separated by a character into a string or a stream.
+* @details A string sink receives the elements joined by the separator. A stream sink
+*          receives every element padded to the given width.
+* @tparam Sink std::string or a type derived from std::ostream.
+* @param out Sink to be written to.
+* @param sep Separator character.
+* @param width Column width of one element (stream sink only).
+* @param prec Precision of the numbers.
+* @param scien Use the scientific format.
+* @param trailing Put the separator after the last element too.
+* @param elements Values to be written.
+*/
+template <typename Sink, typename... Types>
+    requires (std::same_as<Sink, std::string> || std::derived_from<Sink, std::ostream>)
+inline void sepP(Sink& out, char sep, uint16_t width, uint16_t prec, bool scien, bool trailing, Types... elements)
+{
+    bool first = true;
+    auto put = [&](const auto& arg)
+    {
+        const std::string text = str_p(arg, prec, scien);
+        if constexpr(std::is_same_v<Sink, std::string>)
+        {
+            if(!first && !trailing)
+                out += sep;
+            out += text;
+            if(trailing)
+                out += sep;
+        }
+        else
+        {
+            if(!first && !trailing)
+                out << sep;
+            out.width(width);
+            out << text;
+            if(trailing)
+                out << sep;
+        }
+        first = false;
+    };
+    (put(elements), ...);
 }
 
 template <typename... Types>
 inline void strSeparatedP(std::string& out, char sep, uint16_t prec, Types... elements) {
-    strSepP(out, sep, prec, false, elements...);
+    sepP(out, sep, 0, prec, false, false, elements...);
 }
 
 template <typename... Types>
 inline void strSeparatedS(std::string& out, char sep, Types... elements) {
-    strSepP(out, sep, 2, true, elements...);
+    sepP(out, sep, 0, 2, true, false, elements...);
 }
 
 template <typename... Types>
 inline void strSeparated(std::string& out, char sep, Types... elements) {
-    strSepP(out, sep, 2, false, elements...);
+    sepP(out, sep, 0, 2, false, false, elements...);
 }
 
 /**
 * @brief Checks if a given string ends with a specified suffix.
-* 
-* This function determines whether the string `_str` ends with the suffix `_suf`.
-* 
 * @param _str The string to be checked.
 * @param _suf The suffix to be checked for.
 * @return true if `_str` ends with `_suf`, false otherwise.
 */
-inline bool endsWith(std::string_view _str, std::string_view _suf)
+[[nodiscard]] inline bool endsWith(std::string_view _str, std::string_view _suf)
 {
     return _str.size() >= _suf.size() && 0 == _str.compare(_str.size() - _suf.size(), _suf.size(), _suf);
 }
+
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

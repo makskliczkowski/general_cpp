@@ -1,7 +1,15 @@
 /******************************************************************************
- * Generic C++20 command-line and configuration-file parsing.
- * SPDX-License-Identifier: MIT
+ *
+ *  @file src/user_interface/ui.h
+ *  @brief Generic C++20 command-line and configuration-file parsing.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
  ******************************************************************************/
+
 #pragma once
 
 #include <charconv>
@@ -105,3 +113,7 @@ private:
 };
 
 } // namespace genutils::cli
+
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

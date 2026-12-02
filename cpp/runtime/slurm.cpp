@@ -1,11 +1,10 @@
 /******************************************************************************
  *
- *  @file cpp/slurm.cpp
+ *  @file cpp/runtime/slurm.cpp
  *  @brief Implementations for Slurm runtime utilities.
  *
  *  @project general_cpp
  *  @author  Maksymilian Kliczkowski
- *
  *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
  *  SPDX-License-Identifier: MIT
  *
@@ -20,7 +19,6 @@
 #include <stdexcept>
 #include <chrono>
 #include <csignal>
-#include <string>
 
 namespace {
 volatile std::sig_atomic_t checkpoint_signal_value = 0;
@@ -190,3 +188,7 @@ namespace Slurm
         return cached_remaining < limit_seconds;
     }
 }
+
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

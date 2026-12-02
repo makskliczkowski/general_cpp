@@ -13,8 +13,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef CONTAINERS_DATA_CONTAINER_H
-#define CONTAINERS_DATA_CONTAINER_H
 
 #include <complex>
 #include <cstddef>
@@ -319,4 +317,6 @@ namespace Simulation
 
 };
 
-#endif // !CONTAINERS_DATA_CONTAINER_H
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

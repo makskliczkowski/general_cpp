@@ -12,8 +12,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef CONTAINERS_VECTOR_CONVERT_H
-#define CONTAINERS_VECTOR_CONVERT_H
 
 #include <algorithm>
 #include <cstddef>
@@ -82,4 +80,6 @@ namespace Vectors
     }
 };
 
-#endif // !CONTAINERS_VECTOR_CONVERT_H
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

@@ -13,8 +13,7 @@
  *
  ******************************************************************************/
 
-#ifndef CONTAINERS_H
-#define CONTAINERS_H
+#pragma once
 
 #include <unordered_map>
 #include <functional>
@@ -42,4 +41,6 @@
 #include "containers/states.h"
 #include "containers/data_container.h"
 
-#endif // !CONTAINERS_H
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

@@ -1,18 +1,20 @@
 /******************************************************************************
  *
- *  @file cpp/exceptions.cpp
+ *  @file cpp/common/exceptions.cpp
  *  @brief Implementations for custom exception handling.
  *
  *  @project general_cpp
  *  @author  Maksymilian Kliczkowski
- *
  *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
  *  SPDX-License-Identifier: MIT
  *
  ******************************************************************************/
 
 #include "../../src/common/exceptions.h"
+
+#include <cstdlib>
 #include <iostream>
+#include <new>
 
 void ExceptionHandler::printException(const std::string& _what, const std::string& _msg, EXCEPTIONENUM::EXCEPTIONS _ex)
 {
@@ -23,8 +25,10 @@ void ExceptionHandler::printException(const std::string& _what, const std::strin
     std::exit(static_cast<int>(_ex));
 }
 
-/*
+/**
 * @brief handles the most common exceptions
+* @param _ePtr stored exception
+* @param _msg message of the caller
 */
 void ExceptionHandler::handleExceptions(std::exception_ptr _ePtr, const std::string& _msg)
 {
@@ -50,3 +54,7 @@ void ExceptionHandler::handleExceptions(std::exception_ptr _ePtr, const std::str
         printException("UNKNOWN EXCEPTION", _msg, EXCEPTIONENUM::EXCEPTIONS::BAD_ALOC);
     };
 }
+
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

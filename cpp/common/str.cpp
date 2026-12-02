@@ -1,11 +1,10 @@
 /******************************************************************************
  *
- *  @file cpp/str.cpp
+ *  @file cpp/common/str.cpp
  *  @brief Implementations for string parsing, splitting, and checking.
  *
  *  @project general_cpp
  *  @author  Maksymilian Kliczkowski
- *
  *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
  *  SPDX-License-Identifier: MIT
  *
@@ -13,46 +12,20 @@
 
 #include "../../src/common/str.h"
 
+#include <cctype>
+
 // ######################################################## STRING RELATED FUNCTIONS ########################################################
 
 /**
 * @brief Splits string according to the delimiter
-* @param A a string to be split
-* @param delimiter A delimiter. Default = '\\t'
+* @param s a string to be split
+* @param delimiter a delimiter. Default = '\\t'
 * @return Split string
 */
 strVec splitStr(std::string_view s, std::string_view delimiter)
 {
-    unsigned long long pos_start    = 0;
-    unsigned long long pos_end      = 0;
-    unsigned long long delim_len    = delimiter.size();
-    std::string token               = "";
-    strVec res                      = {};
-
-    while ((pos_end = s.find(delimiter, pos_start)) != std::string::npos) {
-        token       = s.substr(pos_start, pos_end - pos_start);
-        pos_start   = pos_end + delim_len;
-        res.push_back(token);
-    }
-    res.emplace_back(s.substr(pos_start));
-    return res;
+    return StrParser::split(s, delimiter);
 }
-
-// ############################################################# STRING FROM CMD ############################################################
-
-/**
-* We want to handle files so let's make the c-way input a string. This way we will parse the command line arguments
-* @param argc number of main input arguments
-* @param argv main input arguments
-* @returns vector of strings with the arguments from command line
-*/
-strVec fromPtr(int argc, char** argv, unsigned int offset)
-{
-    v_1d<std::string> tmp(argc - offset, "");
-    for (unsigned int i = 0; i < (unsigned int)argc - offset; i++)
-        tmp[i] = argv[i + offset];
-    return tmp;
-};
 
 // ###################################################################################################################################
 
@@ -111,19 +84,7 @@ bool StrParser::contanins(std::string_view s, std::string_view sub)
 */
 strVec StrParser::split(std::string_view s, char delimiter)
 {
-    unsigned long long pos_start    = 0;
-    unsigned long long pos_end      = 0;
-    unsigned long long delim_len    = 1;
-    std::string token               = "";
-    strVec res                      = {};
-
-    while ((pos_end = s.find(delimiter, pos_start)) != std::string::npos) {
-        token       = s.substr(pos_start, pos_end - pos_start);
-        pos_start   = pos_end + delim_len;
-        res.push_back(token);
-    }
-    res.emplace_back(s.substr(pos_start));
-    return res;
+    return split(s, std::string_view(&delimiter, 1));
 }
 
 /**
@@ -134,32 +95,18 @@ strVec StrParser::split(std::string_view s, char delimiter)
 */
 strVec StrParser::split(std::string_view s, std::string_view delimiter)
 {
-    unsigned long long pos_start    = 0;
-    unsigned long long pos_end      = 0;
-    unsigned long long delim_len    = delimiter.size();
-    std::string token               = "";
-    strVec res                      = {};
+    std::size_t pos_start   = 0;
+    std::size_t pos_end     = 0;
+    strVec res              = {};
 
-    while ((pos_end = s.find(delimiter, pos_start)) != std::string::npos) {
-        token       = s.substr(pos_start, pos_end - pos_start);
-        pos_start   = pos_end + delim_len;
-        res.push_back(token);
+    while ((pos_end = s.find(delimiter, pos_start)) != std::string_view::npos) {
+        res.emplace_back(s.substr(pos_start, pos_end - pos_start));
+        pos_start = pos_end + delimiter.size();
     }
     res.emplace_back(s.substr(pos_start));
     return res;
 }
 
-// ###################################################################################################################################
-
-/**
-* @brief Checks if a given string ends with a specified suffix.
-* @param _str The string to be checked.
-* @param _suf The suffix to be checked for.
-* @return true if `_str` ends with `_suf`, false otherwise.
-*/
-bool StrParser::endsWith(std::string_view _str, std::string_view _suf)
-{
-    return _str.size() >= _suf.size() && 0 == _str.compare(_str.size() - _suf.size(), _suf.size(), _suf);
-}
-
-// ###################################################################################################################################
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

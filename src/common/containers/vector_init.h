@@ -12,8 +12,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef CONTAINERS_VECTOR_INIT_H
-#define CONTAINERS_VECTOR_INIT_H
 
 #include <numeric>
 #include <type_traits>
@@ -39,4 +37,6 @@ namespace Vectors
     }
 };
 
-#endif // !CONTAINERS_VECTOR_INIT_H
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

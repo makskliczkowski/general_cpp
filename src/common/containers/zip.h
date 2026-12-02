@@ -12,8 +12,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef CONTAINERS_ZIP_H
-#define CONTAINERS_ZIP_H
 
 #include <algorithm>
 #include <functional>
@@ -111,4 +109,6 @@ struct is_vector : std::false_type {};
 template<typename T>
 struct is_vector<std::vector<T>> : std::true_type {};
 
-#endif // !CONTAINERS_ZIP_H
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

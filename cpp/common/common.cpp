@@ -1,11 +1,10 @@
 /******************************************************************************
  *
- *  @file cpp/common.cpp
- *  @brief Implementations for common utilities, operators, and Slurm helpers.
+ *  @file cpp/common/common.cpp
+ *  @brief Implementations for common utilities, operators, and the progress bar.
  *
  *  @project general_cpp
  *  @author  Maksymilian Kliczkowski
- *
  *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
  *  SPDX-License-Identifier: MIT
  *
@@ -13,9 +12,6 @@
 
 #include "../../src/common.h"
 #include <mutex>
-#include <cstdlib>
-#include <cstdio>
-#include <array>
 
 // Global mutex for thread-safe logging, and global variable for logging indentation level.
 std::recursive_mutex logMutex;
@@ -43,9 +39,9 @@ std::ostream& operator<< (std::ostream& out, const cpx v)
     std::string absolute    = "+" + STRP(std::abs(v), 2);
     std::string phase_str   = "";
 
-    if (EQP(phase, 0.0, prec) || EQP(phase, 2.0, prec)) {
+    if (valueEqualsPrecision(phase, 0.0, prec) || valueEqualsPrecision(phase, 2.0, prec)) {
         phase_str = "";
-    } else if (EQP(phase, 1.0, prec)) {
+    } else if (valueEqualsPrecision(phase, 1.0, prec)) {
         absolute    = "-" + STRP(std::abs(v), 2);
         phase_str   = "";
     }

@@ -17,8 +17,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef BINARY_H
-#define BINARY_H
 
 #include <complex>
 #include <concepts>
@@ -386,8 +384,6 @@ namespace Binary
         return acc;
     }
 } // namespace Binary
-
-#endif // !BINARY_H
 
 // -----------------------------------------------------------------------------
 //! EOF

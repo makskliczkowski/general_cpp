@@ -1,35 +1,32 @@
 /******************************************************************************
  *
- *  @file src/Include/exceptions.h
+ *  @file src/common/exceptions.h
  *  @brief Custom exception handling classes and catch handlers.
  *
  *  @project general_cpp
  *  @author  Maksymilian Kliczkowski
- *
  *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
  *  SPDX-License-Identifier: MIT
  *
  ******************************************************************************/
 
 #pragma once
+
 #include <exception>
 #include <stdexcept>
-#ifndef SIGNATURES_H
-#   include "signatures.h"
-#endif
+#include <string>
+
+#include "signatures.h"
 #include "str.h"
 
-#ifndef EXCEPTIONS_H
-#define EXCEPTIONS_H
-
-constexpr auto LOG_LVL0 = "";
-constexpr auto LOG_LVL1 = "\t->";
-constexpr auto LOG_LVL2 = "\t\t->";
-constexpr auto LOG_LVL3 = "\t\t\t->";
-constexpr auto LOG_LVL4 = "\t\t\t\t->";
+inline constexpr auto LOG_LVL0 = "";
+inline constexpr auto LOG_LVL1 = "\t->";
+inline constexpr auto LOG_LVL2 = "\t\t->";
+inline constexpr auto LOG_LVL3 = "\t\t\t->";
+inline constexpr auto LOG_LVL4 = "\t\t\t\t->";
 
 // ######################################################## E X C E P T I O N S ########################################################
-namespace EXCEPTIONENUM 
+namespace EXCEPTIONENUM
 {
     enum EXCEPTIONS
     {
@@ -51,17 +48,28 @@ namespace EXCEPTIONENUM
     END_ENUM(EXCEPTIONS);
 };
 
-class ExceptionHandler 
+class ExceptionHandler
 {
 public:
-    static void printException(const std::string& _what, const std::string& _msg, EXCEPTIONENUM::EXCEPTIONS _ex = EXCEPTIONENUM::EXCEPTIONS::UNDEFINED);
+    /**
+     * @brief Prints the exception and terminates the program with the exception code.
+     * @param _what Text of the exception.
+     * @param _msg Message of the caller.
+     * @param _ex Kind of the exception, also the exit code.
+     */
+    [[noreturn]] static void printException(const std::string& _what, const std::string& _msg, EXCEPTIONENUM::EXCEPTIONS _ex = EXCEPTIONENUM::EXCEPTIONS::UNDEFINED);
+
+    /**
+     * @brief Rethrows the stored exception and reports it through printException.
+     * @param _ePtr Stored exception.
+     * @param _msg Message of the caller.
+     */
     static void handleExceptions(std::exception_ptr _ePtr, const std::string& _msg);
 };
 
 #define BEGIN_CATCH_HANDLER             try
 #define END_CATCH_HANDLER(message, DO)  catch(...){ ExceptionHandler::handleExceptions(std::current_exception(), message); DO;}
 
-#define IFELSE_EXCEPTION(IF, IFDO, THROW) if(IF) IFDO; else throw std::runtime_error(THROW);
-#define IF_EXCEPTION(IF, THROW) if(IF) throw std::runtime_error(THROW);
-
-#endif
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

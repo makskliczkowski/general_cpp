@@ -12,8 +12,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef CONTAINERS_VECTOR_SORT_H
-#define CONTAINERS_VECTOR_SORT_H
 
 #include <cstddef>
 #include <iterator>
@@ -51,4 +49,6 @@ namespace Vectors
     };
 };
 
-#endif // !CONTAINERS_VECTOR_SORT_H
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

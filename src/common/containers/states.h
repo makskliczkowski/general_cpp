@@ -13,8 +13,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef CONTAINERS_STATES_H
-#define CONTAINERS_STATES_H
 
 #include "../../algebra/backend_config.h"
 #include "../../third_party/dynamic_bitset.hpp"
@@ -53,14 +51,6 @@ namespace States
         return _out;
     }
 
-    //template<typename _T>
-    //inline void transformIdxToState(uint _Ns, const _T& _state, arma::Col<double>& _out)
-    //{
-    //  _out = arma::Col<double>(_Ns, arma::fill::zeros);
-    //  for (auto& i : _state)
-    //      _out(i) = 1;
-    //}
-
     // --------------------------------------------------------------------------
 
     /*
@@ -78,17 +68,10 @@ namespace States
         return _out;
     }
 
-    //template<typename _T>
-    //inline void transformIdxToBitset(uint _Ns, const _T& _state, sul::dynamic_bitset<>& _out)
-    //{
-    //  _out = sul::dynamic_bitset<>(_Ns);
-    //  for (auto& i : _state)
-    //      _out[_Ns - i - 1] = true;
-    //  return _out;
-    //}
-
     // --------------------------------------------------------------------------
 
 };
 
-#endif // !CONTAINERS_STATES_H
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

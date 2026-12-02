@@ -4,6 +4,9 @@
  *  @brief HDF5 collection management: save / load / list named matrices.
  *
  *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
  *
  *  general_cpp already provides single-dataset save/load through
  *  lin_alg.h (saveAlgebraic / loadAlgebraic). This adds the collection
@@ -18,8 +21,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef GENUTILS_HDF5_MANAGER_H
-#define GENUTILS_HDF5_MANAGER_H
 
 #include "../algebra/backend_config.h"
 
@@ -176,4 +177,6 @@ public:
 
 #endif // GENUTILS_HAS_ARMADILLO && GENUTILS_HAS_HDF5
 
-#endif // GENUTILS_HDF5_MANAGER_H
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

@@ -1,21 +1,20 @@
 /******************************************************************************
  *
- *  @file cpp/time.cpp
+ *  @file cpp/common/time.cpp
  *  @brief Implementations for Timer and time-related utilities.
  *
  *  @project general_cpp
  *  @author  Maksymilian Kliczkowski
- *
  *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
  *  SPDX-License-Identifier: MIT
  *
  ******************************************************************************/
 
-#ifndef __TIME_H__
-#define __TIME_H__
-
 #include "../../src/common/time.h"
+
+#include <ctime>
 #include <map>
+#include <stdexcept>
 #include <type_traits>
 
 // #################################################################################################################################################
@@ -57,7 +56,8 @@ void Timer::checkpoint(const std::string& _name)
 * @param _name specific timepoint idx
 * @returns timepoint
 */
-template<typename _T1, typename _T2>
+template<typename _T1>
+    requires std::is_arithmetic_v<_T1>
 clk::time_point Timer::point(_T1 _idx)
 {
     if (_idx >= this->_timestamps.size())
@@ -125,7 +125,8 @@ clk::time_point Timer::end() const
 * @param _prec precision to be used
 * @returns string with a timestamp
 */
-template<typename _T1, typename _T2, typename _R>
+template<typename _T1, typename _R>
+    requires std::is_arithmetic_v<_T1>
 _R Timer::elapsed(_T1 _point, _T1 _start, TimePrecision _prec)
 {
     if constexpr (std::is_same_v<_R, std::string>)
@@ -185,7 +186,6 @@ template long Timer::elapsed(long long _point, long long _start, TimePrecision _
 * @brief Measures the elapsed time from a given timestamp to the current time.
 * 
 * @tparam _T1 Type of the timestamp identifier.
-* @tparam _T2 Type of the timestamp value (not used in the function).
 * @tparam _R Return type of the elapsed time (either std::string or an arithmetic type).
 * @param _point Identifier for the timestamp to measure from.
 * @param _prec Precision of the time measurement (microseconds, milliseconds, or seconds).
@@ -193,7 +193,8 @@ template long Timer::elapsed(long long _point, long long _start, TimePrecision _
 * If _R is an arithmetic type, the time is returned as a numeric value.
 * @throws std::runtime_error If the return type _R is neither std::string nor an arithmetic type.
 */
-template<typename _T1, typename _T2, typename _R>
+template<typename _T1, typename _R>
+    requires std::is_arithmetic_v<_T1>
 _R Timer::elapsed(_T1 _point, TimePrecision _prec)
 {
     if constexpr (std::is_same_v<_R, std::string>)
@@ -364,4 +365,7 @@ std::string prettyTime(std::time_t now)
     std::strftime(buf, sizeof(buf), "%Y-%m-%d:%X", &now_tm);
     return std::string(buf);
 }
-#endif // __TIME_H__
+
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

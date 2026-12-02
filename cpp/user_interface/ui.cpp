@@ -1,3 +1,15 @@
+/******************************************************************************
+ *
+ *  @file cpp/user_interface/ui.cpp
+ *  @brief Implementation of the command-line and configuration-file parser.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #include "../../src/user_interface/ui.h"
 
 #include <cctype>
@@ -149,3 +161,7 @@ std::vector<std::string> Arguments::tokenize_file(const std::filesystem::path& p
 }
 
 } // namespace genutils::cli
+
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------

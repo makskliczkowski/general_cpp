@@ -12,8 +12,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef CONTAINERS_VECTOR_MATH_H
-#define CONTAINERS_VECTOR_MATH_H
 
 #include <cstddef>
 #include <stdexcept>
@@ -124,4 +122,6 @@ namespace Vectors
     }
 };
 
-#endif // !CONTAINERS_VECTOR_MATH_H
+// -----------------------------------------------------------------------------
+//! EOF
+// -----------------------------------------------------------------------------
