@@ -1,4 +1,4 @@
-// Standalone unit test for src/Lattices/colored_graph.h.
+// Standalone unit test for src/lattices/colored_graph.h.
 //
 // Builds a 3x3 periodic Kitaev honeycomb by hand (18 sites, 27 coloured bonds,
 // 9 hexagonal faces) and checks ring enumeration, spoke assignment, colour
@@ -8,7 +8,7 @@
 //
 // Returns 0 on success, non-zero on the first failed check.
 
-#include "Lattices/colored_graph.h"
+#include "lattices/colored_graph.h"
 
 #include <cstdio>
 #include <cstdlib>

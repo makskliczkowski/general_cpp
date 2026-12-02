@@ -34,31 +34,31 @@ endif()
 # units are added only when the backend is enabled.
 # ---------------------------------------------------------------------------
 set(GENUTILS_CORE_SOURCES
-    cpp/common.cpp
-    cpp/directories.cpp
-    cpp/exceptions.cpp
-    cpp/maths.cpp
-    cpp/ml.cpp
-    cpp/signatures.cpp
-    cpp/slurm.cpp
-    cpp/str.cpp
-    cpp/time.cpp
-    cpp/ui.cpp
-    cpp/Lattices/lattice_symmetry.cpp
-    cpp/LinearAlgebra/lin_alg.cpp
+    cpp/common/common.cpp
+    cpp/common/directories.cpp
+    cpp/common/exceptions.cpp
+    cpp/maths/maths.cpp
+    cpp/maths/ml.cpp
+    cpp/common/signatures.cpp
+    cpp/runtime/slurm.cpp
+    cpp/common/str.cpp
+    cpp/common/time.cpp
+    cpp/user_interface/ui.cpp
+    cpp/lattices/lattice_symmetry.cpp
+    cpp/algebra/lin_alg.cpp
 )
 
 set(GENUTILS_ARMA_SOURCES
-    cpp/Lattices/lattices.cpp
-    cpp/Lattices/square.cpp
-    cpp/Lattices/triangular.cpp
-    cpp/Lattices/honeycomb.cpp
-    cpp/Lattices/hexagonal.cpp
-    cpp/LinearAlgebra/ode.cpp
-    cpp/LinearAlgebra/pfaffian.cpp
-    cpp/LinearAlgebra/preconditioners.cpp
-    cpp/LinearAlgebra/solvers.cpp
-    cpp/Random/montecarlo.cpp
+    cpp/lattices/lattices.cpp
+    cpp/lattices/square.cpp
+    cpp/lattices/triangular.cpp
+    cpp/lattices/honeycomb.cpp
+    cpp/lattices/hexagonal.cpp
+    cpp/algebra/ode.cpp
+    cpp/algebra/pfaffian.cpp
+    cpp/algebra/preconditioners.cpp
+    cpp/algebra/solvers.cpp
+    cpp/maths/montecarlo.cpp
 )
 
 set(GENUTILS_SOURCES ${GENUTILS_CORE_SOURCES})

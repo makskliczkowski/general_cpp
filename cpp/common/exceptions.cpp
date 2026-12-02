@@ -11,7 +11,7 @@
  *
  ******************************************************************************/
 
-#include "../src/common/exceptions.h"
+#include "../../src/common/exceptions.h"
 #include <iostream>
 
 void ExceptionHandler::printException(const std::string& _what, const std::string& _msg, EXCEPTIONENUM::EXCEPTIONS _ex)

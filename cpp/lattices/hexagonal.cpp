@@ -10,7 +10,7 @@
  *  SPDX-License-Identifier: MIT
  *
  ******************************************************************************/
-#include "../../src/Lattices/hexagonal.h"
+#include "../../src/lattices/hexagonal.h"
 
 /*
 * @brief Constructor for the hexagonal lattice

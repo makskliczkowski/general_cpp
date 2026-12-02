@@ -25,7 +25,7 @@
 #include <complex>
 
 // -----------------------------------------------------------------------------
-#include "dynamic_bitset.hpp"
+#include "../third_party/dynamic_bitset.hpp"
 #include "../algebra/generalized_matrix.h"
 #include "../maths/maths.h"
 

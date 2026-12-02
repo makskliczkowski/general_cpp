@@ -1,4 +1,4 @@
-#include "../src/UserInterface/ui.h"
+#include "../../src/user_interface/ui.h"
 
 #include <cctype>
 #include <fstream>

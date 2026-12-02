@@ -10,7 +10,7 @@
 #define BINARY_H
 
 #ifndef COMMON_H
-#	include "common.h"
+#	include "../common.h"
 #endif
 
 // --- BIT ---

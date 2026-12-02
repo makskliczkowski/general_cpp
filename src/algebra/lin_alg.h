@@ -460,12 +460,12 @@ namespace algebra
 	// #################################################################################################################################################
 	
 
-#include "lin_alg/matmul.h"
-#include "lin_alg/solvers.h"
-#include "lin_alg/ode.h"
-#include "lin_alg/pfaffian.h"
-#include "lin_alg/udt.h"
-#include "lin_alg/many_body.h"
+#include "matmul.h"
+#include "solvers/solvers.h"
+#include "ode.h"
+#include "pfaffian.h"
+#include "udt.h"
+#include "many_body.h"
 
 
 // dynamic bitset

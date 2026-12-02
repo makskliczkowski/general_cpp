@@ -11,8 +11,8 @@
  *
  ******************************************************************************/
 
-#include "../src/runtime/slurm.h"
-#include "../src/common/flog.h"
+#include "../../src/runtime/slurm.h"
+#include "../../src/common/flog.h"
 #include <cstdlib>
 #include <cstdio>
 #include <array>

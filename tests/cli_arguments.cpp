@@ -1,4 +1,4 @@
-#include "UserInterface/ui.h"
+#include "user_interface/ui.h"
 #include "runtime/slurm.h"
 
 #include <filesystem>

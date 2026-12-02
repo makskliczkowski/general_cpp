@@ -11,7 +11,7 @@
  *
  ******************************************************************************/
 
-#include "../src/common.h"
+#include "../../src/common.h"
 #include <mutex>
 #include <cstdlib>
 #include <cstdio>

@@ -50,7 +50,7 @@ create directories, generate random values, or substitute defaults after invalid
 input.
 
 ```cpp
-#include <UserInterface/ui.h>
+#include <user_interface/ui.h>
 
 const auto arguments = genutils::cli::Arguments::from_argv(argc, argv);
 const auto threads = arguments.get_or<std::size_t>("threads", 1);

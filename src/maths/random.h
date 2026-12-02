@@ -15,7 +15,7 @@
 #define RANDOM_H
 
 #include "./montecarlo.hpp"
-#include "../common/xoshiro_pp.h"
+#include "../third_party/xoshiro_pp.h"
 
 // --- RANGES ---
 #ifdef __has_include
