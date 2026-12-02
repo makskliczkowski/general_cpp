@@ -1,0 +1,15 @@
+# Static checks for general_cpp. Run with the compile database of a build:
+#   clang-tidy -p <build dir> <file>
+# Vendored code in src/third_party/ is not checked.
+---
+Checks: >
+  bugprone-*,
+  performance-*,
+  modernize-*,
+  -bugprone-easily-swappable-parameters,
+  -modernize-use-trailing-return-type,
+  -modernize-use-nodiscard
+HeaderFilterRegex: 'src/(algebra|common|lattices|maths|runtime|user_interface)/.*'
+WarningsAsErrors: ''
+FormatStyle: none
+...
