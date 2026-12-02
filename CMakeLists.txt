@@ -54,6 +54,8 @@ set(GENUTILS_ARMA_SOURCES
     cpp/lattices/triangular.cpp
     cpp/lattices/honeycomb.cpp
     cpp/lattices/hexagonal.cpp
+    cpp/lattices/kspace.cpp
+    cpp/lattices/regions.cpp
     cpp/algebra/ode.cpp
     cpp/algebra/pfaffian.cpp
     cpp/algebra/preconditioners.cpp
@@ -223,6 +225,11 @@ if(BUILD_TESTING)
         add_executable(genutils_solvers_tests tests/solvers_test.cpp)
         target_link_libraries(genutils_solvers_tests PRIVATE genutils::genutils)
         add_test(NAME genutils.solvers COMMAND genutils_solvers_tests)
+
+        # lattice geometry, boundary flux, k space and regions
+        add_executable(genutils_lattices_tests tests/lattices_test.cpp)
+        target_link_libraries(genutils_lattices_tests PRIVATE genutils::genutils)
+        add_test(NAME genutils.lattices COMMAND genutils_lattices_tests)
     endif()
 
     # header-only coloured-graph / plaquette helpers (STL only)

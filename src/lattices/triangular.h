@@ -11,14 +11,17 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef TRIANGULAR_H
-#define TRIANGULAR_H
 
-#ifndef LATTICE_H
 #include "lattices.h"
-#endif
 
-class TriangularLattice : public Lattice 
+/**
+ * @brief Triangular lattice (2D Bravais), one site per cell.
+ * @details Site = x + Lx y. Primitive vectors a1 = (1, 0, 0) and a2 = (1/2, sqrt(3)/2, 0).
+ * Neighbor slots (nn): {0: +a1, 1: -a1, 2: +a2, 3: -a2, 4: +(a1-a2), 5: -(a1-a2)}.
+ * The forward table keeps a bond when the neighbor has a larger site index.
+ * Wave vectors start at the Gamma point (f = q / L).
+ */
+class TriangularLattice : public Lattice
 {
 private:
     int Lx = 1;
@@ -74,4 +77,6 @@ private:
     void calculate_rVec() override;
 };
 
-#endif // !TRIANGULAR_H
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file cpp/Lattices/hexagonal.cpp
+ *  @file cpp/lattices/hexagonal.cpp
  *  @brief Implementations for the HexagonalLattice class.
  *
  *  @project general_cpp
@@ -582,51 +582,18 @@ void HexagonalLattice::calculate_rVec()
 
 // ############################################################################################################################################################
 
+/**
+* @brief Sites of the hexagon that starts at the B site of the cell (X, Y, Z).
+* @details The neighbor slots 0 (z bond), 2 (x bond) and 1 (y bond) form a proper
+* three-coloring of the brick-wall layout, so the ring is the walk of the slots
+* 0, 2, 1, 0, 2, 1 from the B site. See Lattice::hexagon_from_cell.
+* @return The six sites in ring order, or an empty list if the ring is not closed.
+*/
 v_1d<uint> HexagonalLattice::get_flux_sites(int X, int Y, int Z) const
 {
-    v_1d<uint> _flux_sites;
-    if (X > Lx || Y > Ly || Z > Lz)
-    {
-        LOGINFO("The site is out of the lattice bounds.", LOG_TYPES::ERROR, 3);
-        return _flux_sites;
-    }
-
-    if (this->dim < 2)
-    {
-        LOGINFO("The dimension is too low for the hexagonal lattice.", LOG_TYPES::ERROR, 3);
-        return _flux_sites;
-    }
-
-    // calculate the starting point 
-    const uint node_start = 2 * (X + Lx * Y + Lx * Ly * Z) + 1;
-    _flux_sites.push_back(node_start);
-
-    // get neighbor up
-    const uint node_up      = this->nn[node_start][0];
-    _flux_sites.push_back(node_up);
-
-    // get neighbor right (x bond)
-    const uint node_right   = (node_up > 0) ? this->nn[node_up][2] : -1;
-    _flux_sites.push_back(node_right);
-
-    // get neighbor right again (y bond)
-    const uint node_right_2 = (node_right > 0) ? this->nn[node_right][1] : -1;
-    _flux_sites.push_back(node_right_2);
-
-    // get neighbor down (z bond)
-    const uint node_down    = (node_right_2 > 0) ? this->nn[node_right_2][3] : -1;
-    _flux_sites.push_back(node_down);
-
-    // get neighbor left (x bond)
-    const uint node_left    = (node_down > 0) ? this->nn[node_down][5] : -1;
-    _flux_sites.push_back(node_left);
-
-    // get neighbor left again (y bond)
-    const uint node_left_2  = (node_left > 0) ? this->nn[node_left][4] : -1;
-    _flux_sites.push_back(node_left_2);
-
-    _flux_sites = {node_up, node_right, node_right_2, node_down, node_left, node_left_2};
-    std::cout << _flux_sites << std::endl;
-
-    return _flux_sites;
+    return this->hexagon_from_cell(X, Y, Z);
 }
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

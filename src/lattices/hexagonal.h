@@ -11,14 +11,18 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef LATTICE_H
+
 #include "lattices.h"
-#endif
 
-#ifndef HEXAGONAL_H
-#define HEXAGONAL_H
-
-class HexagonalLattice : public Lattice 
+/**
+ * @brief Hexagonal (brick-wall) lattice with two sites per cell.
+ * @details Site = 2 (x + Lx y) + sublattice. Neighbor slots (nn): {0: z bond inside
+ * the cell, 1: y bond, 2: x bond}. The partner cells of the y and x bonds depend on
+ * the parity of the cell row y. The slots form a three-coloring, so get_flux_sites
+ * returns the hexagon of a cell. The Cartesian layout is not defined, so
+ * site_position throws.
+ */
+class HexagonalLattice : public Lattice
 {
 private:
     int Lx;
@@ -40,6 +44,7 @@ public:
     int getNorm(int x, int y, int z) const override { return this->spatialNorm[x][y][z]; };
     int get_nn(int lat_site, direction d) const override;
     arma::vec getRealVec(int x, int y, int z) const override;
+    arma::vec site_position(uint site) const override { throw std::logic_error("The brick-wall hexagonal layout has no Cartesian site positions."); };
     uint get_Sublattice(uint site) const override { return site % 2; };
     uint get_SitesPerCell() const override { return 2; };
 
@@ -83,4 +88,6 @@ public:
     v_1d<uint> get_flux_sites(int X, int Y, int Z = 0) const override final;
 };
 
-#endif // !HEXAGONAL_H
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

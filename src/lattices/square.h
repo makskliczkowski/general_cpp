@@ -11,14 +11,17 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef LATTICE_H
+
 #include "lattices.h"
-#endif
 
-#ifndef SQUARE_H
-#define SQUARE_H
-
-class SquareLattice : public Lattice 
+/**
+ * @brief Square lattice: chain (dim 1), square (dim 2) or cubic (dim 3), one site per cell.
+ * @details Site = x + Lx (y + Ly z). The primitive vectors are (a, 0, 0), (0, b, 0)
+ * and (0, 0, c), all 1 by default. Neighbor slots (nn): {0: +x, 1: +y, 2: +z, 3: -x,
+ * 4: -y, 5: -z} in 3D, {0: +x, 1: +y, 2: -x, 3: -y} in 2D and {0: +x, 1: -x} in
+ * 1D. The forward slots are the positive ones.
+ */
+class SquareLattice : public Lattice
 {
 private:
     bool symmetry   = false;
@@ -99,4 +102,6 @@ private:
     void calculate_rVec() override;
 };
 
-#endif // !SQUARE_H
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

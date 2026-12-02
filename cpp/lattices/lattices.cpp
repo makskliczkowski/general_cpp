@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file cpp/Lattices/lattices.cpp
+ *  @file cpp/lattices/lattices.cpp
  *  @brief Implementations for the base Lattice class methods.
  *
  *  @project general_cpp
@@ -12,6 +12,10 @@
  ******************************************************************************/
 #include "../../src/lattices/lattices.h"
 #include "../../src/algebra/lin_alg.h"
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
 
 // ####################################################################################################
 
@@ -203,39 +207,272 @@ v_1d<uint> Lattice::sublattice_partition() const
 
 // ####################################################################################################
 
+namespace
+{
+    // total boundary phase exp(i w . flux) of a winding w
+    cpx winding_phase(const std::array<int, 3>& _w, const double (&_flux)[3])
+    {
+        const double _accum = _w[0] * _flux[0] + _w[1] * _flux[1] + _w[2] * _flux[2];
+        return _accum != 0.0 ? std::exp(cpx(0.0, _accum)) : cpx(1.0, 0.0);
+    }
+}
+
 /*
-* @brief Peierls flux phases for twisted boundary conditions. For each forward
-* bond (i -> j, in get_bonds() order) that crosses the periodic boundary along
-* an axis, the bond carries exp(i * flux_axis) (with the sign set by the
-* wrap direction); bonds that do not cross a boundary carry phase 1. A bond
-* crosses the boundary along an axis when the coordinate jump exceeds one cell.
+* @brief Cell winding of the bond i -> j. Axis a is +1 if the bond wraps
+* forward (last cell layer to the first), -1 if it wraps backward, else 0.
+* A wrap is a jump of more than half the extent in the cell coordinate.
+*/
+std::array<int, 3> Lattice::bond_winding(uint i, uint j) const
+{
+    if (i >= this->Ns || j >= this->Ns)
+        throw std::out_of_range("Bond site outside the lattice.");
+    if (std::find(this->nn[i].begin(), this->nn[i].end(), int(j)) == this->nn[i].end())
+        throw std::invalid_argument("Sites are not nearest neighbors.");
+
+    const auto _ci              = this->cell_coordinates(i);
+    const auto _cj              = this->cell_coordinates(j);
+    const int _L[3]             = { this->get_Lx(), this->get_Ly(), this->get_Lz() };
+    const bool _periodic[3]     = { this->is_periodic_x(), this->is_periodic_y(), this->is_periodic_z() };
+
+    std::array<int, 3> _w       = { 0, 0, 0 };
+    for (int _ax = 0; _ax < 3; ++_ax)
+    {
+        if (!_periodic[_ax])
+            continue;
+        const int _d = _cj[_ax] - _ci[_ax];
+        if (2 * std::abs(_d) > _L[_ax])
+            _w[_ax] = _d > 0 ? -1 : 1;
+    }
+    return _w;
+}
+
+// ####################################################################################################
+
+v_1d<std::array<int, 3>> Lattice::bond_windings() const
+{
+    const auto _bonds = this->get_bonds();
+    v_1d<std::array<int, 3>> _windings;
+    _windings.reserve(_bonds.size());
+    for (const auto& _bond : _bonds)
+        _windings.push_back(this->bond_winding(_bond.from, _bond.to));
+    return _windings;
+}
+
+// ####################################################################################################
+
+/*
+* @brief Peierls flux phases for twisted boundary conditions. Each forward bond
+* (i -> j, in get_bonds() order) carries exp(i * w . flux), with w the winding
+* of the bond. Bonds that do not wrap carry phase 1.
 */
 arma::cx_vec Lattice::boundary_flux_phases(double _flux_x, double _flux_y, double _flux_z) const
 {
-    const auto _bonds = this->get_bonds();
-    arma::cx_vec _phases(_bonds.size(), arma::fill::ones);
-    const double _flux[3] = { _flux_x, _flux_y, _flux_z };
-
-    for (std::size_t _b = 0; _b < _bonds.size(); ++_b)
-    {
-        const uint _i = _bonds[_b].from;
-        const uint _j = _bonds[_b].to;
-        double _accum = 0.0;
-        for (int _ax = 0; _ax < 3; ++_ax)
-        {
-            const int _ci = this->coord[_i][_ax];
-            const int _cj = this->coord[_j][_ax];
-            // a wrapping bond jumps by more than one cell along the axis; the
-            // sign encodes whether it wraps forward (high -> 0) or backward.
-            if (_ci - _cj > 1)
-                _accum += _flux[_ax];
-            else if (_cj - _ci > 1)
-                _accum -= _flux[_ax];
-        }
-        if (_accum != 0.0)
-            _phases(_b) = std::exp(cpx(0.0, _accum));
-    }
+    const auto _windings        = this->bond_windings();
+    const double _flux[3]       = { _flux_x, _flux_y, _flux_z };
+    arma::cx_vec _phases(_windings.size(), arma::fill::ones);
+    for (std::size_t _b = 0; _b < _windings.size(); ++_b)
+        _phases(_b) = winding_phase(_windings[_b], _flux);
     return _phases;
+}
+
+// ####################################################################################################
+
+arma::cx_mat Lattice::hopping_matrix_with_flux(double _flux_x, double _flux_y, double _flux_z) const
+{
+    const double _flux[3]       = { _flux_x, _flux_y, _flux_z };
+    arma::cx_mat _H(this->Ns, this->Ns, arma::fill::zeros);
+    for (uint _i = 0; _i < this->Ns; ++_i)
+    {
+        for (const int _nei : this->nn[_i])
+        {
+            if (this->wrong_nei(_nei) || uint(_nei) == _i)
+                continue;
+            _H(_i, _nei) = winding_phase(this->bond_winding(_i, uint(_nei)), _flux);
+        }
+    }
+    return _H;
+}
+
+// ####################################################################################################
+
+LatticeSym::PhasedTranslation Lattice::get_phased_translation(std::size_t axis, double flux) const
+{
+    const bool _periodic[3] = { this->is_periodic_x(), this->is_periodic_y(), this->is_periodic_z() };
+    if (axis >= this->dim || !_periodic[axis])
+        throw std::invalid_argument("Translation requires an active periodic direction.");
+    return LatticeSym::phased_translation(
+        static_cast<std::size_t>(this->get_Lx()),
+        static_cast<std::size_t>(this->get_Ly()),
+        static_cast<std::size_t>(this->get_Lz()),
+        static_cast<std::size_t>(this->get_SitesPerCell()),
+        axis,
+        flux);
+}
+
+// ####################################################################################################
+
+std::array<int, 3> Lattice::cell_coordinates(uint site) const
+{
+    const int _cell = int(site / this->get_SitesPerCell());
+    const int _Lx   = this->get_Lx();
+    const int _Ly   = this->get_Ly();
+    return { _cell % _Lx, (_cell / _Lx) % _Ly, _cell / (_Lx * _Ly) };
+}
+
+// ####################################################################################################
+
+arma::vec Lattice::site_position(uint site) const
+{
+    const auto _c = this->cell_coordinates(site);
+    return this->getRealVec(_c[0], _c[1], _c[2]) + this->get_basis_vector(site % this->get_SitesPerCell());
+}
+
+// ####################################################################################################
+
+arma::mat Lattice::primitive_vectors() const
+{
+    if (this->a1.n_elem != 3 || this->a2.n_elem != 3 || this->a3.n_elem != 3)
+        throw std::logic_error("Primitive vectors are not set.");
+    arma::mat _A(3, 3);
+    _A.col(0) = this->a1;
+    _A.col(1) = this->a2;
+    _A.col(2) = this->a3;
+    return _A;
+}
+
+// ####################################################################################################
+
+arma::mat Lattice::reciprocal_vectors() const
+{
+    return static_cast<double>(TWOPI) * arma::inv(this->primitive_vectors()).t();
+}
+
+// ####################################################################################################
+
+/*
+* @brief Shortest image of a vector under the periodic supercell vectors.
+* With P the matrix of the active supercell vectors and c = pinv(P) d the
+* fractional coefficients, the rounded shift gives a first image. Every image
+* with a norm not above it has coefficients within radius * |row_k(pinv(P))|
+* of c_k, which bounds the search.
+*/
+arma::vec Lattice::minimum_image(const arma::vec& _d) const
+{
+    if (_d.n_elem != 3)
+        throw std::invalid_argument("Displacement must have three Cartesian components.");
+
+    const int _L[3]             = { this->get_Lx(), this->get_Ly(), this->get_Lz() };
+    const bool _periodic[3]     = { this->is_periodic_x(), this->is_periodic_y(), this->is_periodic_z() };
+    const arma::mat _A          = this->primitive_vectors();
+
+    std::vector<uint> _active;
+    for (uint _ax = 0; _ax < 3 && _ax < this->dim; ++_ax)
+        if (_periodic[_ax])
+            _active.push_back(_ax);
+    if (_active.empty())
+        return _d;
+
+    const uint _n = uint(_active.size());
+    arma::mat _P(3, _n);
+    for (uint _k = 0; _k < _n; ++_k)
+        _P.col(_k) = _L[_active[_k]] * _A.col(_active[_k]);
+
+    const arma::mat _dual       = arma::pinv(_P);
+    const arma::vec _frac       = _dual * _d;
+    const arma::vec _rounded    = arma::round(_frac);
+    const arma::vec _initial    = _d - _P * _rounded;
+    const double _radius        = arma::norm(_P * (_frac - _rounded));
+
+    std::vector<int> _bound(_n), _corr(_n);
+    for (uint _k = 0; _k < _n; ++_k)
+    {
+        _bound[_k]  = int(std::ceil(0.5 + _radius * arma::norm(_dual.row(_k))));
+        _corr[_k]   = -_bound[_k];
+    }
+
+    arma::vec _best             = _initial;
+    double _best_sq             = arma::dot(_best, _best);
+    while (true)
+    {
+        arma::vec _cand         = _initial;
+        for (uint _k = 0; _k < _n; ++_k)
+            _cand -= double(_corr[_k]) * _P.col(_k);
+        const double _sq        = arma::dot(_cand, _cand);
+        if (_sq < _best_sq)
+        {
+            _best       = _cand;
+            _best_sq    = _sq;
+        }
+        // odometer increment over the shift box
+        uint _k = 0;
+        for (; _k < _n; ++_k)
+        {
+            if (++_corr[_k] <= _bound[_k])
+                break;
+            _corr[_k] = -_bound[_k];
+        }
+        if (_k == _n)
+            break;
+    }
+    return _best;
+}
+
+// ####################################################################################################
+
+arma::vec Lattice::minimum_image_displacement(uint i, uint j) const
+{
+    if (i >= this->Ns || j >= this->Ns)
+        throw std::out_of_range("Displacement site outside the lattice.");
+    return this->minimum_image(this->site_position(j) - this->site_position(i));
+}
+
+// ####################################################################################################
+
+double Lattice::minimum_image_distance(uint i, uint j) const
+{
+    return arma::norm(this->minimum_image_displacement(i, j));
+}
+
+// ####################################################################################################
+
+/**
+* @brief See the declaration. Walks the slots 0, 2, 1, 0, 2 from the B site of
+* the cell and checks that slot 1 returns to the start.
+*/
+v_1d<uint> Lattice::hexagon_from_cell(int X, int Y, int Z) const
+{
+    if (X < 0 || Y < 0 || Z < 0 || X >= this->get_Lx() || Y >= this->get_Ly() || Z >= this->get_Lz())
+    {
+        LOGINFO("The site is out of the lattice bounds.", LOG_TYPES::ERROR, 3);
+        return {};
+    }
+
+    if (this->dim < 2)
+    {
+        LOGINFO("The dimension is too low for the hexagonal lattice.", LOG_TYPES::ERROR, 3);
+        return {};
+    }
+
+    static constexpr int _slots[5] = { 0, 2, 1, 0, 2 };
+
+    const int _cell = X + this->get_Lx() * (Y + this->get_Ly() * Z);
+    v_1d<uint> _ring = { uint(_cell * int(this->get_SitesPerCell()) + 1) };
+    for (const int _slot : _slots)
+    {
+        const int _nei = this->nn[_ring.back()][_slot];
+        if (this->wrong_nei(_nei))
+            return {};
+        _ring.push_back(uint(_nei));
+    }
+
+    // the sixth bond must close the ring, and all six sites must differ
+    if (this->nn[_ring.back()][1] != int(_ring.front()))
+        return {};
+    auto _sorted = _ring;
+    std::sort(_sorted.begin(), _sorted.end());
+    if (std::adjacent_find(_sorted.begin(), _sorted.end()) != _sorted.end())
+        return {};
+    return _ring;
 }
 
 // ####################################################################################################
@@ -381,4 +618,6 @@ bool Lattice::save_bonds(std::shared_ptr<Lattice> _lat, const std::string &_dir,
     return false;
 }
 
-// ####################################################################################################
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

@@ -1,4 +1,19 @@
+/******************************************************************************
+ *
+ *  @file cpp/lattices/honeycomb.cpp
+ *  @brief Implementations for the Honeycomb class.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
 #include "../../src/lattices/honeycomb.h"
+
+#include <algorithm>
+#include <limits>
 
 // ####################################################################################################
 
@@ -55,11 +70,11 @@ Honeycomb::Honeycomb(int Lx, int Ly, int Lz, int dim, int _BC)
 // ####################################################################################################
 
 /*
-* @brief returns the nn for a given x direction at a given lattice site.
-* The neighbors are sorted as follows:
-* 0 - x direction
-* 1 - y direction
-* 2 - z direction
+* @brief returns the nn for a given direction argument at a given lattice site.
+* The direction argument selects the neighbor slot, not a Cartesian direction:
+* X - slot 0 (z-type bond)
+* Y - slot 1 (y-type bond)
+* Z - slot 2 (x-type bond)
 * @param _site - lattice site
 * @param d - direction
 * @return nn[_site][d]
@@ -82,8 +97,7 @@ int Honeycomb::get_nn(int _site, direction d) const
 // ####################################################################################################
 
 /*
-!TODO: Implement the function!
-* @brief returns the real space vector for a given multipliers of reciprocal vectors
+* @brief returns the real space vector for given multipliers of the primitive vectors
 */
 arma::vec Honeycomb::getRealVec(int x, int y, int z) const
 {
@@ -282,74 +296,79 @@ void Honeycomb::calculate_rVec()
 // ####################################################################################################'
 
 /**
-* @brief Get the flux sites for a given position (X, Y, Z) in the honeycomb lattice.
-* 
-* This function calculates the flux sites starting from a given position (X, Y, Z) in the lattice.
-* It checks if the given position is within the lattice bounds and if the lattice dimension is sufficient.
-* It then calculates the starting node and its neighboring nodes in a specific order.
-* 
-* @param X The x-coordinate of the position.
-* @param Y The y-coordinate of the position.
-* @param Z The z-coordinate of the position.
-* @return v_1d<uint> A vector containing the flux sites starting from the given position. The position is calculated in the following order:
-* - The starting node.
-* - The neighbor up.
-* - The neighbor right (x bond).
-* - The neighbor right again (y bond).
-* - The neighbor down (z bond).
-* - The neighbor left (x bond).
-* - The neighbor left again (y bond).
+* @brief Get the flux sites (the hexagon) that starts at the B site of the cell (X, Y, Z).
+*
+* The walk follows the neighbor slots 0 (z bond), 2 (x bond), 1 (y bond), 0, 2 and
+* the sixth bond, slot 1, must return to the start. See Lattice::hexagon_from_cell.
+*
+* @param X Cell coordinate along x.
+* @param Y Cell coordinate along y.
+* @param Z Cell coordinate along z.
+* @return v_1d<uint> The six sites in ring order:
+* - the B site of the cell,
+* - A of (X, Y + 1) (z bond),
+* - B of (X, Y + 1) (x bond),
+* - A of (X + 1, Y + 1) (y bond),
+* - B of (X + 1, Y) (z bond),
+* - A of (X + 1, Y) (x bond).
+* The list is empty if the ring is not closed.
 */
 v_1d<uint> Honeycomb::get_flux_sites(int X, int Y, int Z) const
 {
-    v_1d<uint> _flux_sites;
-    if (X > Lx || Y > Ly || Z > Lz)
-    {
-        LOGINFO("The site is out of the lattice bounds.", LOG_TYPES::ERROR, 3);
-        return _flux_sites;
-    }
-
-    if (this->dim < 2)
-    {
-        LOGINFO("The dimension is too low for the hexagonal lattice.", LOG_TYPES::ERROR, 3);
-        return _flux_sites;
-    }
-
-    // calculate the starting point 
-    const uint node_start = 2 * (X + Lx * Y + Lx * Ly * Z) + 1;
-    _flux_sites.push_back(node_start);
-
-    // get neighbor up
-    const auto node_up      = this->nn[node_start][0];
-    _flux_sites.push_back(node_up);
-
-    // get neighbor right (x bond)
-    const auto node_right   = (node_up > 0) ? this->nn[node_up][2] : -1;
-    _flux_sites.push_back(node_right);
-
-    // get neighbor right again (y bond)
-    const auto node_right_2 = (node_right > 0) ? this->nn[node_right][1] : -1;
-    _flux_sites.push_back(node_right_2);
-
-    // get neighbor down (z bond)
-    const auto node_down    = (node_right_2 > 0) ? this->nn[node_right_2][0] : -1;
-    _flux_sites.push_back(node_down);
-
-    // get neighbor left (x bond)
-    const auto node_left    = (node_down > 0) ? this->nn[node_down][2] : -1;
-    _flux_sites.push_back(node_left);
-
-    // get neighbor left again (y bond)
-    // const uint node_left_2   = (node_left > 0) ? this->nn[node_left][1] : -1;
-    // _flux_sites.push_back(node_left_2);
-
-    // fixme
-    // _flux_sites = {node_up, node_right, node_right_2, node_down, node_left, node_left_2};
-
-    for (int i = 0; i < _flux_sites.size(); ++i)
-    {
-        std::cout << std::format("Flux {} : {}\n", i, _flux_sites[i]);
-    }   
-
-    return _flux_sites;
+    return this->hexagon_from_cell(X, Y, Z);
 }
+
+// ####################################################################################################
+
+v_2d<uint> Honeycomb::get_plaquettes() const
+{
+    return this->get_plaquettes(!(this->is_periodic_x() && this->is_periodic_y()));
+}
+
+// ####################################################################################################
+
+v_2d<uint> Honeycomb::get_plaquettes(bool open_bc) const
+{
+    v_2d<uint> _plaquettes;
+    if (this->dim < 2)
+        return _plaquettes;
+
+    for (int _z = 0; _z < this->Lz; ++_z)
+    {
+        for (int _y = 0; _y < this->Ly; ++_y)
+        {
+            for (int _x = 0; _x < this->Lx; ++_x)
+            {
+                const auto _ring = this->get_flux_sites(_x, _y, _z);
+                if (_ring.empty())
+                    continue;
+
+                if (open_bc)
+                {
+                    // a hexagon that does not wrap spans at most one cell along each axis
+                    bool _wraps = false;
+                    for (int _ax = 0; _ax < 2; ++_ax)
+                    {
+                        int _lo = std::numeric_limits<int>::max();
+                        int _hi = std::numeric_limits<int>::min();
+                        for (const uint _site : _ring)
+                        {
+                            const int _c = this->cell_coordinates(_site)[_ax];
+                            _lo = std::min(_lo, _c);
+                            _hi = std::max(_hi, _c);
+                        }
+                        _wraps = _wraps || (_hi - _lo > 1);
+                    }
+                    if (_wraps)
+                        continue;
+                }
+                _plaquettes.push_back(_ring);
+            }
+        }
+    }
+    return _plaquettes;
+}
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

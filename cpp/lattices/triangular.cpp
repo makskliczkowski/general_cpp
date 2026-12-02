@@ -1,3 +1,15 @@
+/******************************************************************************
+ *
+ *  @file cpp/lattices/triangular.cpp
+ *  @brief Implementations for the TriangularLattice class.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
 #include "../../src/lattices/triangular.h"
 
 // ############################################################################################################################################
@@ -168,3 +180,7 @@ void TriangularLattice::calculate_rVec()
             this->rVec.row(_iter) = this->getRealVec(x, y, 0).st();
         }
 }
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

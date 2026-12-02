@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file cpp/Lattices/square.cpp
+ *  @file cpp/lattices/square.cpp
  *  @brief Implementations for the SquareLattice class.
  *
  *  @project general_cpp
@@ -345,3 +345,7 @@ void SquareLattice::calculate_rVec()
         }
     }
 }
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

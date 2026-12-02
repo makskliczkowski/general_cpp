@@ -1,5 +1,18 @@
+/******************************************************************************
+ *
+ *  @file cpp/lattices/lattice_symmetry.cpp
+ *  @brief Implementations of the lattice symmetry permutations.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
 #include "../../src/lattices/lattice_symmetry.h"
 
+#include <cmath>
 #include <map>
 #include <stdexcept>
 #include <utility>
@@ -36,6 +49,35 @@ namespace LatticeSym
             }
         }
         return perms;
+    }
+
+    PhasedTranslation phased_translation(std::size_t Lx, std::size_t Ly, std::size_t Lz, std::size_t sites_per_cell, std::size_t axis, double flux)
+    {
+        if (Lx == 0 || Ly == 0 || Lz == 0 || sites_per_cell == 0)
+            throw std::invalid_argument("Phased translation requires positive extents and sites per cell.");
+        if (axis > 2)
+            throw std::invalid_argument("Phased translation axis must be 0, 1 or 2.");
+
+        const std::size_t L[3]  = { Lx, Ly, Lz };
+        const std::size_t Ns    = Lx * Ly * Lz * sites_per_cell;
+        const std::complex<double> wrap_phase = std::exp(std::complex<double>(0.0, -flux));
+
+        PhasedTranslation translation;
+        translation.perm.resize(Ns);
+        translation.phase.assign(Ns, std::complex<double>(1.0, 0.0));
+
+        for (std::size_t site = 0; site < Ns; ++site)
+        {
+            const auto cell = site / sites_per_cell;
+            const auto sub  = site % sites_per_cell;
+            std::size_t c[3] = { cell % Lx, (cell / Lx) % Ly, cell / (Lx * Ly) };
+
+            if (c[axis] == L[axis] - 1)
+                translation.phase[site] = wrap_phase;
+            c[axis]                 = (c[axis] + 1) % L[axis];
+            translation.perm[site]  = static_cast<uint32_t>(((c[2] * Ly + c[1]) * Lx + c[0]) * sites_per_cell + sub);
+        }
+        return translation;
     }
 
     // #################################### POINT GROUP ####################################
@@ -156,4 +198,8 @@ namespace LatticeSym
         }
         return cayley;
     }
-};
+}
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------
