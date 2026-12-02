@@ -479,9 +479,9 @@
                 BinormalizationPreconditioner()
                     : Preconditioner<T, _T>()
                 {
-                    this->type_ = 3;
-                }               
-                
+                    throw std::logic_error("Binormalization preconditioner is not implemented");
+                }
+
                 /**
                 * @brief Constructor to initialize the preconditioner with a given matrix.
                 * @param A The matrix to decompose.
@@ -490,12 +490,12 @@
                 BinormalizationPreconditioner(const arma::Mat<T>& A, bool isGram = true, double _sigma = 0.0)
                     : Preconditioner<T, _T>(A, isGram, _sigma)
                 {
-                    this->type_ = 3;
+                    throw std::logic_error("Binormalization preconditioner is not implemented");
                 }
                 BinormalizationPreconditioner(const arma::Mat<T>& Sp, const arma::Mat<T>& S, double _sigma = 0.0)
                     : Preconditioner<T, _T>(Sp, S, _sigma)
                 {
-                    this->type_ = 3;
+                    throw std::logic_error("Binormalization preconditioner is not implemented");
                 }
                 // -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -506,9 +506,7 @@
                 * @param _sigma Regularization parameter (default is 0.0). This is added to the diagonal of the matrix before decomposition.
                 */
                 void set(const arma::Mat<T>& A, bool isGram = true, double _sigma = 0.0) override
-                {
-                    // !TODO
-                }
+                {}
 
                 /**
                 * @brief Set the preconditioner with a given matrix.
@@ -518,9 +516,7 @@
                 * diagonal of the matrix before decomposition.
                 */
                 void set(const arma::Mat<T>& Sp, const arma::Mat<T>& S, double _sigma = 0.0) override
-                {
-                    // !TODO
-                }
+                {}
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -555,7 +551,9 @@
             public:
                 IncompleteLUPreconditioner()
                     : Preconditioner<T, _T>()
-                {};
+                {
+                    throw std::logic_error("Incomplete LU preconditioner is not implemented");
+                };
 
                 // Copy constructor
                 IncompleteLUPreconditioner(const IncompleteLUPreconditioner& other)
@@ -586,11 +584,15 @@
                 */
                 IncompleteLUPreconditioner(const arma::Mat<T>& A, bool isGram = true, double _sigma = 0.0)
                     : Preconditioner<T, _T>(A, isGram, _sigma)
-                {}
+                {
+                    throw std::logic_error("Incomplete LU preconditioner is not implemented");
+                }
 
                 IncompleteLUPreconditioner(const arma::Mat<T>& Sp, const arma::Mat<T>& S, double _sigma = 0.0)
                     : Preconditioner<T, _T>(Sp, S, _sigma)
-                {}
+                {
+                    throw std::logic_error("Incomplete LU preconditioner is not implemented");
+                }
 
                 // -----------------------------------------------------------------------------------------------------------------------------------------
                 
@@ -603,8 +605,6 @@
                 void set(const arma::Mat<T>& A, bool isGram = true, double _sigma = 0.0) override
                 {
                     Preconditioner<T, _T>::set(isGram, _sigma);
-
-                    // !TODO
                 }
 
                 /**
@@ -616,8 +616,6 @@
                 void set(const arma::Mat<T>& Sp, const arma::Mat<T>& S, double _sigma = 0.0) override
                 {
                     Preconditioner<T, _T>::set(true, _sigma);
-
-                    // !TODO
                 }
 
                 /**
@@ -628,7 +626,6 @@
                 */
                 arma::Col<T> apply(const arma::Col<T>& r, double sigma = 0.0) const override
                 {
-                    // !TODO
                     return r;
                 }
 

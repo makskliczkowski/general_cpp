@@ -58,7 +58,7 @@ namespace algebra
                 case Symmetric::PreconditionerType::IncompleteCholesky:
                     return new IncompleteCholeskyPreconditioner<T, _symmetric>;
                 case Symmetric::PreconditionerType::IncompleteLU:
-                    return new IncompleteLUPreconditioner<T, _symmetric>;
+                    throw std::logic_error("Incomplete LU preconditioner is not implemented");
                 default:
                     return nullptr;
                 };

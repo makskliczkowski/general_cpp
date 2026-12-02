@@ -101,7 +101,7 @@ namespace Binary
     template<BitWord T>
     [[nodiscard]] constexpr bool isPowOf2(T x) noexcept
     {
-        return x > 0 && BitOps::has_single_bit_64(static_cast<uint64_t>(x));
+        return x > 0 && std::has_single_bit(static_cast<uint64_t>(x));
     }
 
     /**

@@ -17,19 +17,6 @@
 // ######################################################## STRING RELATED FUNCTIONS ########################################################
 
 /**
-* @brief Splits string according to the delimiter
-* @param s a string to be split
-* @param delimiter a delimiter. Default = '\\t'
-* @return Split string
-*/
-strVec splitStr(std::string_view s, std::string_view delimiter)
-{
-    return StrParser::split(s, delimiter);
-}
-
-// ###################################################################################################################################
-
-/**
 * @brief Checks if the string is a alphanumeric
 * @param s a string to check
 * @returns true if the string is a alphanumeric

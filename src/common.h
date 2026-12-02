@@ -165,12 +165,7 @@ template <typename _T1, typename _T2>
 [[nodiscard]] inline bool valueEqualsPrecision(_T1 value, _T2 equals) { return value == equals; }
 
 #define VEQ(name)                   valueEquals(#name,(name)    , 2)
-#define VEQS(name)                  valueEqualsS(#name,(name)   , 2)
 #define VEQV(name,val)              valueEquals(#name,(val)     , 2)
-#define VEQVS(name,val)             valueEqualsS(#name,(val)    , 2)
-#define VEQP(name,prec)             valueEquals(#name,(name)    , prec)
-#define VEQPS(name,prec)            valueEqualsS(#name,(name)   , prec)
-#define VEQVP(name,val,prec)        valueEquals(#name,(val)     , prec)
 
 // #########################################################################
 // Complex number printing
@@ -272,7 +267,6 @@ protected:
     double currentProgress  = 0;                                                            // current progress
     double neededProgress   = 100;                                                          // final progress
 public:
-    [[nodiscard]] auto get_start_time() const   { return this->timer; };
     double percentage       = 34;                                                           // print percentage
     int percentageSteps     = 1;
 };

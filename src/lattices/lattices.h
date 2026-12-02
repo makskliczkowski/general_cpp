@@ -271,7 +271,6 @@ public:
     [[nodiscard]] LatticeSym::PhasedTranslation get_phased_translation(std::size_t axis, double flux) const;
 
     [[nodiscard]] const arma::Mat<cpx>& get_DFT() const { return this->dft_; };
-    [[nodiscard]] BoundaryConditions get_BC() const { return this->_BC; };
     [[nodiscard]] LatticeTypes get_Type() const { return this->type_; };
     [[nodiscard]] std::string get_type() const { return this->type; };
 

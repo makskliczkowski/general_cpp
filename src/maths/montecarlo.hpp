@@ -314,7 +314,6 @@ namespace MonteCarlo
         [[nodiscard]] auto getBestStdLosses()                                               const -> Container_t                { return this->bestStdLosses_; };
         [[nodiscard]] auto getMeanLosses(int _idx)                                          const -> Container_t                { return this->meanLosses_[_idx]; };
         [[nodiscard]] auto getStdLosses(int _idx)                                           const -> Container_t                { return this->stdLosses_[_idx]; };
-        [[nodiscard]] auto getBestInfo()                                                    const -> std::pair<size_t, _T>      { return {this->bestIdx_, this->bestLoss_}; };
         [[nodiscard]] auto getBestSolver()                                                  const -> Solver_p                   { return this->MCSs_[this->bestIdx_]; };
         [[nodiscard]] auto getBestSolver_move()                                             const -> Solver_p                   { return std::move(this->MCSs_[this->bestIdx_]); };
 

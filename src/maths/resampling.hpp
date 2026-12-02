@@ -194,7 +194,6 @@ namespace genutils::statistics
         [[nodiscard]] std::size_t samples() const noexcept { return samples_; }
         [[nodiscard]] std::size_t completed_bins() const noexcept { return completed_means_.size(); }
         [[nodiscard]] std::size_t partial_bin_size() const noexcept { return partial_count_; }
-        [[nodiscard]] const std::vector<T>& completed_bin_means() const noexcept { return completed_means_; }
 
     private:
         std::size_t bin_size_ = 1;

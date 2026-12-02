@@ -72,27 +72,6 @@ END_ENUM(LOG_TYPES);
 
 // ##########################################################################################################################################
 
-#ifdef _DEBUG
-    // Debug log macro: logs additional debug information
-    #define LOG_DEBUG(MSG, INFORMATION)                                                 \
-        do {                                                                            \
-            LOGINFO(INFORMATION, LOG_TYPES::DEBUG, 0);                                  \
-            LOGINFO(MSG, LOG_TYPES::DEBUG, 1);                                          \
-        } while (0)
-#else
-    // Debug macro is disabled in release mode
-    #define LOG_DEBUG(MSG, INFORMATION)
-#endif
-
-// Error log macro: logs an error message and throws an exception
-#define LOG_ERROR(MSG)                                                                  \
-    do {                                                                                \
-        ::std::string errMsg = ::std::string(MSG) + " -- " + ::std::string(__func__);   \
-        LOGINFO(errMsg, LOG_TYPES::ERROR, 0);                                           \
-        throw ::std::runtime_error(errMsg);                                             \
-    } while (0)
-// ##########################################################################################################################################
-
 // --- create log file if necessary ---
 #ifdef LOG_FILE
     inline const std::string LOG_DIR                = "LOG" + kPS;
@@ -205,7 +184,7 @@ inline void LOGINFO(const std::string& _msg, LOG_TYPES _typ, unsigned int _lvl)
     // check if the message contains the new line characters
     if (_msg.find("\n") != std::string::npos)
     {
-        auto _msgs = splitStr(_msg, "\n");
+        auto _msgs = StrParser::split(_msg, "\n");
         for (auto& i : _msgs)
             LOGINFO(i, _typ, _lvl);
         return;
@@ -338,15 +317,6 @@ inline void LOGINFO(const clk::time_point& _t, const std::string& funName, unsig
 }
 
 // ##########################################################################################################################################
-
-/**
- * @brief Changes the external level.
- * @param _lvl New external level.
- */
-inline void LOGINFO_CH_LVL(unsigned int _lvl)
-{
-    LASTLVL = _lvl;
-}
 
 // -----------------------------------------------------------------------------
 //! EOF

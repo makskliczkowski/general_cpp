@@ -38,27 +38,6 @@
         _T pfaffian(const arma::Mat<_T>& A, arma::u64 N, PfaffianAlgorithms _alg = PfaffianAlgorithms::ParlettReid);
         // ############################################################################################################################################
 
-        /**
-        * @brief Update the Pfaffian of a skew-symmetric matrix after a row and column update.
-        * Using the Cayley identity, the Pfaffian of a skew-symmetric matrix can be updated
-        * after a row and column update. The updated Pfaffian is calculated as:
-        * P'(A) = -P(A) * dot(Ainv_row, updRow)
-        * @param _pffA current Pfaffian
-        * @param _Ainv inverse of the original matrix
-        * @returns the Pfaffian of an updated skew-symmetric matrix
-        * @note This function assumes that the input matrix is skew-symmetric. 
-        * @note the logaritmic space is used to avoid numerical issues with the Pfaffian
-        */
-        template <typename _Tp, typename _Trow, typename _Trow2 = _Trow>
-        inline _Tp cayleys(_Tp _pffA, const _Trow& _Ainv_row, const _Trow2& _updRow)
-        {
-            // do this in the logaritmic space
-            auto _logP      = std::log(_pffA);
-            auto _logDot    = std::log(arma::dot(_Ainv_row, _updRow));
-            return -std::exp(_logP + _logDot);
-        }
-
-        // ############################################################################################################################################
     };
 
     // #################################################################################################################################################

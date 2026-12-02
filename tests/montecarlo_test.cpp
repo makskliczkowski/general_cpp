@@ -6,6 +6,7 @@
 //    arma overload of blockmean on the same data.
 // 3. Vectors::var for a vector of square matrices. Reference: N^-1 sum_i M_i M_i - mean^2 built
 //    by hand with arma. A one element input must give the zero matrix of the element shape.
+// 4. Vectors::var for complex numbers. Reference: N^-1 sum_i |x_i|^2 - |mean|^2 by hand.
 
 #include "maths/montecarlo.hpp"
 #include "maths/montecarlo_blocks.hpp"
@@ -13,6 +14,7 @@
 #include "maths/vector_statistics.h"
 
 #include <cmath>
+#include <complex>
 #include <iostream>
 #include <stdexcept>
 #include <vector>
@@ -100,6 +102,12 @@ int main()
         require(arma::norm(got - expected, "inf") < 1.0e-12, "matrix variance");
         const arma::mat single  = Vectors::var(std::vector<arma::mat> { M1 });
         require(single.n_rows == 2 && single.n_cols == 2 && arma::norm(single, "inf") < 1.0e-12, "one sample has zero variance");
+
+        // 4. variance of complex numbers, x = {1+i, 1-i, 2i}: mean = (2+2i)/3, N^-1 sum |x|^2 = 8/3, |mean|^2 = 8/9
+        const std::vector<std::complex<double>> z { { 1.0, 1.0 }, { 1.0, -1.0 }, { 0.0, 2.0 } };
+        const std::complex<double> var_z = Vectors::var(z);
+        require_near(var_z.real(), 16.0 / 9.0, 1.0e-14, "complex variance");
+        require_near(var_z.imag(), 0.0, 1.0e-14, "complex variance is real");
     }
     catch(const std::exception& e)
     {

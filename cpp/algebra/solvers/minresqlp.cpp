@@ -41,26 +41,6 @@ namespace algebra
                     INDEFINITE_PREC     = 10    // Preconditioner is indefinite or singular. (10)
                 };
 
-                const std::vector<std::string> MINRES_QLP_MESSAGES = {
-                    "Processing the MINRES_QLP solver.",                                                // Case -2
-                    "Value: beta_k = 0. F and X are eigenvectors of (A - sigma*I).",                    // Case -1
-                    "Solution X = 0 was found as F = 0 (beta_km1 = 0).",                                // Case 0
-                    "Solution to (A - sigma*I)X = B found within given RTOL tolerance.",                // Case 1
-                    "Solution to (A - sigma*I)X = B found with AR tolerance.",                          // Case 2
-                    "Solution found within EPS tolerance (same as Case 1).",                            // Case 3
-                    "Solution found with EPS tolerance and AR (same as Case 2).",                       // Case 4
-                    "X converged as an eigenvector of (A - sigma*I).",                                  // Case 5
-                    "||X|| exceeded MAXXNORM, solution may be diverging.",                              // Case 6
-                    "ACOND exceeded ACONDLIM, system may be ill-conditioned.",                          // Case 7
-                    "MAXITER reached; no solution converged yet within given iterations.",              // Case 8
-                    "System appears to be singular or badly scaled.",                                   // Case 9
-                    "Preconditioner is indefinite or singular."                                         // Case 10
-                };
-                static inline std::string convergence_message(MINRES_QLP_FLAGS _flag) 
-                { 
-                    auto _idx = static_cast<int>(_flag) + (0 - static_cast<int>(MINRES_QLP_FLAGS::PROCESSING));
-                    return  MINRES_QLP_MESSAGES[_idx]; 
-                }
                 constexpr double MAXXNORM [[maybe_unused]]  = 1.0e+7;   // maximum norm of the solution
                 constexpr double CONLIM [[maybe_unused]]    = 1.0e+15;  // maximum condition number of the matrix
                 constexpr double TRANSCOND [[maybe_unused]] = 1.0e+7;   // condition number for the transposed matrix

@@ -42,7 +42,7 @@ namespace Vectors
     {
         if (_v.empty())
             return 0;
-        return std::reduce(_v.begin(), _v.end()) / _v.size();
+        return std::reduce(_v.begin(), _v.end()) / static_cast<_T>(_v.size());
     }
 
     /**
@@ -64,7 +64,7 @@ namespace Vectors
     // -------------------------------------------------------------------------
 
     /**
-    * @brief Calculates the population variance of the vector, $\sigma^2 = N^{-1} \sum_i x_i^2 - \bar{x}^2$ (normalization $N$). An empty vector gives 0.
+    * @brief Calculates the population variance of the vector, $\sigma^2 = N^{-1} \sum_i |x_i|^2 - |\bar{x}|^2$ (normalization $N$). An empty vector gives 0.
     * @param _v vector to calculate the variance of
     * @returns variance from vector samples
     */
@@ -74,8 +74,10 @@ namespace Vectors
         if (_v.empty())
             return 0;
         _T _mean        = Vectors::mean(_v);
-        _T _sqSum       = std::inner_product(_v.begin(), _v.end(), _v.begin(), 0.0);
-        return _sqSum / _v.size() - _mean * _mean;
+        double _sqSum   = 0.0;
+        for (const auto& _x : _v)
+            _sqSum += std::norm(_x);
+        return _sqSum / _v.size() - std::norm(_mean);
     }
 
     /**

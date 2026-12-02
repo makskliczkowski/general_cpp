@@ -26,15 +26,6 @@
 
 // ################################################################################################################
 
-#ifdef _MSC_VER
-    #include <intrin.h>
-    #include <nmmintrin.h>
-    #define __builtin_popcount __popcnt
-    #define __builtin_popcountll _mm_popcnt_u64
-#endif
-
-// ################################################################################################################
-
 /**
  * @brief Returns the canonical form of a given file path.
  * @details Converts the path to an absolute path with symbolic links and relative

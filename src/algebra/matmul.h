@@ -118,17 +118,6 @@
         // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
         /*
-        * @brief Calculates the multiplication of two matrices. One is a diagonal matrix (right).
-        * @param _A left matrix
-        * @param _D right diagonal matrix
-        */
-        template<typename _MatType, typename _T>
-        inline _MatType matTimesDiagMat(const _MatType& _A, const arma::Col<_T>& _D)
-        {
-            return _A.each_row() % _D.t();
-        }
-
-        /*
         * @brief Calculates the diagonal being the result of matrix multiplication
         */
         template<typename _MatType, typename _MatType2>

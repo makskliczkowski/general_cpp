@@ -185,8 +185,6 @@ namespace StrParser
 
 // ############################################################### V E C T O R I Z E ###############################################################
 
-[[nodiscard]] strVec splitStr(std::string_view s, std::string_view delimiter = "\t");
-
 // ############################################################### S E P A R A T E D   S T R I N G ###############################################################
 
 /**
@@ -245,17 +243,6 @@ inline void strSeparatedS(std::string& out, char sep, Types... elements) {
 template <typename... Types>
 inline void strSeparated(std::string& out, char sep, Types... elements) {
     sepP(out, sep, 0, 2, false, false, elements...);
-}
-
-/**
-* @brief Checks if a given string ends with a specified suffix.
-* @param _str The string to be checked.
-* @param _suf The suffix to be checked for.
-* @return true if `_str` ends with `_suf`, false otherwise.
-*/
-[[nodiscard]] inline bool endsWith(std::string_view _str, std::string_view _suf)
-{
-    return _str.size() >= _suf.size() && 0 == _str.compare(_str.size() - _suf.size(), _suf.size(), _suf);
 }
 
 // -----------------------------------------------------------------------------

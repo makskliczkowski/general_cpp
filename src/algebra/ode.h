@@ -210,35 +210,7 @@
             void step_impl(const fun_t& _f, double _t, double _h, const _CT& _y, _CT& _yout);
             _CT step_impl(const fun_r_t& _f, double _t, double _h, const _CT& _y);
             _CT step_impl(const fun_t& _f, double _t, double _h, const _CT& _y);
-            // -----------------------------------------------------------------------------------------------------------------------------------------
-            // Adaptive step-size control
-            void adaptive_step(const fun_r_t& _f, double& _t, double& _h, _CT& _y, double _tol);
-            void adaptive_step(const fun_t& _f, double& _t, double& _h, _CT& _y, double _tol);
         };
-
-        // Adaptive step-size control implementation
-        // !TODO: Implement adaptive step-size control for the Runge-Kutta solver - check the error and adjust the step size
-        // !TODO: Create tests for the adaptive step-size control
-        template <uint _order, typename _T, typename _CT>
-        inline void RK<_order, _T, _CT>::adaptive_step(const fun_r_t& _f, double& _t, double& _h, _CT& _y, double _tol)
-        {
-            _CT y_temp, y_err;
-            double h_new, err;
-            do {
-                step_impl(_f, _t, _h, _y, y_temp);
-                step_impl(_f, _t, _h / 2, _y, y_err);
-                step_impl(_f, _t + _h / 2, _h / 2, y_err, y_err);
-                y_err = y_temp - y_err;
-                err = arma::norm(y_err, "inf");
-                h_new = _h * std::pow(_tol / err, 1.0 / (_order + 1));
-                if (err > _tol) {
-                    _h = h_new;
-                }
-            } while (err > _tol);
-            _y = y_temp;
-            _t += _h;
-            _h = h_new;
-        }
 
 
         // #############################################################################################################################################
