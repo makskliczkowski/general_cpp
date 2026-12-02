@@ -1,3 +1,16 @@
+/******************************************************************************
+ *
+ *  @file cpp/algebra/pfaffian.cpp
+ *  @brief Pfaffian algorithms for skew-symmetric matrices.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #include "../../src/algebra/lin_alg.h"
 #include "../../src/common/flog.h"
 
@@ -67,10 +80,6 @@ namespace algebra {
         {
             if(!(A.n_rows == A.n_cols && A.n_rows == N && N > 0))
                 throw std::runtime_error("Error: Matrix size must be even for Pfaffian calculation.");
-    #ifdef _DEBUG
-            // Check if it's skew-symmetric
-            //if(!(((A + A.st()).max()) < 1e-14))
-    #endif
             // quick return if possible
             if (N % 2 == 1)
                 return 0; 
@@ -106,8 +115,8 @@ namespace algebra {
                         // Update the matrix block A(k + 2:, k + 2)
                         const auto col              =   A.col(k + 1).subvec(k + 2, N - 1);
                         auto subMat                 =   A.submat(k + 2, k + 2, N - 1, N - 1);   
-                        const auto col_times_row    =   outer(col, tau);
-                        const auto row_times_col    =   outer(tau, col);
+                        const auto col_times_row    =   MatMul::outer(col, tau);
+                        const auto row_times_col    =   MatMul::outer(tau, col);
                         //col_times_row.print("COL * TAU");
                         //row_times_col.print("TAU * COL");
                         subMat              +=  row_times_col;
@@ -148,7 +157,6 @@ namespace algebra {
             case PfaffianAlgorithms::ParlettReid:
                 return pfaffian_p<_T>(A, N);
             case PfaffianAlgorithms::Householder:
-                //LOGINFO("Householder Pfaffian algorithm not implemented yet.", LOG_TYPES::ERROR, 2);
                 return 0;
             case PfaffianAlgorithms::Schur:
                 return pfaffian_s<_T>(A, N);
@@ -177,3 +185,7 @@ namespace algebra {
 
     };
 };
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

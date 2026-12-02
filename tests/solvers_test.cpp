@@ -1,10 +1,12 @@
-// Checks the iterative solvers CG, MINRES and MINRES-QLP on small dense real symmetric systems:
-// a positive definite one (CG, MINRES, MINRES-QLP) and an indefinite, nonsingular one (MINRES, MINRES-QLP).
+// Checks the iterative solvers CG, MINRES and MINRES-QLP on small dense symmetric (real) and
+// Hermitian (complex) systems: a positive definite one (CG, MINRES, MINRES-QLP) and an indefinite,
+// nonsingular one (MINRES, MINRES-QLP).
 // Reference: the direct solution arma::solve(A, b). Each solution must have a relative residual
 // ||A x - b|| / ||b|| and a relative distance to the direct solution below 1e-10.
 
 #include "algebra/lin_alg.h"
 
+#include <complex>
 #include <iostream>
 #include <string>
 
@@ -20,7 +22,16 @@ namespace
         return Q * arma::diagmat(d) * Q.t();
     }
 
-    bool check(const std::string& name, const arma::vec& x, const arma::mat& A, const arma::vec& b, const arma::vec& x_direct)
+    // Hermitian matrix Q diag(d) Q^H with a random unitary Q
+    arma::cx_mat make_hermitian(const arma::vec& d)
+    {
+        arma::cx_mat Q, R;
+        arma::qr(Q, R, arma::randn<arma::cx_mat>(d.n_elem, d.n_elem));
+        return Q * arma::diagmat(arma::conv_to<arma::cx_vec>::from(d)) * Q.t();
+    }
+
+    template <typename _T>
+    bool check(const std::string& name, const arma::Col<_T>& x, const arma::Mat<_T>& A, const arma::Col<_T>& b, const arma::Col<_T>& x_direct)
     {
         const double residual   = arma::norm(A * x - b) / arma::norm(b);
         const double distance   = arma::norm(x - x_direct) / arma::norm(x_direct);
@@ -29,17 +40,18 @@ namespace
         return ok;
     }
 
-    bool run(const std::string& label, const arma::mat& A, const arma::vec& b, bool with_cg)
+    template <typename _T>
+    bool run(const std::string& label, const arma::Mat<_T>& A, const arma::Col<_T>& b, bool with_cg)
     {
-        namespace S             = algebra::Solvers::General;
-        const arma::vec x_direct = arma::solve(A, b);
-        const size_t max_iter   = 10 * A.n_rows;
-        const double eps        = 1e-14;
-        bool ok                 = true;
+        namespace S                 = algebra::Solvers::General;
+        const arma::Col<_T> x_direct = arma::solve(A, b);
+        const size_t max_iter       = 10 * A.n_rows;
+        const double eps            = 1e-14;
+        bool ok                     = true;
         if(with_cg)
-            ok &= check(label + " CG", S::CG::conjugate_gradient<double>(A, b, nullptr, eps * eps, max_iter, nullptr, -1.0), A, b, x_direct);
-        ok &= check(label + " MINRES", S::MINRES::minres<double>(A, b, nullptr, eps, max_iter, nullptr, -1.0), A, b, x_direct);
-        ok &= check(label + " MINRES-QLP", S::MINRES_QLP::minres_qlp<double>(A, b, nullptr, eps, max_iter, nullptr, -1.0), A, b, x_direct);
+            ok &= check<_T>(label + " CG", S::CG::conjugate_gradient<_T>(A, b, nullptr, eps * eps, max_iter, nullptr, -1.0), A, b, x_direct);
+        ok &= check<_T>(label + " MINRES", S::MINRES::minres<_T>(A, b, nullptr, eps, max_iter, nullptr, -1.0), A, b, x_direct);
+        ok &= check<_T>(label + " MINRES-QLP", S::MINRES_QLP::minres_qlp<_T>(A, b, nullptr, eps, max_iter, nullptr, -1.0), A, b, x_direct);
         return ok;
     }
 } // namespace
@@ -55,5 +67,9 @@ int main()
 
     bool ok = run("SPD", make_symmetric(d_pos), b, true);
     ok &= run("indefinite", make_symmetric(d_ind), b, false);
+
+    const arma::cx_vec b_cx = arma::randn<arma::cx_vec>(n);
+    ok &= run("complex Hermitian SPD", make_hermitian(d_pos), b_cx, true);
+    ok &= run("complex Hermitian indefinite", make_hermitian(d_ind), b_cx, false);
     return ok ? 0 : 1;
 }

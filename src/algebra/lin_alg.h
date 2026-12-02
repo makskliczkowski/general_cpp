@@ -1,29 +1,29 @@
 /******************************************************************************
  *
- *  @file src/lin_alg.h
- *  @brief Linear algebra aliases and helper functions using Armadillo.
+ *  @file src/algebra/lin_alg.h
+ *  @brief Linear algebra aliases, concepts and helper functions using Armadillo.
  *
  *  @project general_cpp
  *  @author  Maksymilian Kliczkowski
+ *  @details Armadillo matrices are stored column-major. Based on:
+ *  Conrad Sanderson and Ryan Curtin, Armadillo: a template-based C++ library
+ *  for linear algebra, Journal of Open Source Software 1(2), 26, 2016.
  *
  *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
  *  SPDX-License-Identifier: MIT
  *
  ******************************************************************************/
-/*******************************
-* Contains the possible methods
-* for linear algebra usage.
-* Using the methods from: 
-* Conrad Sanderson and Ryan Curtin.
-* Armadillo: a template-based 
-* C++ library for linear algebra.
-* Journal of Open Source Software,
-* Vol. 1, No. 2, pp. 26, 2016. 
-*******************************/
+
 #pragma once
 
-#ifndef ALG_H
-#define ALG_H
+#include <complex>
+#include <concepts>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <type_traits>
+#include <vector>
 
 using uint = unsigned int;
 // ################################################ INCLUDE FROM ARMADILLO ###############################################
@@ -42,59 +42,51 @@ using v_mat = v_mat_1d<T>;                                          // 1d matrix
 
 // matrix base class concepts
 
-#ifdef __has_include
-#   if __has_include(<concepts>)
-// #        include <concepts>
-#       include <type_traits>
-        template<typename _T>
-        concept HasMatrixType = std::is_same_v<_T, arma::Mat<double>>               || 
-            std::is_same_v<_T, arma::Mat<std::complex<double>>>                     ||
-            std::is_same_v<_T, arma::SpMat<double>>                                 ||
-            std::is_same_v<_T, arma::SpMat<std::complex<double>>>                   ||
-            std::is_same_v<_T, arma::subview<double>>                               ||
-            std::is_same_v<_T, arma::subview<std::complex<double>>>                 ||
-            std::is_same_v<_T, arma::subview_cols<double>>                          ||
-            std::is_same_v<_T, arma::subview_cols<std::complex<double>>>            ||
-            std::is_same_v<_T, arma::subview_cube<double>>                          ||
-            std::is_same_v<_T, arma::subview_cube<std::complex<double>>>;
+template<typename _T>
+concept HasMatrixType = std::is_same_v<_T, arma::Mat<double>>               ||
+    std::is_same_v<_T, arma::Mat<std::complex<double>>>                     ||
+    std::is_same_v<_T, arma::SpMat<double>>                                 ||
+    std::is_same_v<_T, arma::SpMat<std::complex<double>>>                   ||
+    std::is_same_v<_T, arma::subview<double>>                               ||
+    std::is_same_v<_T, arma::subview<std::complex<double>>>                 ||
+    std::is_same_v<_T, arma::subview_cols<double>>                          ||
+    std::is_same_v<_T, arma::subview_cols<std::complex<double>>>            ||
+    std::is_same_v<_T, arma::subview_cube<double>>                          ||
+    std::is_same_v<_T, arma::subview_cube<std::complex<double>>>;
 
-        template<typename _T2, typename _T>
-        concept HasColType = std::is_same_v<_T, arma::Col<_T2>>                     ||
-            std::is_same_v<_T, arma::subview_col<_T2>>;
+template<typename _T2, typename _T>
+concept HasColType = std::is_same_v<_T, arma::Col<_T2>>                     ||
+    std::is_same_v<_T, arma::subview_col<_T2>>;
 
-        template<typename _T2, typename _T>
-        concept HasRowType = std::is_same_v<_T, arma::Row<_T2>>                     ||
-            std::is_same_v<_T, arma::subview_row<_T2>>;
+template<typename _T2, typename _T>
+concept HasRowType = std::is_same_v<_T, arma::Row<_T2>>                     ||
+    std::is_same_v<_T, arma::subview_row<_T2>>;
 
-        template<typename _T>
-        concept HasArmaVectorType = std::is_same_v<_T, arma::Col<double>>           ||
-            std::is_same_v<_T, arma::Col<std::complex<double>>>                     ||
-            std::is_same_v<_T, arma::Col<u64>>                                      ||
-            std::is_same_v<_T, arma::subview_col<double>>                           ||
-            std::is_same_v<_T, arma::subview_col<std::complex<double>>>             ||
-            std::is_same_v<_T, arma::subview_col<u64>>                              ||
-            std::is_same_v<_T, arma::Row<double>>                                   ||
-            std::is_same_v<_T, arma::Row<std::complex<double>>>                     ||
-            std::is_same_v<_T, arma::Row<u64>>                                      ||
-            std::is_same_v<_T, arma::subview_row<double>>                           ||
-            std::is_same_v<_T, arma::subview_row<std::complex<double>>>             ||
-            std::is_same_v<_T, arma::subview_row<u64>>;                             
-
-#   endif
-#else
-#   pragma message ("--> Skipping concepts")
-#endif
+template<typename _T>
+concept HasArmaVectorType = std::is_same_v<_T, arma::Col<double>>           ||
+    std::is_same_v<_T, arma::Col<std::complex<double>>>                     ||
+    std::is_same_v<_T, arma::Col<u64>>                                      ||
+    std::is_same_v<_T, arma::subview_col<double>>                           ||
+    std::is_same_v<_T, arma::subview_col<std::complex<double>>>             ||
+    std::is_same_v<_T, arma::subview_col<u64>>                              ||
+    std::is_same_v<_T, arma::Row<double>>                                   ||
+    std::is_same_v<_T, arma::Row<std::complex<double>>>                     ||
+    std::is_same_v<_T, arma::Row<u64>>                                      ||
+    std::is_same_v<_T, arma::subview_row<double>>                           ||
+    std::is_same_v<_T, arma::subview_row<std::complex<double>>>             ||
+    std::is_same_v<_T, arma::subview_row<u64>>;
 
 // #######################################################################################################################
 
-template<class _T, typename = void>
-struct inner_type 
+template<class _T>
+struct inner_type
 {
     using type = _T;
 };
 
 template<class T>
-struct inner_type<T, std::void_t<typename T::value_type>>
+    requires requires { typename T::value_type; }
+struct inner_type<T>
     : inner_type<typename T::value_type> {};
 
 template<class T>
@@ -105,14 +97,6 @@ using inner_type_t = typename inner_type<T>::type;
 
 
 // ############################################# DEFINITIONS FROM ARMADILLO #############################################
-
-#define DIAG(X)                                     arma::diagmat(X)
-#define EYE(X)                                      arma::eye(X,X)
-#define ZEROV(X)                                    arma::zeros(X)
-#define ZEROM(X)                                    arma::zeros(X,X)
-#define SUBV(X, fst, lst)                           X.subvec(fst, lst)
-#define SUBM(X, fstr, fstc, lstr, lstc)             X.submat(fstr, fstc, lstr, lstc)
-#define UPDATEV(L, R, condition)                    if (condition) (L += R); else (L -= R);
 
 // types
 
@@ -190,9 +174,9 @@ public:
     // ############ GETTERS ############
     
     // Get the matrix at index i
-    const MatType& matrix(const arma::uword index) const 
+    [[nodiscard]] const MatType& matrix(const arma::uword index) const
     {
-        if (index < 0 || index >= mats_.size()) 
+        if (index >= mats_.size())
         {
             // Handle index out of range
             throw std::out_of_range("Index out of range");
@@ -201,7 +185,7 @@ public:
     }
 
     // Get the number of matrices in the container
-    size_t size() const 
+    [[nodiscard]] size_t size() const
     {
         return mats_.size();
     }
@@ -300,12 +284,12 @@ public:
 
     // ############# PROPERTIES #############
 
-    size_t n_rows(size_t i) const
+    [[nodiscard]] size_t n_rows(size_t i) const
     {
         return mats_[i].n_rows;
     }
 
-    size_t n_cols(size_t i) const
+    [[nodiscard]] size_t n_cols(size_t i) const
     {
         return mats_[i].n_cols;
     }
@@ -323,67 +307,56 @@ public:
 
 namespace algebra 
 {
+    // Element-type conversion between real and complex Armadillo containers (complex -> real keeps the real part).
+
     // Armadillo columns
     template <typename _T>
-    inline auto cast(const arma::Col<double>& x)                                    -> arma::Col<_T>                    { return x; };
+    [[nodiscard]] inline auto cast(const arma::Col<double>& x)                      -> arma::Col<_T>                    { return x; };
     template <>
-    inline auto cast<std::complex<double>>(const arma::Col<double>& x)              -> arma::Col<std::complex<double>>  { return x + std::complex<double>(0, 1) * arma::zeros(x.n_rows); };
+    [[nodiscard]] inline auto cast<std::complex<double>>(const arma::Col<double>& x)-> arma::Col<std::complex<double>>  { return x + std::complex<double>(0, 1) * arma::zeros(x.n_rows); };
     template <typename _T>
-    inline auto cast(const arma::Col<std::complex<double>>& x)                      -> arma::Col<_T>                    { return x; };
+    [[nodiscard]] inline auto cast(const arma::Col<std::complex<double>>& x)        -> arma::Col<_T>                    { return x; };
     template <>
-    inline auto cast<double>(const arma::Col<std::complex<double>>& x)              -> arma::Col<double>                { return arma::real(x); };
-    
-    // Armadillo matrices 
+    [[nodiscard]] inline auto cast<double>(const arma::Col<std::complex<double>>& x)-> arma::Col<double>                { return arma::real(x); };
+
+    // Armadillo matrices
     template <typename _T>
-    inline auto cast(const arma::Mat<double>& x)                                    -> arma::Mat<_T>                    { return x; };
+    [[nodiscard]] inline auto cast(const arma::Mat<double>& x)                      -> arma::Mat<_T>                    { return x; };
     template <>
-    inline auto cast<std::complex<double>>(const arma::Mat<double>& x)              -> arma::Mat<std::complex<double>>  { return x + std::complex<double>(0, 1) * arma::zeros(x.n_rows, x.n_cols); };
+    [[nodiscard]] inline auto cast<std::complex<double>>(const arma::Mat<double>& x)-> arma::Mat<std::complex<double>>  { return x + std::complex<double>(0, 1) * arma::zeros(x.n_rows, x.n_cols); };
     template <typename _T>
-    inline auto cast(const arma::Mat<std::complex<double>>& x)                      -> arma::Mat<_T>                    { return x; };
+    [[nodiscard]] inline auto cast(const arma::Mat<std::complex<double>>& x)        -> arma::Mat<_T>                    { return x; };
     template <>
-    inline auto cast<double>(const arma::Mat<std::complex<double>>& x)              -> arma::Mat<double>                { return arma::real(x); };
-    
+    [[nodiscard]] inline auto cast<double>(const arma::Mat<std::complex<double>>& x)-> arma::Mat<double>                { return arma::real(x); };
+
     template <typename _T>
-    inline auto cast(const arma::SpMat<double>& x)                                  -> arma::SpMat<_T>                  { return x; };
+    [[nodiscard]] inline auto cast(const arma::SpMat<double>& x)                    -> arma::SpMat<_T>                  { return x; };
     template <>
-    inline auto cast<std::complex<double>>(const arma::SpMat<double>& x)            -> arma::SpMat<std::complex<double>>{ return x + std::complex<double>(0, 1) * arma::SpMat<double>(); };
+    [[nodiscard]] inline auto cast<std::complex<double>>(const arma::SpMat<double>& x) -> arma::SpMat<std::complex<double>>{ return x + std::complex<double>(0, 1) * arma::SpMat<double>(); };
     template <typename _T>
-    inline auto cast(const arma::SpMat<std::complex<double>>& x)                    -> arma::SpMat<_T>                  { return x; };
+    [[nodiscard]] inline auto cast(const arma::SpMat<std::complex<double>>& x)      -> arma::SpMat<_T>                  { return x; };
     template <>
-    inline auto cast<double>(const arma::SpMat<std::complex<double>>& x)            -> arma::SpMat<double>              { return arma::real(x); };
+    [[nodiscard]] inline auto cast<double>(const arma::SpMat<std::complex<double>>& x) -> arma::SpMat<double>           { return arma::real(x); };
 
     // #################################################################################################################################################
 
-    // namespace Physics
-    // {
-    //  template <typename _CT, _MT>
-    //  inline _CT quench_state()
-    // };
-
     /**
-    * @brief Transforms a state vector to a new basis using a unitary matrix.
-    * 
-    * This function takes a unitary matrix and a state vector, and transforms the state vector to a new basis defined by the unitary matrix.
-    * 
-    * @tparam _T The type of the elements in the matrix and vector.
-    * @tparam _MatType The type of the unitary matrix. Must be a valid Armadillo matrix type.
-    * @tparam _VecType The type of the state vector. Must be a valid Armadillo vector type or std::vector.
-    * 
-    * @param unitaryMatrix The unitary matrix used for the basis transformation.
+    * @brief Transforms a state vector to a new basis using a matrix (the product matrix * vector).
+    *
+    * @tparam _MatType Matrix type, satisfies HasMatrixType (column-major Armadillo matrix, n x n).
+    * @tparam _VecType Armadillo vector type (HasArmaVectorType) or std::vector, of length n.
+    *
+    * @param unitaryMatrix The matrix used for the basis transformation.
     * @param stateVector The state vector to be transformed.
-    * 
-    * @return The transformed state vector in the new basis.
-    * 
-    * @note The function uses static assertions to ensure that the matrix and vector types are valid.
-    *       If the element types of the matrix and vector are the same, the transformation is performed directly.
-    *       If the vector is an Armadillo vector type, it is converted to the appropriate type before transformation.
-    *       If the vector is a std::vector, it is converted to an Armadillo column vector before transformation and then converted back to std::vector.
+    *
+    * @return The transformed vector. Equal element types give the plain product. Otherwise
+    *         the product is formed in the common type and converted back to the type of the input vector.
+    *         A std::vector input gives a std::vector of the common type.
     */
     template <typename _MatType, typename _VecType>
-    inline auto change_basis(const _MatType& unitaryMatrix, const _VecType& stateVector)
+        requires HasMatrixType<_MatType> && (HasArmaVectorType<_VecType> || std::is_same_v<_VecType, std::vector<typename _VecType::value_type>>)
+    [[nodiscard]] inline auto change_basis(const _MatType& unitaryMatrix, const _VecType& stateVector)
     {
-        static_assert(HasMatrixType<_MatType>, "The matrix type must be a valid Armadillo matrix type.");
-        static_assert(HasArmaVectorType<_VecType> || std::is_same_v<_VecType, std::vector<typename _VecType::value_type>>, "The vector type must be a valid Armadillo vector type or std::vector.");
 
         using VecElemType   = typename _VecType::value_type;
         using MatElemType   = typename _MatType::elem_type;
@@ -413,28 +386,19 @@ namespace algebra
     }
 
     /**
-    * @brief Changes the basis of a given matrix using a unitary matrix.
+    * @brief Changes the basis of a matrix A with a matrix U (n x n, column-major).
     *
-    * This function transforms the given matrix to a new basis defined by the unitary matrix.
-    * The transformation is performed as follows: U^T * A * U, where U is the unitary matrix
-    * and A is the matrix to be transformed.
-    *
-    * @tparam _T The type of the elements in the matrices.
-    * @tparam _MatType1 The type of the unitary matrix.
-    * @tparam _MatType2 The type of the matrix to be transformed.
-    * @param unitaryMatrix The unitary matrix used for the basis change.
-    * @param matrix The matrix to be transformed.
-    * @param back If false, the transformation is performed as U * A * U^T, instead of U^T * A * U.
-    * @return The matrix transformed to the new basis.
-    *
-    * @note Both matrix types must be valid Armadillo matrix types.
-    * @note If the element types of the two matrices are different, the function will convert
-    *       the matrices to a common type before performing the transformation.
+    * @tparam _MatType1 Type of U, satisfies HasMatrixType.
+    * @tparam _MatType2 Type of A, satisfies HasMatrixType.
+    * @param unitaryMatrix The matrix U.
+    * @param matrix The matrix A (n x n).
+    * @param back If false, returns U * A * U^T. If true, returns U^T * A * U.
+    * @return The transformed n x n matrix. Different element types are converted to their common type first.
     */
     template <typename _MatType1, typename _MatType2 = _MatType1>
-    inline arma::Mat<typename std::common_type<typename _MatType1::elem_type, typename _MatType2::elem_type>::type> 
-    change_basis_matrix(const _MatType1& unitaryMatrix, const _MatType2& matrix, bool back = false)
         requires HasMatrixType<_MatType1> && HasMatrixType<_MatType2>
+    [[nodiscard]] inline arma::Mat<typename std::common_type<typename _MatType1::elem_type, typename _MatType2::elem_type>::type>
+    change_basis_matrix(const _MatType1& unitaryMatrix, const _MatType2& matrix, bool back = false)
     {
         using MatElemType1  = typename _MatType1::elem_type;
         using MatElemType2  = typename _MatType2::elem_type;
@@ -447,7 +411,6 @@ namespace algebra
                 return (unitaryMatrix * matrix) * unitaryMatrix.t();
             else
                 return (unitaryMatrix.t() * matrix) * unitaryMatrix;
-            return (unitaryMatrix.t() * matrix) * unitaryMatrix;
         }
         else
         {
@@ -474,213 +437,174 @@ namespace algebra
 
 // ###################################################### S A V E R ######################################################
 
+namespace algebra_io
+{
+    // File format chosen from the file extension.
+    enum class FileFormat
+    {
+        HDF5,       // ".h5"
+        Binary,     // ".bin"
+        Text,       // ".txt", ".dat"
+        Unknown
+    };
+
+    /**
+    * @brief Selects the file format from the extension of a file name.
+    * @param file File name.
+    * @return The format, or FileFormat::Unknown if the extension is not known.
+    */
+    [[nodiscard]] inline FileFormat fileFormat(const std::string& file)
+    {
+        if (file.ends_with(".h5"))
+            return FileFormat::HDF5;
+        if (file.ends_with(".bin"))
+            return FileFormat::Binary;
+        if (file.ends_with(".txt") || file.ends_with(".dat"))
+            return FileFormat::Text;
+        return FileFormat::Unknown;
+    }
+
+    /**
+    * @brief Writes an Armadillo object to path + file. The format follows the extension (see fileFormat).
+    * @param path Directory of the file. It is created if it does not exist.
+    * @param file File name.
+    * @param toSave Object to save (Armadillo column-major layout).
+    * @param db Dataset name for HDF5 files.
+    * @param app Append to the file if true, otherwise overwrite.
+    * @return True if the file was written, false otherwise (also for an unknown extension).
+    */
+    template <typename _M>
+    inline bool save(const std::string& path, const std::string& file, const _M& toSave, const std::string& db, bool app)
+    {
+        createDir(path);
+        bool isSaved = false;
+        switch (fileFormat(file))
+        {
+        case FileFormat::HDF5:
+            isSaved = app ? toSave.save(arma::hdf5_name(path + file, db, arma::hdf5_opts::append))
+                          : toSave.save(arma::hdf5_name(path + file, db));
+            break;
+        case FileFormat::Binary:
+            isSaved = toSave.save(path + file);
+            break;
+        case FileFormat::Text:
+            if (!app)
+                isSaved = toSave.save(path + file, arma::arma_ascii);
+            else
+            {
+                std::ofstream out(path + file, std::ios::app);
+                isSaved = out.is_open();
+                out << toSave;
+            }
+            break;
+        case FileFormat::Unknown:
+            break;
+        }
+        std::cout << "\t\t\t\tSaved: " << path + file << " with db: " << db << std::endl;
+        return isSaved;
+    }
+
+    /**
+    * @brief Reads an Armadillo object from path + file. The format follows the extension (see fileFormat).
+    * @param path Directory of the file. It is created if it does not exist.
+    * @param file File name.
+    * @param toSet Object to fill.
+    * @param db Dataset name for HDF5 files.
+    * @return True if the extension is known and the load was started, false otherwise.
+    */
+    template <typename _M>
+    inline bool load(const std::string& path, const std::string& file, _M& toSet, const std::string& db)
+    {
+        createDir(path);
+        switch (fileFormat(file))
+        {
+        case FileFormat::HDF5:
+            toSet.load(arma::hdf5_name(path + file, db));
+            return true;
+        case FileFormat::Binary:
+            toSet.load(path + file);
+            return true;
+        case FileFormat::Text:
+            toSet.load(path + file, arma::arma_ascii);
+            return true;
+        case FileFormat::Unknown:
+            break;
+        }
+        return false;
+    }
+};
+
 /**
-* @brief Save the algebraic matrix (or subview) to a file with a specific path. The file can be in binary, text, or HDF5 format.
+* @brief Saves a matrix (or subview) to a binary, text or HDF5 file chosen by the extension of the file name.
+* @tparam _T Matrix type, satisfies HasMatrixType (column-major layout).
 * @param _path Path to the directory where the file will be saved.
-* @param _file Name of the file to save the matrix to.
+* @param _file Name of the file to save the matrix to (".h5", ".bin", ".txt" or ".dat").
 * @param _toSave Matrix or subview to save.
 * @param _db Name of the dataset in the HDF5 file (default is "weights").
 * @param _app Append to the file if true, otherwise overwrite (default is false).
-* @returns True if the file was saved successfully, false otherwise.
+* @return True if the file was saved successfully, false otherwise.
 */
 template <typename _T>
 requires HasMatrixType<_T>
 inline bool saveAlgebraic(const std::string& _path, const std::string& _file, const _T& _toSave, const std::string& _db = "weights", bool _app = false)
 {
-    // Copy the subview to a new matrix if it is a subview, otherwise return the original matrix as-is (no copy)
-    auto savable = [&]() -> decltype(auto) {
-        if constexpr (arma::is_subview<_T>::value || arma::is_subview_cols<_T>::value) {
-            return arma::Mat<typename _T::elem_type>(_toSave); // Copy subview to a new matrix
-        } else {
-            return _toSave; // Return the original matrix as-is (no copy)
-        }
-    }();
-
-#ifdef _DEBUG
-    // LOGINFO(_path + _file, LOG_TYPES::INFO, 3);
-#endif
-    createDir(_path);
-    bool _isSaved = false;
-
-#ifdef HAS_CXX20
-    if (_file.ends_with(".h5"))
-#else
-    if (endsWith(_file, ".h5"))
-#endif
-    {
-        if (!_app)
-            _isSaved = savable.save(arma::hdf5_name(_path + _file, _db));
-        else
-            _isSaved = savable.save(arma::hdf5_name(_path + _file, _db, arma::hdf5_opts::append));
-    }
-#ifdef HAS_CXX20
-    else if (_file.ends_with(".bin"))
-#else
-    if (endsWith(_file, ".bin"))
-#endif
-        _isSaved = savable.save(_path + _file);
-#ifdef HAS_CXX20
-    else if (_file.ends_with(".txt") || _file.ends_with(".dat"))
-#else
-    if (endsWith(_file, ".txt") || endsWith(_file, ".dat"))
-#endif
-    {
-        if (!_app)
-            _isSaved = savable.save(_path + _file, arma::arma_ascii);
-        else
-        {
-            std::ofstream _out;
-            try
-            {
-                _out.open(_path + _file, std::ios::app);
-                _isSaved = _out.is_open();
-            }
-            catch (std::exception& e)
-            {
-                // LOGINFO(e.what(), LOG_TYPES::ERROR, 2);
-            }
-            _out << savable;
-            _out.close();
-        }
-    }
-    std::cout << "\t\t\t\tSaved: " << _path + _file << " with db: " << _db << std::endl;
-    return _isSaved;
+    // Copy the subview to a new matrix if it is a subview, otherwise use the original matrix as-is (no copy)
+    if constexpr (arma::is_subview<_T>::value || arma::is_subview_cols<_T>::value)
+        return algebra_io::save(_path, _file, arma::Mat<typename _T::elem_type>(_toSave), _db, _app);
+    else
+        return algebra_io::save(_path, _file, _toSave, _db, _app);
 }
 
+/**
+* @brief Saves a vector (or vector subview) to a binary, text or HDF5 file chosen by the extension of the file name.
+* @tparam _T Vector type, satisfies HasArmaVectorType. A vector subview is saved as a column.
+* @param _path Path to the directory where the file will be saved.
+* @param _file Name of the file to save the vector to (".h5", ".bin", ".txt" or ".dat").
+* @param _toSaver Vector or subview to save.
+* @param _db Name of the dataset in the HDF5 file (default is "weights").
+* @param _app Append to the file if true, otherwise overwrite (default is false).
+* @return True if the file was saved successfully, false otherwise.
+*/
 template<typename _T>
     requires HasArmaVectorType<_T>
 inline bool saveAlgebraic(const std::string& _path, const std::string& _file, const _T& _toSaver, const std::string& _db = "weights", bool _app = false)
 {
-#ifdef _DEBUG
-    //LOGINFO(_path + _file, LOG_TYPES::INFO, 3);
-#endif
-    createDir(_path);
     using _Tp       = typename _T::elem_type;
-    bool _isSaved   = false;
     auto _toSave    = (std::is_same_v<_T, arma::subview_row<_Tp>> || std::is_same_v<_T, arma::subview_col<_Tp>>) ? arma::conv_to<arma::Col<_Tp>>::from(_toSaver) : _toSaver;
-    
-#ifdef HAS_CXX20
-    if (_file.ends_with(".h5"))
-#else
-    if (endsWith(_file, ".h5"))
-#endif
-    {
-        if(!_app)
-            _isSaved    = _toSave.save(arma::hdf5_name(_path + _file, _db));
-        else
-            _isSaved    = _toSave.save(arma::hdf5_name(_path + _file, _db, arma::hdf5_opts::append));
-    }
-#ifdef HAS_CXX20
-    else if (_file.ends_with(".bin"))
-#else
-    if (endsWith(_file, ".bin"))
-#endif
-        _isSaved    = _toSave.save(_path + _file);
-#ifdef HAS_CXX20
-    else if (_file.ends_with(".txt") || _file.ends_with(".dat"))
-#else
-    if (endsWith(_file, ".txt") || endsWith(_file, ".dat"))
-#endif
-    {
-        if(!_app)
-            _isSaved    = _toSave.save(_path + _file, arma::arma_ascii);
-        else
-        {
-            std::ofstream _out;
-            try
-            {
-                _out.open(_path + _file, std::ios::app);
-                _isSaved = _out.is_open();
-            }
-            catch(std::exception& e)
-            {
-                //LOGINFO(e.what(), LOG_TYPES::ERROR, 2);
-            }
-            _out << _toSave;
-            _out.close();
-        }
-    }
-    std::cout << "\t\t\t\tSaved: " << _path + _file << " with db: " << _db << std::endl;
-    return _isSaved;
+    return algebra_io::save(_path, _file, _toSave, _db, _app);
 }
 
+/**
+* @brief Loads a matrix from a binary, text or HDF5 file chosen by the extension of the file name.
+* @tparam _T Matrix type, satisfies HasMatrixType.
+* @param _path Path to the directory of the file.
+* @param _file Name of the file (".h5", ".bin", ".txt" or ".dat").
+* @param _toSet Matrix to fill.
+* @param _db Name of the dataset in the HDF5 file (default is "weights").
+* @return True if the extension is known, false otherwise.
+*/
 template <HasMatrixType _T>
 inline bool loadAlgebraic(const std::string& _path, const std::string& _file, _T& _toSet, const std::string& _db = "weights")
 {
-#ifdef _DEBUG
-    //LOGINFO(LOG_TYPES::INFO, _path + _file, 3);
-#endif
-    createDir(_path);
-    bool _isSaved = false;
-#ifdef HAS_CXX20
-    if (_file.ends_with(".h5"))
-#else
-    if (endsWith(_file, ".h5"))
-#endif
-    {
-        _toSet.load(arma::hdf5_name(_path + _file, _db));
-        return true;
-    }
-#ifdef HAS_CXX20
-    else if (_file.ends_with(".bin"))
-#else
-    if (endsWith(_file, ".bin"))
-#endif
-    {
-        _toSet.load(_path + _file);
-        return true;
-    }
-#ifdef HAS_CXX20
-    else if (_file.ends_with(".txt") || _file.ends_with(".dat"))
-#else
-    if (endsWith(_file, ".txt") || endsWith(_file, ".dat"))
-#endif
-    {
-        _toSet.load(_path + _file, arma::arma_ascii);
-        return true;
-    }
-    return _isSaved;
+    return algebra_io::load(_path, _file, _toSet, _db);
 }
 
+/**
+* @brief Loads a vector from a binary, text or HDF5 file chosen by the extension of the file name.
+* @tparam _T Vector type, satisfies HasArmaVectorType.
+* @param _path Path to the directory of the file.
+* @param _file Name of the file (".h5", ".bin", ".txt" or ".dat").
+* @param _toSet Vector to fill.
+* @param _db Name of the dataset in the HDF5 file (default is "weights").
+* @return True if the extension is known, false otherwise.
+*/
 template<typename _T>
     requires HasArmaVectorType<_T>
 inline bool loadAlgebraic(const std::string& _path, const std::string& _file, _T& _toSet, const std::string& _db = "weights")
 {
-#ifdef _DEBUG
-    //LOGINFO(_path + _file, LOG_TYPES::INFO, 3, '#');
-#endif
-    createDir(_path);
-    bool _isSaved = false;
-#ifdef HAS_CXX20
-    if (_file.ends_with(".h5"))
-#else
-    if (endsWith(_file, ".h5"))
-#endif
-    {
-        _toSet.load(arma::hdf5_name(_path + _file, _db));
-        return true;
-    }
-#ifdef HAS_CXX20
-    else if (_file.ends_with(".bin"))
-#else
-    if (endsWith(_file, ".bin"))
-#endif
-    {
-        _toSet.load(_path + _file);
-        return true;
-    }
-#ifdef HAS_CXX20
-    else if (_file.ends_with(".txt") || _file.ends_with(".dat"))
-#else
-    if (endsWith(_file, ".txt") || endsWith(_file, ".dat"))
-#endif
-    {
-        _toSet.load(_path + _file, arma::arma_ascii);
-        return true;
-    }
-    return _isSaved;
+    return algebra_io::load(_path, _file, _toSet, _db);
 }
 
-
-
-#endif
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

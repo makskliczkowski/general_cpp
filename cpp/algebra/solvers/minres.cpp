@@ -1,3 +1,16 @@
+/******************************************************************************
+ *
+ *  @file cpp/algebra/solvers/minres.cpp
+ *  @brief MINRES solver for symmetric and Hermitian systems.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #include "../../../src/algebra/lin_alg.h"
 #include "../../../src/common/flog.h"
 
@@ -317,3 +330,7 @@ namespace algebra
         };
     };
 };
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

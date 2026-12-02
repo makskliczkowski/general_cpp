@@ -1,3 +1,22 @@
+/******************************************************************************
+ *
+ *  @file src/algebra/solvers/solvers.h
+ *  @brief Linear system solvers A x = b (CG, MINRES, MINRES-QLP, direct, pseudo-inverse).
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *  @details Matrices are column-major Armadillo matrices of size n x n, vectors have n
+ *  elements. Iterative solvers take a matrix-vector product (x, reg) -> A x + reg x
+ *  (reg is added only if reg > 0) and stop after max_iter iterations or when their own criterion holds. With r = b - A x:
+ *  CG stops when |r^H r| < eps (absolute, squared 2-norm). MINRES stops when ||r||_2 < eps (absolute).
+ *  MINRES-QLP stops when ||r|| / (||A|| ||x|| + ||b||) <= eps, or when the relative
+ *  residual of the normal equations is <= eps.
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #pragma once
 
     // ########################################################### MATRIX EQUATIONS SOLVERS ############################################################
@@ -697,7 +716,6 @@
         template<typename _T, bool _T1 = true>
         using Precond = Preconditioners::Preconditioner<_T, _T1>;                   // preconditioner type
         // #################################################################################################################################################
-        #define _MATFREE_MULT(_T) _AX_fun(_T) _matFreeMul                           // matrix-free multiplication function
         #define SOLVE_GENERAL_ARG_TYPES(_T1)        const arma::Col<_T1>& _F,                                   \
                                                     arma::Col<_T1>* _x0,                                        \
                                                     double _eps,                                                \
@@ -881,22 +899,48 @@
             template <typename _T>
             arma::Col<_T> matrixFreeMultiplication(const arma::SpMat<_T>& _A, const arma::Col<_T>& _x, const double _reg = 0.0);
             // #################################################################################################################################################
-            #define MAKE_MATRIX_FREE_MULT(_T) auto _f = [&](const arma::Col<_T>& _x, double _reg) -> arma::Col<_T> { return matrixFreeMultiplication<_T>(_A, _x, _reg); };
-            // #################################################################################################################################################
-            namespace CG 
+            /**
+            * @brief Wraps the product A * x + reg * x of a stored matrix as a matrix-free multiplication.
+            * @tparam _T Element type (double or std::complex<double>).
+            * @tparam _M Matrix type (arma::Mat<_T> or arma::SpMat<_T>), column-major, n x n.
+            * @param _A Matrix. It must outlive the returned function.
+            * @return Function (x, reg) -> matrixFreeMultiplication(A, x, reg).
+            */
+            template <typename _T, typename _M>
+            [[nodiscard]] inline Solvers::_AX_fun<_T> makeMatrixFreeMult(const _M& _A)
             {
+                return [&_A](const arma::Col<_T>& _x, double _reg) -> arma::Col<_T> { return matrixFreeMultiplication<_T>(_A, _x, _reg); };
+            }
+            // #################################################################################################################################################
+            namespace CG
+            {
+                /**
+                * @brief Conjugate gradient for a symmetric (real) or Hermitian (complex) positive definite n x n operator.
+                * @tparam _T1 double or std::complex<double>.
+                * @param _matrixFreeMultiplication Function (x, reg) -> A x (+ reg x if reg > 0).
+                * @param _F Right-hand side b, n elements.
+                * @param _x0 Initial guess (n elements) or nullptr for zero.
+                * @param _eps Stops when |r^H r| < eps (absolute), r = b - A x.
+                * @param _max_iter Maximum number of iterations.
+                * @param _converged Set to true if the criterion was met, false otherwise. May be nullptr.
+                * @param _reg Regularization added to the product when positive.
+                * @return The solution x (n elements).
+                */
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_MATMUL_ARG_TYPESD(_T1));
+                [[nodiscard]] arma::Col<_T1> conjugate_gradient(SOLVE_MATMUL_ARG_TYPESD(_T1));
+                /**
+                * @brief Preconditioned conjugate gradient. Parameters and stop criterion as above, plus the preconditioner M (nullptr for none).
+                */
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_MATMUL_ARG_TYPESD_PRECONDITIONER(_T1, true));
+                [[nodiscard]] arma::Col<_T1> conjugate_gradient(SOLVE_MATMUL_ARG_TYPESD_PRECONDITIONER(_T1, true));
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_MAT_ARG_TYPESD(_T1)) { MAKE_MATRIX_FREE_MULT(_T1); return conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> conjugate_gradient(SOLVE_MAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { MAKE_MATRIX_FREE_MULT(_T1); return conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> conjugate_gradient(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_SPMAT_ARG_TYPESD(_T1)) { MAKE_MATRIX_FREE_MULT(_T1); return conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); } 
+                arma::Col<_T1> conjugate_gradient(SOLVE_SPMAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); } 
                 template<typename _T1>
-                arma::Col<_T1> conjugate_gradient(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { MAKE_MATRIX_FREE_MULT(_T1); return conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> conjugate_gradient(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
             
                 // --------------------------------------------------------------------------------------------------------------------------------------------
                 template<typename _T1, bool _symmetric = true>
@@ -928,20 +972,35 @@
                 // ############################################################################################################################################
             };
             // ------------------------------------------------------------------------------------------------------------------------------------------------
-            namespace MINRES 
+            namespace MINRES
             {
+                /**
+                * @brief MINRES for a symmetric (real) or Hermitian (complex) n x n operator.
+                * @tparam _T1 double or std::complex<double>.
+                * @param _matrixFreeMultiplication Function (x, reg) -> A x (+ reg x if reg > 0).
+                * @param _F Right-hand side b, n elements.
+                * @param _x0 Initial guess (n elements) or nullptr for zero.
+                * @param _eps Stops when ||r||_2 < eps (absolute), r = b - A x.
+                * @param _max_iter Maximum number of iterations.
+                * @param _converged Set to true if the criterion was met, false otherwise. May be nullptr.
+                * @param _reg Regularization added to the product when positive.
+                * @return The solution x (n elements).
+                */
                 template<typename _T1>
-                arma::Col<_T1> minres(SOLVE_MATMUL_ARG_TYPESD(_T1));
+                [[nodiscard]] arma::Col<_T1> minres(SOLVE_MATMUL_ARG_TYPESD(_T1));
+                /**
+                * @brief Preconditioned MINRES. Parameters and stop criterion as above, plus the preconditioner M (nullptr for none).
+                */
                 template<typename _T1>
-                arma::Col<_T1> minres(SOLVE_MATMUL_ARG_TYPESD_PRECONDITIONER(_T1, true));
+                [[nodiscard]] arma::Col<_T1> minres(SOLVE_MATMUL_ARG_TYPESD_PRECONDITIONER(_T1, true));
                 template<typename _T1>
-                arma::Col<_T1> minres(SOLVE_MAT_ARG_TYPESD(_T1)) { MAKE_MATRIX_FREE_MULT(_T1); return minres<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres(SOLVE_MAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
                 template<typename _T1>
-                arma::Col<_T1> minres(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { MAKE_MATRIX_FREE_MULT(_T1); return minres<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
                 template<typename _T1>
-                arma::Col<_T1> minres(SOLVE_SPMAT_ARG_TYPESD(_T1)) { MAKE_MATRIX_FREE_MULT(_T1); return minres<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres(SOLVE_SPMAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
                 template<typename _T1>
-                arma::Col<_T1> minres(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { MAKE_MATRIX_FREE_MULT(_T1); return minres<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
                 // -------------------------------------------------------------------------------------------------------------------------------------------
                 template<typename _T1, bool _symmetric = true>
                 class MINRES_s : virtual public Solver<_T1, _symmetric> 
@@ -976,10 +1035,6 @@
             /**
             * % MINRES-QLP: Minimum Residual QLP Method - minimal leng solution to symmetric (possibly singular) Ax = b or min ||Ax - b||
             * ---------
-            * !TODO 
-            *   - Implement the MINRES-QLP method for general symmetric matrices A (possibly singular)
-            *   - Implement the MINRES-QLP method for symmetric positive definite matrices A (not singular)
-            *  - Implement convergence criterion return rather than finished iterations
             * !CURRENTLY
             *   - The method is implemented for Fisher matrices, which are symmetric positive definite matrices constructed as S = \Delta O^* \Delta O
             *   X = minres_qlp(deltaO, deltaO^+, F, x0, eps, max_iter, converged, reg) solves the system Sx = F or the minimization problem ||Sx - F||_2
@@ -1008,20 +1063,36 @@
             * with some modifications and related changes.
             // ---------
             */
-            namespace MINRES_QLP 
+            namespace MINRES_QLP
             {
+                /**
+                * @brief MINRES-QLP for a symmetric (real) or Hermitian (complex) n x n operator, with a preconditioner.
+                * @tparam _T1 double or std::complex<double>.
+                * @param _matrixFreeMultiplication Function (x, reg) -> A x (+ reg x if reg > 0).
+                * @param _F Right-hand side b, n elements.
+                * @param _x0 Initial guess (n elements) or nullptr for zero.
+                * @param _preconditioner Preconditioner M, or nullptr for none.
+                * @param _eps Tolerance on the relative residual ||r|| / (||A|| ||x|| + ||b||), r = b - A x.
+                * @param _max_iter Maximum number of iterations.
+                * @param _converged Set to true if a convergence criterion was met, false otherwise. May be nullptr.
+                * @param _reg Regularization added to the product when positive.
+                * @return The solution x (n elements).
+                */
                 template<typename _T1>
-                arma::Col<_T1> minres_qlp(SOLVE_MATMUL_ARG_TYPESD_PRECONDITIONER(_T1, true));
+                [[nodiscard]] arma::Col<_T1> minres_qlp(SOLVE_MATMUL_ARG_TYPESD_PRECONDITIONER(_T1, true));
+                /**
+                * @brief MINRES-QLP without a preconditioner. Parameters and stop criterion as in the overload with a preconditioner.
+                */
                 template<typename _T1>
-                arma::Col<_T1> minres_qlp(SOLVE_MATMUL_ARG_TYPESD(_T1));
+                [[nodiscard]] arma::Col<_T1> minres_qlp(SOLVE_MATMUL_ARG_TYPESD(_T1));
                 template<typename _T1>
-                arma::Col<_T1> minres_qlp(SOLVE_MAT_ARG_TYPESD(_T1)) { MAKE_MATRIX_FREE_MULT(_T1); return minres_qlp<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres_qlp(SOLVE_MAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres_qlp<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
                 template<typename _T1>
-                arma::Col<_T1> minres_qlp(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { MAKE_MATRIX_FREE_MULT(_T1); return minres_qlp<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres_qlp(SOLVE_MAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres_qlp<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
                 template<typename _T1>
-                arma::Col<_T1> minres_qlp(SOLVE_SPMAT_ARG_TYPESD(_T1)) { MAKE_MATRIX_FREE_MULT(_T1); return minres_qlp<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres_qlp(SOLVE_SPMAT_ARG_TYPESD(_T1)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres_qlp<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); }
                 template<typename _T1>
-                arma::Col<_T1> minres_qlp(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { MAKE_MATRIX_FREE_MULT(_T1); return minres_qlp<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
+                arma::Col<_T1> minres_qlp(SOLVE_SPMAT_ARG_TYPESD_PRECONDITIONER(_T1, true)) { auto _f = makeMatrixFreeMult<_T1>(_A); return minres_qlp<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); }
                 // --------------------------------------------------------------------------------------------------------------------------------------------
                 template<typename _T1, bool _symmetric = true>
                 class MINRES_QLP_s : public Solver<_T1, _symmetric> 
@@ -1269,7 +1340,6 @@
         // with default values
         #define SOLVE_FISHER_ARG_TYPESD(_T1)                    SOLVE_FISHER_MATRICES(_T1), SOLVE_GENERAL_ARG_TYPESD(_T1)
         #define SOLVE_FISHER_ARG_TYPESD_PRECONDITIONER(_T1)     SOLVE_FISHER_MATRICES(_T1), SOLVE_GENERAL_ARG_TYPESD_PRECONDITIONER(_T1, true)
-        #define MAKE_MATRIX_FREE_MULT_FISHER(_T) auto _f = [&](const arma::Col<_T>& _x, double _reg) -> arma::Col<_T> { return FisherMatrix::matrixFreeMultiplication<_T>(_DeltaO, _DeltaOConjT, _x, _reg); };
         namespace FisherMatrix 
         {   
             /**
@@ -1289,7 +1359,20 @@
             
             template <typename _T>
             arma::Col<_T> matrixFreeMultiplication(const arma::SpMat<_T>& _DeltaO, const arma::SpMat<_T>& _DeltaOConjT, const arma::Col<_T>& x, const double _reg = 0.0);
-            
+
+            /**
+            * @brief Wraps the product S * x + reg * x, S = Delta O^dag Delta O, as a matrix-free multiplication.
+            * @tparam _T Element type (double or std::complex<double>).
+            * @param _DeltaO Matrix Delta O (column-major, samples x parameters).
+            * @param _DeltaOConjT Its conjugate transpose. Both matrices must outlive the returned function.
+            * @return Function (x, reg) -> matrixFreeMultiplication(Delta O, Delta O^dag, x, reg).
+            */
+            template <typename _T>
+            [[nodiscard]] inline Solvers::_AX_fun<_T> makeMatrixFreeMult(const arma::Mat<_T>& _DeltaO, const arma::Mat<_T>& _DeltaOConjT)
+            {
+                return [&_DeltaO, &_DeltaOConjT](const arma::Col<_T>& _x, double _reg) -> arma::Col<_T> { return matrixFreeMultiplication<_T>(_DeltaO, _DeltaOConjT, _x, _reg); };
+            }
+
             // -----------------------------------------------------------------------------------------------------------------------------------------
 
             // Conjugate gradient solver for the Fisher matrix inversion
@@ -1298,13 +1381,13 @@
                 template<typename _T1>
                 arma::Col<_T1> conjugate_gradient(SOLVE_FISHER_ARG_TYPESD(_T1)) 
                 { 
-                    MAKE_MATRIX_FREE_MULT_FISHER(_T1);
+                    auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                     return General::CG::conjugate_gradient<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg); 
                 }
                 template<typename _T1>
                 arma::Col<_T1> conjugate_gradient(SOLVE_FISHER_ARG_TYPESD_PRECONDITIONER(_T1)) 
                 { 
-                    MAKE_MATRIX_FREE_MULT_FISHER(_T1);
+                    auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                     return General::CG::conjugate_gradient<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg); 
                 }
             };
@@ -1314,13 +1397,13 @@
                 template <typename _T1>
                 arma::Col<_T1> minres(SOLVE_FISHER_ARG_TYPESD(_T1))
                 {
-                    MAKE_MATRIX_FREE_MULT_FISHER(_T1);
+                    auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                     return General::MINRES::minres<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg);
                 }
                 template <typename _T1>
                 arma::Col<_T1> minres(SOLVE_FISHER_ARG_TYPESD_PRECONDITIONER(_T1))
                 {
-                    MAKE_MATRIX_FREE_MULT_FISHER(_T1);
+                    auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                     return General::MINRES::minres<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
                 }
             }
@@ -1330,13 +1413,13 @@
                 template <typename _T1>
                 arma::Col<_T1> minres_qlp(SOLVE_FISHER_ARG_TYPESD(_T1))
                 {
-                    MAKE_MATRIX_FREE_MULT_FISHER(_T1);
+                    auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                     return General::MINRES_QLP::minres_qlp<_T1>(_f, _F, _x0, _eps, _max_iter, _converged, _reg);
                 }
                 template <typename _T1>
                 arma::Col<_T1> minres_qlp(SOLVE_FISHER_ARG_TYPESD_PRECONDITIONER(_T1))
                 {
-                    MAKE_MATRIX_FREE_MULT_FISHER(_T1);
+                    auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                     return General::MINRES_QLP::minres_qlp<_T1>(_f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
                 }
             };
@@ -1348,28 +1431,28 @@
             template <typename _T1, bool _symmetric = true>
             arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_FISHER_ARG_TYPESD_PRECONDITIONER(_T1))
             {
-                MAKE_MATRIX_FREE_MULT_FISHER(_T1);
+                auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                 return General::solve<_T1, true>(_type, _f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
             }
 
             template <typename _T1, bool _symmetric = true>
             arma::Col<_T1> solve(int _type, SOLVE_FISHER_ARG_TYPESD_PRECONDITIONER(_T1))
             {
-                MAKE_MATRIX_FREE_MULT_FISHER(_T1);
+                auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                 return General::solve<_T1, true>(_type, _f, _F, _x0, _preconditioner, _eps, _max_iter, _converged, _reg);
             }
 
             template <typename _T1, bool _symmetric = true>
             arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_FISHER_ARG_TYPESD(_T1))
             {
-                MAKE_MATRIX_FREE_MULT_FISHER(_T1);
+                auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                 return General::solve<_T1, true>(_type, _f, _F, _x0, _eps, _max_iter, _converged, _reg);
             }
             
             template <typename _T1, bool _symmetric = true>
             arma::Col<_T1> solve(int _type, SOLVE_FISHER_ARG_TYPESD(_T1)) 
             {
-                MAKE_MATRIX_FREE_MULT_FISHER(_T1);
+                auto _f = makeMatrixFreeMult<_T1>(_DeltaO, _DeltaOConjT);
                 return General::solve<_T1, true>(_type, _f, _F, _x0, _eps, _max_iter, _converged, _reg);
             }
 
@@ -1445,6 +1528,10 @@
         };
 
         // #############################################################################################################################################
-    
+
     };
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------
 

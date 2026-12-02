@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file src/Include/linalg/generalized_matrix.h
+ *  @file src/algebra/generalized_matrix.h
  *  @brief Defines the GeneralizedMatrix class for handling both sparse and dense matrices.
  *
  *  @project general_cpp
@@ -16,9 +16,6 @@
  *  @changelog  : 
  *  - 01/06/2024 - [MK] Initial creation
  *  - 15/06/2026 - [MK] Modernizing the class 
- * 
- *  @todo
- *  - Implement different backends for MPI parallelization, GPU acceleration, etc.
  ******************************************************************************/
 
 #pragma once
@@ -820,7 +817,6 @@ using GeneralizedMatrixFunction = std::function<GeneralizedMatrix<_T>(size_t _Ns
 
 // for the cast
 
-#define CAST algebra::cast
 namespace algebra{
 
     template <typename _T>

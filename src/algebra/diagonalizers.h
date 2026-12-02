@@ -13,8 +13,6 @@
  ******************************************************************************/
 
 #pragma once
-#ifndef GENUTILS_DIAGONALIZERS_H
-#define GENUTILS_DIAGONALIZERS_H
 
 #include "../common/flog.h"
 #include "../common/containers.h"
@@ -536,4 +534,7 @@ inline arma::Col<_T> LanczosMethod<_T>::trueState(const arma::Col<_T>& _eigenVec
 }
 
 // ######################################################################################################################
-#endif // !GENUTILS_DIAGONALIZERS_H
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

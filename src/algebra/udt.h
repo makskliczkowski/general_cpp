@@ -1,3 +1,16 @@
+/******************************************************************************
+ *
+ *  @file src/algebra/udt.h
+ *  @brief UDT matrix decompositions (U D T with column-major Armadillo matrices).
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #pragma once
 
     // ############################################################# MATRIX DECOMPOSITIONS #############################################################
@@ -26,8 +39,8 @@
         {
             this->U.zeros(M.n_rows, M.n_cols);
             this->T.zeros(M.n_rows, M.n_cols);
-            this->D     = ZEROV(M.n_rows);
-            this->Di    = ZEROV(M.n_rows);
+            this->D     = arma::zeros(M.n_rows);
+            this->Di    = arma::zeros(M.n_rows);
         }
         UDT(const UDT<_T>& o) : U(o.U), D(o.D), Di(o.Di), Db(o.Db), Ds(o.Ds), T(o.T) 
         {
@@ -39,7 +52,7 @@
 
         virtual void decompose()                                    = 0;
         virtual void decompose(const arma::Mat<_T>& M)              = 0;
-        virtual arma::Mat<_T> eval()                                { return U * DIAG(D) * T;  };
+        virtual arma::Mat<_T> eval()                                { return U * arma::diagmat(D) * T;  };
     
         // spectral decomposition using method by Loh et. al. 
         virtual void loh()                                          = 0;
@@ -156,15 +169,15 @@
             //LOGINFO("Building QR UDT class", LOG_TYPES::INFO, 3);
             this->R.zeros(M.n_rows, M.n_cols);
             this->P.zeros(M.n_rows, M.n_cols);
-            this->Db    = ZEROV(M.col(0).n_rows);
-            this->Ds    = ZEROV(M.col(0).n_rows);
+            this->Db    = arma::zeros(M.col(0).n_rows);
+            this->Ds    = arma::zeros(M.col(0).n_rows);
         };
         UDT_QR(const arma::Mat<_T>& q, const arma::Mat<_T>& r, const arma::umat& p)
-            : R(r), P(p), UDT<_T>(q, arma::ones(q.n_rows), ZEROM(q.n_rows))
+            : R(r), P(p), UDT<_T>(q, arma::ones(q.n_rows), arma::zeros(q.n_rows, q.n_rows))
         {
             decompose();
-            this->Db    = ZEROV(q.col(0).n_rows);
-            this->Ds    = ZEROV(q.col(0).n_rows);
+            this->Db    = arma::zeros(q.col(0).n_rows);
+            this->Ds    = arma::zeros(q.col(0).n_rows);
         };
         UDT_QR(const UDT_QR<_T>& o)
             : R(o.R), P(o.P), UDT<_T>(o) {};
@@ -206,7 +219,7 @@
             // inverse the vector D during setting
             this->D     =   R.diag();
             this->Di    =   1.0 / this->D;
-            this->T     =   ((DIAG(this->Di)) * this->R) * this->P.t();
+            this->T     =   ((arma::diagmat(this->Di)) * this->R) * this->P.t();
         }
     
         /*
@@ -283,13 +296,13 @@
         * Re-factorizes Ml*U*D and composes the resulting triangular factor with T.
         */
         void factMult(const arma::Mat<_T>& Ml) override {
-            if (!arma::qr(this->U, this->R, this->P, (Ml * this->U) * DIAG(this->R))) 
+            if (!arma::qr(this->U, this->R, this->P, (Ml * this->U) * arma::diagmat(this->R)))
                 throw "decomposition failed\n";
             // inverse during setting
             this->D     =   R.diag();
             this->Di    =   1.0 / this->D;
             // premultiply old T by new T from left
-            this->T     =   ((DIAG(this->Di) * this->R) * this->P.t()) * this->T;
+            this->T     =   ((arma::diagmat(this->Di) * this->R) * this->P.t()) * this->T;
         }
     
         /*
@@ -298,11 +311,7 @@
         arma::Mat<_T> inv1P() override {
             // decompose first
             loh_inv();
-            return arma::solve(DIAG(this->Db) * this->U.st() + DIAG(this->Ds) * this->T, DIAG(this->Db) * this->U.st());
-            //this->loh();
-            //return arma::solve(arma::inv(DIAG(this->Db)) * this->U.st() + (DIAG(this->Ds) * this->T), arma::inv(DIAG(Db)) * this->U.st());
-            // without the decomposition
-            //return arma::inv(DIAG(this->Di) * this->U.st() + DIAG(this->D) * this->T) * (DIAG(this->Di) * this->U.st());
+            return arma::solve(arma::diagmat(this->Db) * this->U.st() + arma::diagmat(this->Ds) * this->T, arma::diagmat(this->Db) * this->U.st());
         }
     
         void inv1P(arma::Mat<_T>& setMat) override { setMat = inv1P(); };
@@ -337,7 +346,7 @@
 
             // create inner decomposition arma::solve(T, Di)
             UDT_QR<_T> inner(matL);
-            matR = DIAG(inner.D) * inner.T;//arma::solve(inner.T, DIAG(inner.Di)); //arma::inv(arma::trimatu() * DIAG(inner.Di);
+            matR = arma::diagmat(inner.D) * inner.T;
             matR = arma::solve(matR, this->U.t());
             for(int i = 0; i < d; i++)
                 for(int j = 0; j < d; j++)
@@ -358,3 +367,7 @@
 
     };
 };
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  @file src/Include/backend_config.h
+ *  @file src/algebra/backend_config.h
  *  @brief Centralized Armadillo / BLAS / HDF5 / MKL backend configuration.
  *
  *  @project general_cpp

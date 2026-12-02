@@ -1,3 +1,16 @@
+/******************************************************************************
+ *
+ *  @file src/algebra/matmul.h
+ *  @brief Helper matrix products (outer product, sub-matrix updates, diagonal products).
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #pragma once
 
     // ############################################################# MATRIX MULTIPLICATION #############################################################
@@ -46,7 +59,10 @@
         */
         template <typename _type>
         inline void setKetBra(arma::Mat<_type>& setMat, const arma::Col<_type>& setVec, bool plus) {
-            UPDATEV(setMat, arma::cdot(setVec, setVec.as_row()), plus);
+            if (plus)
+                setMat += arma::cdot(setVec, setVec.as_row());
+            else
+                setMat -= arma::cdot(setVec, setVec.as_row());
         }
 
         // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -64,9 +80,14 @@
         void setSubMFromM(arma::Mat<_type1>& m2Set, const arma::Mat<_type2>& mSet, uint row, uint col, uint nrow, uint ncol, bool update = true, bool minus = false)
         {
             if (update)
-                UPDATEV(SUBM(m2Set, row, col, row + nrow - 1, col + ncol - 1), mSet, !minus)
+            {
+                if (!minus)
+                    m2Set.submat(row, col, row + nrow - 1, col + ncol - 1) += mSet;
+                else
+                    m2Set.submat(row, col, row + nrow - 1, col + ncol - 1) -= mSet;
+            }
             else
-                SUBM(m2Set, row, col, row + nrow - 1, col + ncol - 1) = mSet;
+                m2Set.submat(row, col, row + nrow - 1, col + ncol - 1) = mSet;
         }
 
         // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -84,9 +105,14 @@
         void setMFromSubM(arma::Mat<_type1>& m2Set, const arma::Mat<_type2>& mSet, uint row, uint col, uint nrow, uint ncol, bool update = true, bool minus = false)
         {
             if (update)
-                UPDATEV(m2Set, SUBM(mSet, row, col, row + nrow - 1, col + ncol - 1), !minus)
+            {
+                if (!minus)
+                    m2Set += mSet.submat(row, col, row + nrow - 1, col + ncol - 1);
+                else
+                    m2Set -= mSet.submat(row, col, row + nrow - 1, col + ncol - 1);
+            }
             else
-                m2Set = SUBM(mSet, row, col, row + nrow - 1, col + ncol - 1);
+                m2Set = mSet.submat(row, col, row + nrow - 1, col + ncol - 1);
         }
 
         // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -126,5 +152,6 @@
         }
     };
 
-    using namespace MatMul;
-    
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

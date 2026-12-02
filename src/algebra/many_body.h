@@ -1,3 +1,16 @@
+/******************************************************************************
+ *
+ *  @file src/algebra/many_body.h
+ *  @brief Many-body helpers (BdG decomposition, hafnians) for Armadillo matrices.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #pragma once
 
 #include <armadillo>
@@ -290,3 +303,7 @@ template<typename MatrixType>
 }
 
 } // namespace ManyBody
+
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------

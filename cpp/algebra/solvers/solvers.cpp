@@ -1,3 +1,16 @@
+/******************************************************************************
+ *
+ *  @file cpp/algebra/solvers/solvers.cpp
+ *  @brief Solver dispatch (solve by method type) and matrix-free products.
+ *
+ *  @project general_cpp
+ *  @author  Maksymilian Kliczkowski
+ *
+ *  @copyright   (c) 2024-2026 Maksymilian Kliczkowski
+ *  SPDX-License-Identifier: MIT
+ *
+ ******************************************************************************/
+
 #include "../../../src/algebra/lin_alg.h"
 #include "../../../src/maths/maths.h"
 #include "../../../src/common/str.h"
@@ -1086,4 +1099,6 @@ namespace algebra {
     };
 };
 
-// %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+// --------------------------------------------------------------------------
+//! EOF
+// --------------------------------------------------------------------------
