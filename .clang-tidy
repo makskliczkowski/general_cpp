@@ -8,7 +8,14 @@ Checks: >
   modernize-*,
   -bugprone-easily-swappable-parameters,
   -modernize-use-trailing-return-type,
-  -modernize-use-nodiscard
+  -modernize-use-nodiscard,
+  -modernize-use-designated-initializers,
+  -modernize-return-braced-init-list,
+  -modernize-use-ranges,
+  -modernize-use-auto,
+  -performance-enum-size,
+  -bugprone-exception-escape,
+  readability-braces-around-statements
 HeaderFilterRegex: 'src/(algebra|common|lattices|maths|runtime|user_interface)/.*'
 WarningsAsErrors: ''
 FormatStyle: none
