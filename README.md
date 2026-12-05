@@ -8,17 +8,25 @@ matrices, vectors, callables, indices, and generic containers; application model
 simulation state, and domain-specific control flow belong in consumer projects.
 
 ## Features
+Features
 
-- Efficient algorithms for solving eigenvalue problems
-- Support for various matrix types and sizes
-- Easy-to-use API for integrating into your projects
-- Easy-to-use tools for various .cpp implementations
-- Easy-to-translate methods for other languages
-- Heavily templated
+- Linear Algebra Utilities: Includes solvers, preconditioners, and tools for handling generalized matrices.
+- Random Number Generators: High-quality pseudo-random number generation, including implementations like xoshiro.
+- Lattice Structures: Support for defining and working with square and hexagonal lattice configurations.
+- Templated Design: Enables flexible integration and extensibility for a variety of use cases.
+- Helper Functions: For operations such as string manipulation, directory handling, and mathematical utilities.
+- Scalable and Efficient: Utilizes modern C++ techniques and libraries (e.g., Armadillo, Intel MKL) for high performance.
 
 ## TODO
 
-- Implement this as a shared library
+- Add support to build and distribute as a shared library.
+- Improve and extend the documentation.
+- Implement automated tests.
+- Move some of the files to .cpp sources
+- Extend linear algebra utilities
+- Extend lattice functionality
+- Efficiency improvements
+- Add suport to plain MKL and add more generalized templates
 
 ## Installation
 
@@ -29,6 +37,21 @@ To install the library, clone the repository and build it using CMake:
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
+```
+
+### From the QuantumEigenSolver
+
+The repository is already integrated as a submodule in the [QuantumEigenSolver](https://github.com/makskliczkowski/QuantumEigenSolver) project. To use it within QuantumEigenSolver, simply clone the main repository with submodules enabled:
+```sh
+git clone --recurse-submodules https://github.com/makskliczkowski/QuantumEigenSolver.git
+```
+and 
+```sh
+cd QuantumEigenSolver
+mkdir build
+cd build
+cmake ..
+make
 ```
 
 This produces a static `genutils` library (`genutils::genutils`). Consumers link
@@ -179,20 +202,54 @@ export MKL_LIB_DIR=/opt/intel/oneapi/mkl/latest/lib/intel64
 > macOS uses the Accelerate framework for BLAS/LAPACK; MKL is never required.
 
 ## Usage
+Integrate the headers and source files into your project, link against the required libraries, and include the headers as needed. For example:
+```cpp
+#include "src/Include/linalg/generalized_matrix.h"
+#include "src/Include/lin_alg.h"
+#include "src/Lattices/square.h"
+#include "src/Include/random.h"
 
+int main() {
+    // test the solvers
+    auto _eps 				= 1e-13;
+    auto _max_iter 			= 1000;
+    auto _reg 				= 1e-15;
+
+    auto _preconditionerType = -1;
+    LOGINFO("Using real now...", LOG_TYPES::TRACE, 50, 'x', 0);
+    // real 
+    {
+        algebra::Solvers::General::Tests::solve_test_multiple<double, true>(_eps, _max_iter, _reg, _preconditionerType, false);
+        LOGINFO(5);
+        // make random
+        algebra::Solvers::General::Tests::solve_test_multiple<double, true>(_eps, _max_iter, _reg, _preconditionerType, true);
+        LOGINFO(5);
+    }
+    // add preconditioner
+    _preconditionerType = 1;
+    // real with preconditioner
+    {
+        algebra::Solvers::General::Tests::solve_test_multiple<double, true>(_eps, _max_iter, _reg, _preconditionerType, false);
+        LOGINFO(5);
+        // make random with preconditioner
+        algebra::Solvers::General::Tests::solve_test_multiple<double, true>(_eps, _max_iter, _reg, _preconditionerType, true);
+        LOGINFO(5);
+    }
+    // Your simulation code here
+}
+```
 
 ## Documentation
 
-Detailed documentation is available in the `docs` directory. You can also find examples and API references.
+Comprehensive documentation is in progress and will be added under the docs/ directory.
 
 ## Contributing
 
-Contributions are welcome! Please read the `CONTRIBUTING.md` file for guidelines on how to contribute to this project.
-
+Contributions are welcome! Please submit issues or pull requests to improve the library. Guidelines will be outlined in a CONTRIBUTING.md file (coming soon).
 ## License
 
-This project is licensed under the MIT License. See the `LICENSE` file for more details.
+This project is licensed under the MIT License. See the `LICENSE` file for more details. !NOT YET IMPLEMENTED!
 
 ## Contact
 
-For any questions or issues, please open an issue on GitHub or contact the maintainer at [your-email@example.com].
+For any questions or issues, please open an issue on GitHub or contact the maintainer at [maksymilian.kliczkowski@pwr.edu.pl] or [maxgrom97@gmail.com]. 
