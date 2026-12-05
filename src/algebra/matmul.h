@@ -90,7 +90,7 @@
         template <typename _type1, typename _type2>
         void setSubMFromM(arma::Mat<_type1>& m2Set, const arma::Mat<_type2>& mSet, uint row, uint col, uint nrow, uint ncol, bool update = true, bool minus = false)
         {
-            if (update)
+            if(update)
             {
                 if(!minus)
                 {
@@ -121,7 +121,7 @@
         template <typename _type1, typename _type2>
         void setMFromSubM(arma::Mat<_type1>& m2Set, const arma::Mat<_type2>& mSet, uint row, uint col, uint nrow, uint ncol, bool update = true, bool minus = false)
         {
-            if (update)
+            if(update)
             {
                 if(!minus)
                 {
@@ -153,9 +153,9 @@
             // assert(_L.n_cols == _R.n_rows && "Matrix dimensions must be compatible for multiplication");
 
             // calculate the diagonal
-            for (std::size_t i = 0; i < _L.n_rows; ++i)
+            for(std::size_t i = 0; i < _L.n_rows; ++i)
             {
-                for (std::size_t k = 0; k < _L.n_cols; ++k)
+                for(std::size_t k = 0; k < _L.n_cols; ++k)
                 {
                     diagonal(i) += algebra::cast<_type>(_L(i, k)) * algebra::cast<_type>(_R(k, i));
                 }

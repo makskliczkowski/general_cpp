@@ -33,7 +33,7 @@ std::ostream& operator<< (std::ostream& out, const cpx v)
 {
     auto prec   = 1e-4;
     auto phase  = std::arg(v) / PI;
-    while (phase < 0)
+    while(phase < 0)
     {
         phase += 2.0;
     }
@@ -41,11 +41,11 @@ std::ostream& operator<< (std::ostream& out, const cpx v)
     std::string absolute    = "+" + STRP(std::abs(v), 2);
     std::string phase_str   = "";
 
-    if (valueEqualsPrecision(phase, 0.0, prec) || valueEqualsPrecision(phase, 2.0, prec))
+    if(valueEqualsPrecision(phase, 0.0, prec) || valueEqualsPrecision(phase, 2.0, prec))
     {
         phase_str = "";
     }
-    else if (valueEqualsPrecision(phase, 1.0, prec))
+    else if(valueEqualsPrecision(phase, 1.0, prec))
     {
         absolute    = "-" + STRP(std::abs(v), 2);
         phase_str   = "";
@@ -70,7 +70,7 @@ std::ostream& operator<< (std::ostream& out, const cpx v)
 void pBar::update(double newProgress)
 {
     currentProgress += newProgress;
-    if (currentProgress <= neededProgress)
+    if(currentProgress <= neededProgress)
     {
         amountOfFiller = (int)((currentProgress / neededProgress) * (double)pBarLength);
     }
@@ -85,14 +85,14 @@ void pBar::print()
     std::cout       << "\r";                                                                    // Bring cursor to start of line
     std::cout       << firstPartOfpBar;                                                         // Print out first part of pBar
     // Print out current progress
-    for (int a = 0; a < amountOfFiller; a++)
+    for(int a = 0; a < amountOfFiller; a++)
     {
         // By filling the output
         std::cout   << pBarFiller;
     }
     std::cout       << pBarUpdater[currUpdateVal];
     // Print out spaces
-    for (int b = 0; b < pBarLength - amountOfFiller; b++)
+    for(int b = 0; b < pBarLength - amountOfFiller; b++)
     {
         std::cout   << " ";
     }

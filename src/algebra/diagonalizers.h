@@ -226,7 +226,7 @@ template<class _TC>
 inline void LanczosMethod<_T>::reorthogonalize(arma::Col<_T>& v, const _TC& _krylovVec, double _tol)
 {
     const size_t N_Krylov = _krylovVec.n_cols;
-    for (auto i = 0; i < N_Krylov; ++i)
+    for(auto i = 0; i < N_Krylov; ++i)
     {
         _T dotProduct = arma::cdot(_krylovVec.col(i), v);
         if(std::abs(dotProduct) > _tol)
@@ -295,18 +295,18 @@ inline void LanczosMethod<_T>::diagS(
     _psiMat(0, 0)               = ai;
     _psiMat(0, 1)               = bip1;
 
-    if (bip1 == 0.0)
+    if(bip1 == 0.0)
     {
         LOGINFO("Early termination in Lanczos due to zero bip1", LOG_TYPES::TRACE, 1);
         return;
     }
-    else if (std::abs(bip1) < 1e-12)
+    else if(std::abs(bip1) < 1e-12)
     {
         LOGINFO("Small bip1 detected; applying regularization.", LOG_TYPES::DEBUG, 1);
         bip1 = 1e-12;
     }
     // loop other states
-    for (auto i = 1; i < (N_Krylov - 1); ++i)
+    for(auto i = 1; i < (N_Krylov - 1); ++i)
     {
         // create new i'th vector (q := r/beta_{i-1})
         carryVec0           = carryVec1 / bip1;
@@ -325,12 +325,12 @@ inline void LanczosMethod<_T>::diagS(
         // new carry
         carryVec1           = carryVec1 - (ai * carryVec0) - (bi * _psi0);
         bip1                = (_T)arma::norm(carryVec1);
-        if (bip1 == 0.0)
+        if(bip1 == 0.0)
         {
             LOGINFO("Early termination in Lanczos due to zero bip1", LOG_TYPES::TRACE, 1);
             // break;
         }
-        else if (std::abs(bip1) < 1e-16)
+        else if(std::abs(bip1) < 1e-16)
         {
             LOGINFO("Small bip1 detected; applying regularization.", LOG_TYPES::DEBUG, 1);
             bip1 = 1e-16;
@@ -356,7 +356,7 @@ inline void LanczosMethod<_T>::diagS(
     // last reorthogonalization
     // LanczosMethod<_T>::reorthogonalize(carryVec1, _krylovVec.cols(0, N_Krylov - 1), 1e-16);
 
-    if (!arma::approx_equal(_psiMat, _psiMat.t(), "absdiff", 1e-12))
+    if(!arma::approx_equal(_psiMat, _psiMat.t(), "absdiff", 1e-12))
     {
         LOGINFO("Matrix is not symmetric; check orthogonalization.", LOG_TYPES::ERROR, 1);
     }
@@ -410,19 +410,19 @@ inline void LanczosMethod<_T>::diagS(
     _psiMat(0, 0)               = ai;
     _psiMat(0, 1)               = bip1;
 
-    if (bip1 == 0.0)
+    if(bip1 == 0.0)
     {
         LOGINFO("Early termination in Lanczos due to zero bip1", LOG_TYPES::TRACE, 1);
         return;
     }
-    else if (std::abs(bip1) < 1e-12)
+    else if(std::abs(bip1) < 1e-12)
     {
         LOGINFO("Small bip1 detected; applying regularization.", LOG_TYPES::DEBUG, 1);
         bip1 = 1e-12;
     }
 
     // loop other states
-    for (auto i = 1; i < (N_Krylov - 1); ++i)
+    for(auto i = 1; i < (N_Krylov - 1); ++i)
     {
         // create new i'th vector
         carryVec0           = carryVec1 / bip1;
@@ -435,12 +435,12 @@ inline void LanczosMethod<_T>::diagS(
         // new carry
         carryVec1           = carryVec1 - (ai * carryVec0) - (bi * _psi0);
         bip1                = (_T)arma::norm(carryVec1);
-        if (bip1 == 0.0)
+        if(bip1 == 0.0)
         {
             LOGINFO("Early termination in Lanczos due to zero bip1", LOG_TYPES::TRACE, 1);
             break;
         }
-        else if (std::abs(bip1) < 1e-12)
+        else if(std::abs(bip1) < 1e-12)
         {
             LOGINFO("Small bip1 detected; applying regularization.", LOG_TYPES::DEBUG, 1);
             bip1 = 1e-12;
@@ -459,7 +459,7 @@ inline void LanczosMethod<_T>::diagS(
     _psiMat(N_Krylov - 1, N_Krylov - 2)         = bip1;
     _psiMat(N_Krylov - 1, N_Krylov - 1)         = ai;
 
-    if (!arma::approx_equal(_psiMat, _psiMat.t(), "absdiff", 1e-12))
+    if(!arma::approx_equal(_psiMat, _psiMat.t(), "absdiff", 1e-12))
     {
         LOGINFO("Matrix is not symmetric; check orthogonalization.", LOG_TYPES::ERROR, 1);
     }
@@ -546,7 +546,7 @@ inline arma::Col<_T> LanczosMethod<_T>::trueState(const arma::Mat<_T>& _eigenVec
     return _krylovVectors * ritzVector;
 
     // arma::Col<_T> stateOut(_krylovVectors.n_rows, arma::fill::zeros);
-    // for (auto j = 0; j < _eigenVectors.n_cols; ++j)                      // sum over all the states \sum _j = 1 ^ M q_j * s_{ji}, where s_{ji} is the i-th state of the j-th Ritz vector
+    // for(auto j = 0; j < _eigenVectors.n_cols; ++j)                      // sum over all the states \sum _j = 1 ^ M q_j * s_{ji}, where s_{ji} is the i-th state of the j-th Ritz vector
     // {
     //  stateOut += ritzVector(j) * _krylovVectors.col(j) / arma::norm(_krylovVectors.col(j));
     // }

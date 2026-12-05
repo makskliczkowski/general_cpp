@@ -32,12 +32,12 @@ namespace LatticeSym
         std::vector<Perm> perms;
         perms.reserve(Lx * Ly);
 
-        for (std::size_t tx = 0; tx < Lx; ++tx)
+        for(std::size_t tx = 0; tx < Lx; ++tx)
         {
-            for (std::size_t ty = 0; ty < Ly; ++ty)
+            for(std::size_t ty = 0; ty < Ly; ++ty)
             {
                 Perm perm(Ns);
-                for (std::size_t site = 0; site < Ns; ++site)
+                for(std::size_t site = 0; site < Ns; ++site)
                 {
                     const auto cell = site / sites_per_cell;
                     const auto sub  = site % sites_per_cell;
@@ -72,7 +72,7 @@ namespace LatticeSym
         translation.perm.resize(Ns);
         translation.phase.assign(Ns, std::complex<double>(1.0, 0.0));
 
-        for (std::size_t site = 0; site < Ns; ++site)
+        for(std::size_t site = 0; site < Ns; ++site)
         {
             const auto cell = site / sites_per_cell;
             const auto sub  = site % sites_per_cell;
@@ -129,10 +129,10 @@ namespace LatticeSym
             [](std::size_t x, std::size_t y, std::size_t L) { return std::make_pair(L - 1 - y, L - 1 - x); },
         };
 
-        for (const auto& map : maps)
+        for(const auto& map : maps)
         {
             Perm perm(Ns);
-            for (std::size_t site = 0; site < Ns; ++site)
+            for(std::size_t site = 0; site < Ns; ++site)
             {
                 const auto [nx, ny] = map(site % L, site / L, L);
                 perm[site]          = static_cast<uint32_t>(site_at(nx, ny));
@@ -160,9 +160,9 @@ namespace LatticeSym
         std::map<Perm, bool> seen;
         combined.reserve(trans.size() * point.size());
 
-        for (const auto& t : trans)
+        for(const auto& t : trans)
         {
-            for (const auto& p : point)
+            for(const auto& p : point)
             {
                 // c = t o p: point-group element first, then the translation.
                 Perm c(p.size());
@@ -195,7 +195,7 @@ namespace LatticeSym
         // Inverse permutations: inv[perm[s]] = s.
         std::vector<Perm> inverses(n, Perm(Ns));
         std::map<Perm, std::size_t> index_of;
-        for (std::size_t i = 0; i < n; ++i)
+        for(std::size_t i = 0; i < n; ++i)
         {
             for(std::size_t site = 0; site < Ns; ++site)
             {
@@ -206,9 +206,9 @@ namespace LatticeSym
 
         std::vector<std::vector<uint32_t>> cayley(n, std::vector<uint32_t>(n));
         Perm composed(Ns);
-        for (std::size_t i = 0; i < n; ++i)
+        for(std::size_t i = 0; i < n; ++i)
         {
-            for (std::size_t j = 0; j < n; ++j)
+            for(std::size_t j = 0; j < n; ++j)
             {
                 // composed = g_i^{-1} o g_j (destination arrays compose right to left).
                 for(std::size_t site = 0; site < Ns; ++site)

@@ -51,7 +51,7 @@ namespace algebra
             template <typename T, bool _symmetric>
             inline Preconditioner<T, _symmetric>* choose(Symmetric::PreconditionerType i)
             {
-                switch (i)
+                switch(i)
                 {
                 case Symmetric::PreconditionerType::Identity:
                     return new IdentityPreconditioner<T, _symmetric>;

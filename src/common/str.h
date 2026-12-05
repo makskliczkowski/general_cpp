@@ -53,7 +53,7 @@ inline std::string str_p(const _T v, const int n = 2, bool scientific = false) {
     // Fast path for the common float/double case: std::to_chars writes into a
     // stack buffer with no stream construction, allocation or locale lookup,
     // matching the old std::fixed / std::scientific formatting byte-for-byte.
-    if constexpr (std::is_same_v<_T, float> || std::is_same_v<_T, double>)
+    if constexpr(std::is_same_v<_T, float> || std::is_same_v<_T, double>)
     {
         char _buf[64];
         const auto _fmt = scientific ? std::chars_format::scientific
@@ -65,7 +65,7 @@ inline std::string str_p(const _T v, const int n = 2, bool scientific = false) {
     {
         std::ostringstream out;
         out.precision(n);
-        if (scientific)
+        if(scientific)
         {
             out << std::scientific;
         }
@@ -113,20 +113,20 @@ inline std::string str_p(const char* v, [[maybe_unused]] const int n, [[maybe_un
 }
 template <>
 inline std::string str_p(strVec v, [[maybe_unused]] const int n, [[maybe_unused]] bool scientific) {
-    if (v.empty())
+    if(v.empty())
     {
         return {};
     }
     std::size_t total = v.size() - 1;
-    for (const auto& s : v)
+    for(const auto& s : v)
     {
         total += s.size();
     }
     std::string out;
     out.reserve(total);
-    for (std::size_t i = 0; i < v.size(); ++i)
+    for(std::size_t i = 0; i < v.size(); ++i)
     {
-        if (i)
+        if(i)
         {
             out += ' ';
         }

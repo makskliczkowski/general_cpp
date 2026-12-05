@@ -47,7 +47,7 @@ namespace Containers
 
         // create a tuple of iterators
         auto iterators              = std::make_tuple(std::begin(containers)...);
-        for (std::size_t i = 0; i < container_size; ++i)
+        for(std::size_t i = 0; i < container_size; ++i)
         {
             std::apply([&result](auto&... it) { result.emplace_back(*it++...); }, iterators);
         }
@@ -67,7 +67,7 @@ namespace Containers
         ((containers.reserve(zipped.size())), ...);
 
         // Unzip the elements into the containers
-        for (const auto& tuple : zipped)
+        for(const auto& tuple : zipped)
         {
             std::apply([&](auto&&... args)
                 {

@@ -37,7 +37,7 @@ inline int openFile(T& file, const std::string& fileName, std::ios_base::openmod
     BEGIN_CATCH_HANDLER
     {
         file.open(fileName, mode);
-        if (!file.is_open())
+        if(!file.is_open())
         {
             throw std::runtime_error("Couldn't open a file: " + fileName + "\n");
         }
@@ -60,7 +60,7 @@ inline int openFile(T& file, const std::string& fileName, std::ios_base::openmod
 template <typename... Types>
 inline void printSeparatedP(std::ostream& output, char sep, uint16_t width, bool endline, uint16_t prec, Types... elements) {
     sepP(output, sep, width, prec, false, true, elements...);
-    if (endline)
+    if(endline)
     {
         output << std::endl;
     }

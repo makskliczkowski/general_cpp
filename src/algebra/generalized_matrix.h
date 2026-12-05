@@ -148,7 +148,7 @@ public:
         this->n_rows    = _H.n_rows;
 
         // copy the matrix
-        if (this->isSparse_)
+        if(this->isSparse_)
         {
             this->H_dense_.clear();
             this->H_sparse_ = _H.H_sparse_;
@@ -169,7 +169,7 @@ public:
         this->n_rows    = _H.n_rows;
 
         // move the matrix
-        if (this->isSparse_)
+        if(this->isSparse_)
         {
             this->H_dense_.clear();
             this->H_sparse_ = std::move(_H.H_sparse_);
@@ -204,7 +204,7 @@ public:
 
     //const _T& operator()(u64 row, u64 col) const
     //{
-    //  if (this->isSparse_)
+    //  if(this->isSparse_)
     //      return this->H_sparse_(row, col);
     //  return this->H_dense_(row, col);
     //}
@@ -270,7 +270,7 @@ public:
     // Solvers and Lanczos loops should use this overload to avoid per-iteration allocation.
     void apply(const arma::Col<_T>& _x, arma::Col<_T>& _y) const
     {
-        if (this->isMatrixFree_)
+        if(this->isMatrixFree_)
         {
             if(!this->matvec_)
             {
@@ -418,11 +418,11 @@ public:
     GeneralizedMatrix<_T>& operator=(const GeneralizedMatrix<_T2>& other)
     {
         // Check for self-assignment
-        if (this != &other)
+        if(this != &other)
         {
             this->isSparse_ = other.isSparse_;
             this->Nh_ = other.Nh_;
-            if (isSparse_)
+            if(isSparse_)
             {
                 this->H_dense_.clear();
                 this->H_sparse_ = algebra::cast<_T>(other.H_sparse_);
@@ -439,11 +439,11 @@ public:
     GeneralizedMatrix<_T>& operator=(const GeneralizedMatrix<_T>& other)
     {
         // Check for self-assignment
-        if (this != &other)
+        if(this != &other)
         {
             this->isSparse_     = other.isSparse_;
             this->Nh_           = other.Nh_;
-            if (isSparse_)
+            if(isSparse_)
             {
                 this->H_dense_.clear();
                 this->H_sparse_ = other.H_sparse_;
@@ -463,11 +463,11 @@ public:
     GeneralizedMatrix<_T>& operator=(GeneralizedMatrix<_T2>&& other) noexcept
     {
         // Check for self-assignment
-        if (this != &other)
+        if(this != &other)
         {
             this->isSparse_ = other.isSparse_;
             this->Nh_ = other.Nh_;
-            if (isSparse_)
+            if(isSparse_)
             {
                 this->H_dense_.clear();
                 this->H_sparse_ = std::move(other.H_sparse_);
@@ -484,13 +484,13 @@ public:
     GeneralizedMatrix<_T>& operator=(GeneralizedMatrix<_T>&& other) noexcept
     {
         // Check for self-assignment
-        if (this != &other)
+        if(this != &other)
         {
             this->isSparse_     = other.isSparse_;
             this->Nh_           = other.Nh_;
             this->n_cols        = other.n_cols;
             this->n_rows        = other.n_rows;
-            if (isSparse_)
+            if(isSparse_)
             {
                 this->H_dense_.clear();
                 this->H_sparse_ = std::move(other.H_sparse_);
@@ -597,7 +597,7 @@ public:
         GeneralizedMatrix<ResultType> _result(this->Nh_, this->isSparse_);
 
         // check the same type of matrix - matrix multiplication shall return GeneralMatrix type
-        if constexpr (std::is_same_v<_OtherType, arma::Mat<_T>> || std::is_same_v<_OtherType, arma::SpMat<_T>>)
+        if constexpr(std::is_same_v<_OtherType, arma::Mat<_T>> || std::is_same_v<_OtherType, arma::SpMat<_T>>)
         {
             if(other.n_rows != this->Nh_)
             {
@@ -671,7 +671,7 @@ public:
     {
         using _common = typename std::common_type<_T, _T2>;
         GeneralizedMatrix<_common> result(lhs);
-        if (lhs.isSparse_ && rhs.isSparse_)
+        if(lhs.isSparse_ && rhs.isSparse_)
         {
             result.H_sparse_ += algebra::cast<_common>(rhs.getSparse());
         }
@@ -680,7 +680,7 @@ public:
             result.H_dense_ = algebra::cast<_common>(lhs.getSparse()) + algebra::cast<_common>(rhs.getDense());
             result.isSparse_ = false;
         }
-        else if (!lhs.isSparse_ && rhs.isSparse_)
+        else if(!lhs.isSparse_ && rhs.isSparse_)
         {
             result.H_dense_ = algebra::cast<_common>(lhs.getDense()) + algebra::cast<_common>(rhs.getSparse());
             result.isSparse_ = false;
@@ -813,7 +813,7 @@ public:
     // Maximum element of the matrix
     _T max() const
     {
-        if (this->isSparse_)
+        if(this->isSparse_)
         {
             return arma::max(arma::nonzeros(this->H_sparse_));
         }
@@ -823,7 +823,7 @@ public:
     // Minimum element of the matrix
     _T min() const
     {
-        if (this->isSparse_)
+        if(this->isSparse_)
         {
             return arma::min(arma::nonzeros(this->H_sparse_));
         }
@@ -833,7 +833,7 @@ public:
     // Mean of the matrix elements
     _T mean() const
     {
-        if (this->isSparse_)
+        if(this->isSparse_)
         {
             return arma::mean(arma::nonzeros(H_sparse_));
         }
@@ -851,7 +851,7 @@ public:
 template<typename _T>
 inline double GeneralizedMatrix<_T>::meanLevelSpacing() const
 {
-    if (this->isSparse_)
+    if(this->isSparse_)
     {
         const auto _Nh      = this->n_rows;
         const auto _trace   = algebra::cast<_T>(arma::trace(this->H_sparse_)) / (double)_Nh;

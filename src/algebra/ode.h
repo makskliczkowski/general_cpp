@@ -234,17 +234,17 @@
             // -----------------------------------------------------------------------------------------------------------------------------------------
             RK() : RK_Base<RK<_order, _T, _CT>, _order, _T, _CT>()
             {
-                if constexpr (_order == 1)
+                if constexpr(_order == 1)
                 {
                     this->coefficients_ = {1.0};
                     this->timesteps_    = {1.0};
                 }
-                else if constexpr (_order == 2)
+                else if constexpr(_order == 2)
                 {
                     this->coefficients_ = {0.5, 0.5};
                     this->timesteps_    = {0.5, 0.5};
                 }
-                else if constexpr (_order == 4)
+                else if constexpr(_order == 4)
                 {
                     this->coefficients_ = {1.0 / 6.0, 1.0 / 3.0, 1.0 / 3.0, 1.0 / 6.0};
                     this->timesteps_    = {0.5, 0.5, 1.0, 1.0};
@@ -285,7 +285,7 @@
         template <typename _T = double, typename _CT = arma::Col<_T>>
         inline IVP<_T, _CT>* createRKsolver(ODE_Solvers solverType, double _tol = 1e-10)
         {
-            switch (solverType)
+            switch(solverType)
             {
                 case ODE_Solvers::Euler:
                     return new RK<1, _T, _CT>();

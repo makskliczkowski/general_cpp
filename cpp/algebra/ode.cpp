@@ -67,16 +67,16 @@ namespace algebra
         void RK<_order, _T, _CT>::step_impl(const fun_r_t& _f, double _t, double _h, const _CT& _y, _CT& _yout)
         {
             _yout = _y;
-            if constexpr (_order == 1)
+            if constexpr(_order == 1)
             {
                 this->k_[0] = _f(_t, this->dt(_h, 0), _y);
             }
-            else if constexpr (_order == 2)
+            else if constexpr(_order == 2)
             {
                 this->k_[0] = _f(_t, this->dt(_h, 0), _y);
                 this->k_[1] = _f(_t + this->dt(_h, 1), this->dt(_h, 1), _y + this->dt(_h, 1) * this->k_[0]);
             }
-            else if constexpr (_order == 4)
+            else if constexpr(_order == 4)
             {
                 this->k_[0] = _f(_t, this->dt(_h, 0), _y);
                 this->k_[1] = _f(_t + this->dt(_h, 1), this->dt(_h, 1), _y + this->dt(_h, 1) * this->k_[0]);
@@ -103,16 +103,16 @@ namespace algebra
         void RK<_order, _T, _CT>::step_impl(const fun_t& _f, double _t, double _h, const _CT& _y, _CT& _yout)
         {
             _yout = _y;
-            if constexpr (_order == 1)
+            if constexpr(_order == 1)
             {
                 _f(_t, this->dt(_h, 0), _y, this->k_[0]);
             }
-            else if constexpr (_order == 2)
+            else if constexpr(_order == 2)
             {
                 _f(_t, this->dt(_h, 0), _y, this->k_[0]);
                 _f(_t + this->dt(_h, 1), this->dt(_h, 1), _y + this->dt(_h, 1) * this->k_[0], this->k_[1]);
             }
-            else if constexpr (_order == 4)
+            else if constexpr(_order == 4)
             {
                 _f(_t, this->dt(_h, 0), _y, this->k_[0]);
                 _f(_t + this->dt(_h, 1), this->dt(_h, 1), _y + this->dt(_h, 1) * this->k_[0], this->k_[1]);
@@ -137,16 +137,16 @@ namespace algebra
         template <uint _order, typename _T, typename _CT>
         _CT RK<_order, _T, _CT>::step_impl(const fun_r_t& _f, double _t, double _h, const _CT& _y)
         {
-            if constexpr (_order == 1)
+            if constexpr(_order == 1)
             {
                 this->k_[0] = _f(_t, this->dt(_h, 0), _y);
             }
-            else if constexpr (_order == 2)
+            else if constexpr(_order == 2)
             {
                 this->k_[0] = _f(_t, this->dt(_h, 0), _y);
                 this->k_[1] = _f(_t + this->dt(_h, 1), this->dt(_h, 1), _y + this->dt(_h, 1) * this->k_[0]);
             }
-            else if constexpr (_order == 4)
+            else if constexpr(_order == 4)
             {
                 this->k_[0] = _f(_t, this->dt(_h, 0), _y);
                 this->k_[1] = _f(_t + this->dt(_h, 1), this->dt(_h, 1), _y + this->dt(_h, 1) * this->k_[0]);
@@ -171,16 +171,16 @@ namespace algebra
         template <uint _order, typename _T, typename _CT>
         _CT RK<_order, _T, _CT>::step_impl(const fun_t& _f, double _t, double _h, const _CT& _y)
         {
-            if constexpr (_order == 1)
+            if constexpr(_order == 1)
             {
                 _f(_t, this->dt(_h, 0), _y, this->k_[0]);
             }
-            else if constexpr (_order == 2)
+            else if constexpr(_order == 2)
             {
                 _f(_t, this->dt(_h, 0), _y, this->k_[0]);
                 _f(_t + this->dt(_h, 1), this->dt(_h, 1), _y + this->dt(_h, 1) * this->k_[0], this->k_[1]);
             }
-            else if constexpr (_order == 4)
+            else if constexpr(_order == 4)
             {
                 _f(_t, this->dt(_h, 0), _y, this->k_[0]);
                 _f(_t + this->dt(_h, 1), this->dt(_h, 1), _y + this->dt(_h, 1) * this->k_[0], this->k_[1]);

@@ -44,7 +44,7 @@ namespace BitOps
     */
     [[nodiscard]] constexpr std::size_t prefix_popcount_64(uint64_t value, std::size_t bit) noexcept
     {
-        if (bit >= 64)
+        if(bit >= 64)
         {
             return static_cast<std::size_t>(std::popcount(value));
         }
@@ -61,10 +61,10 @@ namespace BitOps
     */
     [[nodiscard]] constexpr std::size_t nth_set_bit_64(uint64_t value, std::size_t n) noexcept
     {
-        while (value != 0)
+        while(value != 0)
         {
             const std::size_t bit = static_cast<std::size_t>(std::countr_zero(value));
-            if (n == 0)
+            if(n == 0)
             {
                 return bit;
             }
@@ -85,7 +85,7 @@ namespace BitOps
     */
     [[nodiscard]] constexpr uint64_t low_mask_64(std::size_t bits) noexcept
     {
-        if (bits >= 64)
+        if(bits >= 64)
         {
             return ~uint64_t(0);
         }
@@ -144,7 +144,7 @@ namespace BitOps
         const uint64_t mask = low_mask_64(bits);
         value               &= mask;
         shift               %= bits;
-        if (shift == 0)
+        if(shift == 0)
         {
             return value;
         }

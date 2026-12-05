@@ -92,7 +92,7 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
@@ -100,7 +100,7 @@ namespace algebra
                         this->init(_F, _x0);
                         this->x_ = this->Amat_.i() * _F;
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("Direct solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -115,7 +115,7 @@ namespace algebra
                     try
                     {
 
-                    if (this->reg_ > 0)
+                    if(this->reg_ > 0)
                     {
                         this->x_ = arma::inv(_A + this->reg_ * arma::eye<arma::Mat<_T>>(_A.n_rows, _A.n_cols)) * _F;
                     }
@@ -124,7 +124,7 @@ namespace algebra
                         this->x_ = _A.i() * _F;
                     }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("Direct solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -138,7 +138,7 @@ namespace algebra
                 {
                     try
                     {
-                        if (this->reg_ > 0)
+                        if(this->reg_ > 0)
                         {
                             this->x_ = arma::inv(arma::Mat<_T>(_A + this->reg_ * arma::speye<arma::SpMat<_T>>(_A.n_rows, _A.n_cols))) * _F;
                         }
@@ -147,7 +147,7 @@ namespace algebra
                             this->x_ = arma::inv(arma::Mat<_T>(_A)) * _F;
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("Direct solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -161,7 +161,7 @@ namespace algebra
                 {
                     try
                     {
-                        if (this->reg_ > 0)
+                        if(this->reg_ > 0)
                         {
                             this->x_ = (_Sp * _S + this->reg_ * arma::eye<arma::Mat<_T>>(_F.n_elem, _F.n_elem)).i() * _F;
                         }
@@ -170,7 +170,7 @@ namespace algebra
                             this->x_ = (_Sp * _S).i() * _F;
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("Direct solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -184,7 +184,7 @@ namespace algebra
                 {
                     try
                     {
-                        if (this->reg_ > 0)
+                        if(this->reg_ > 0)
                         {
                             this->x_ = (arma::Mat<_T>(_Sp * _S) / _Sp.n_cols + this->reg_ * arma::eye(_F.n_elem, _F.n_elem)).i() * _F;
                         }
@@ -193,7 +193,7 @@ namespace algebra
                             this->x_ = arma::Mat<_T>(_Sp * _S / _Sp.n_cols).i() * _F;
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("Direct solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;

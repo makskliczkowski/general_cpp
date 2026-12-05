@@ -97,7 +97,7 @@ public:
             return std::make_tuple(2 * this->Lx - 1, 2 * this->Ly - 1, 2 * this->Lz - 1);
         }
 
-        switch (this->_BC)
+        switch(this->_BC)
         {
         case 0:
             return std::make_tuple(this->Lx / 2, this->Ly / 2, this->Lz / 2);

@@ -93,13 +93,13 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
                         }
                         this->init(_F, _x0);
-                        if (this->isSymmetric_)
+                        if(this->isSymmetric_)
                         {
                             if(this->reg_ > 0)
                             {
@@ -122,7 +122,7 @@ namespace algebra
                             }
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("Direct solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -136,12 +136,12 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
                         }
-                        if (this->isSymmetric_)
+                        if(this->isSymmetric_)
                         {
                             if(this->reg_ > 0)
                             {
@@ -164,7 +164,7 @@ namespace algebra
                             }
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("Direct solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -178,7 +178,7 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
@@ -192,7 +192,7 @@ namespace algebra
                             this->x_ = arma::spsolve(_A, _F);
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("Direct solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -206,14 +206,14 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
                         }
                         this->isGram_   = true;
                         this->init(_S, _Sp, _F, _x0);
-                        if (this->isSymmetric_)
+                        if(this->isSymmetric_)
                         {
                             if(this->reg_ > 0)
                             {
@@ -236,7 +236,7 @@ namespace algebra
                             }
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("Direct solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -250,7 +250,7 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
@@ -265,7 +265,7 @@ namespace algebra
                             this->x_ = arma::spsolve(_Sp * _S / _Sp.n_cols, _F);
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("Direct solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;

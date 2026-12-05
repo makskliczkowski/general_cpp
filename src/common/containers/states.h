@@ -37,7 +37,7 @@ namespace States
     inline arma::Col<double> transformIdxToState(uint _Ns, const _T& _state)
     {
         arma::Col<double> _out(_Ns, arma::fill::zeros);
-        for (auto& i : _state)
+        for(auto& i : _state)
         {
             _out(i) = 1;
         }
@@ -48,7 +48,7 @@ namespace States
     inline arma::Row<double> transformIdxToStateR(uint _Ns, const _T& _state)
     {
         arma::Row<double> _out(_Ns, arma::fill::zeros);
-        for (auto& i : _state)
+        for(auto& i : _state)
         {
             _out(i) = 1;
         }
@@ -67,7 +67,7 @@ namespace States
     inline sul::dynamic_bitset<> transformIdxToBitset(uint _Ns, const _T& _state)
     {
         sul::dynamic_bitset<> _out(_Ns);
-        for (auto& i : _state)
+        for(auto& i : _state)
         {
             _out[_Ns - i - 1] = true;
         }

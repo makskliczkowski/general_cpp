@@ -44,7 +44,7 @@ namespace algebra
                     _T1 rs_old          = arma::cdot(r, r);
 
                     // check for convergence already
-                    if (std::abs(rs_old) < _eps)
+                    if(std::abs(rs_old) < _eps)
                     {
                         if(_converged != nullptr)
                         {
@@ -58,7 +58,7 @@ namespace algebra
                     arma::Col<_T1> Ap;      // matrix-vector multiplication result
 
                     // iterate until convergence
-                    for (size_t i = 0; i < _max_iter; ++i)
+                    for(size_t i = 0; i < _max_iter; ++i)
                     {
                         Ap                  = _matrixFreeMultiplication(p, _reg);
                         _T1 alpha           = rs_old / arma::cdot(p, Ap);
@@ -67,7 +67,7 @@ namespace algebra
                         _T1 rs_new          = arma::cdot(r, r);
 
                         // Check for convergence
-                        if (std::abs(rs_new) < _eps)
+                        if(std::abs(rs_new) < _eps)
                         {
                             if(_converged != nullptr)
                             {
@@ -118,7 +118,7 @@ namespace algebra
                     // _T1 initial_rs       = std::abs(rs_old);                                             // For relative tolerance check
 
                     // iterate until convergence
-                    for (size_t i = 0; i < _max_iter; ++i)
+                    for(size_t i = 0; i < _max_iter; ++i)
                     {
                         Ap                      = _matrixFreeMultiplication(p, _reg);
                         _T1 alpha               = rs_old / arma::cdot(p, Ap);
@@ -126,7 +126,7 @@ namespace algebra
                         r                       -= alpha * Ap;
 
                         // Check for convergence
-                        if (std::abs(arma::cdot(r, r)) < _eps)
+                        if(std::abs(arma::cdot(r, r)) < _eps)
                         {
                             if(_converged != nullptr)
                             {
@@ -183,7 +183,7 @@ namespace algebra
                     }
 
                     // check the preconditioner
-                    if (this->precond_ != nullptr)
+                    if(this->precond_ != nullptr)
                     {
                         this->z         = this->precond_->apply(this->r);
                         this->p         = this->z;
@@ -212,7 +212,7 @@ namespace algebra
                         throw std::runtime_error("Conjugate gradient solver: matrix-vector multiplication function is not set.");
                     }
 
-                    if (_precond != nullptr)
+                    if(_precond != nullptr)
                     {
                         this->precond_          = _precond;
                         this->isPreconditioned_ = true;
@@ -228,7 +228,7 @@ namespace algebra
                     }
 
                     // iterate until convergence
-                    for (size_t i = 0; i < this->max_iter_; ++i)
+                    for(size_t i = 0; i < this->max_iter_; ++i)
                     {
                         this->Ap                = this->matVecFun_(this->p, this->reg_);
                         _T alpha                = this->rs_old / arma::cdot(this->p, this->Ap);
@@ -236,13 +236,13 @@ namespace algebra
                         this->r                 -= alpha * this->Ap;
                         _T rs_new               = arma::cdot(r, r);
                         // Check for convergence
-                        if (std::abs(rs_new) < this->eps_)
+                        if(std::abs(rs_new) < this->eps_)
                         {
                             this->converged_ = true;
                             return;
                         }
 
-                        if (this->precond_ != nullptr)
+                        if(this->precond_ != nullptr)
                         {
                             this->z                 = this->precond_->apply(this->r);
                             rs_new                  = arma::cdot(this->r, this->z);

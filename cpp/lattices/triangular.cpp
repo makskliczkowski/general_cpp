@@ -54,7 +54,7 @@ int TriangularLattice::get_nn(int site, Lattice::direction d) const
 {
     // directions map onto the first three neighbor slots (the rest are their
     // negatives); callers needing a specific slot use get_nn(site, slot).
-    switch (d)
+    switch(d)
     {
     case X: return this->nn[site][0];
     case Y: return this->nn[site][2];
@@ -86,11 +86,11 @@ void TriangularLattice::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
 
     this->nn    = v_2d<int>(this->Ns, v_1d<int>(6, -1));
     this->nnF   = v_2d<int>(this->Ns, v_1d<int>(6, -1));
-    for (int i = 0; i < (int)this->Ns; ++i)
+    for(int i = 0; i < (int)this->Ns; ++i)
     {
         const int x = i % this->Lx;
         const int y = i / this->Lx;
-        for (int s = 0; s < 6; ++s)
+        for(int s = 0; s < 6; ++s)
         {
             const int nx = _bc(x + _dx[s], this->Lx, pbcx);
             const int ny = _bc(y + _dy[s], this->Ly, pbcy);
@@ -126,11 +126,11 @@ void TriangularLattice::calculate_nnn(bool pbcx, bool pbcy, bool pbcz)
 
     this->nnn   = v_2d<int>(this->Ns, v_1d<int>(6, -1));
     this->nnnF  = v_2d<int>(this->Ns, v_1d<int>(6, -1));
-    for (int i = 0; i < (int)this->Ns; ++i)
+    for(int i = 0; i < (int)this->Ns; ++i)
     {
         const int x = i % this->Lx;
         const int y = i / this->Lx;
-        for (int s = 0; s < 6; ++s)
+        for(int s = 0; s < 6; ++s)
         {
             const int nx = _bc(x + _dx[s], this->Lx, pbcx);
             const int ny = _bc(y + _dy[s], this->Ly, pbcy);
@@ -147,7 +147,7 @@ void TriangularLattice::calculate_nnn(bool pbcx, bool pbcy, bool pbcz)
 void TriangularLattice::calculate_coordinates()
 {
     this->coord = v_2d<int>(this->Ns, v_1d<int>(3, 0));
-    for (int i = 0; i < (int)this->Ns; ++i)
+    for(int i = 0; i < (int)this->Ns; ++i)
     {
         this->coord[i][0] = i % this->Lx;
         this->coord[i][1] = (i / this->Lx) % this->Ly;
@@ -166,9 +166,9 @@ void TriangularLattice::calculate_kVec()
     const double _b2x = 0.0;
     const double _b2y = TWOPI * 2.0 / std::sqrt(3.0);
 
-    for (int qy = 0; qy < this->Ly; ++qy)
+    for(int qy = 0; qy < this->Ly; ++qy)
     {
-        for (int qx = 0; qx < this->Lx; ++qx)
+        for(int qx = 0; qx < this->Lx; ++qx)
         {
             const double _fx = static_cast<double>(qx) / this->Lx;
             const double _fy = static_cast<double>(qy) / this->Ly;
@@ -185,7 +185,7 @@ void TriangularLattice::calculate_rVec()
 {
     for(int y = 0; y < this->Ly; ++y)
     {
-        for (int x = 0; x < this->Lx; ++x)
+        for(int x = 0; x < this->Lx; ++x)
         {
             const auto _iter = this->Lx * y + x;
             this->rVec.row(_iter) = this->getRealVec(x, y, 0).st();

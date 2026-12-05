@@ -119,7 +119,7 @@ namespace lattices::coloured
      * (an extent of 2 admits spurious length-6 wraps).
      *
      * @param adj Coloured adjacency list.
-     * @param ring_length Perimeter to search for (6 for honeycomb hexagons).
+     * @param ring_length Perimeter to search for(6 for honeycomb hexagons).
      * @returns Cycles of the requested length, each as an ordered vertex list.
      */
     [[nodiscard]] inline std::vector<std::vector<SiteIndex>> find_rings(

@@ -89,7 +89,7 @@
                 // Copy assignment operator
                 Preconditioner& operator=(const Preconditioner& other)
                 {
-                    if (this != &other)
+                    if(this != &other)
                     {
                         isGram_ = other.isGram_;
                         sigma_ = other.sigma_;
@@ -101,7 +101,7 @@
                 // Move assignment operator
                 Preconditioner& operator=(Preconditioner&& other) noexcept
                 {
-                    if (this != &other)
+                    if(this != &other)
                     {
                         isGram_ = std::exchange(other.isGram_, false);
                         sigma_ = std::exchange(other.sigma_, 0.0);
@@ -284,7 +284,7 @@
                 {
                     Preconditioner<T, _T>::set(isGram, _sigma);
 
-                    if (!isGram)
+                    if(!isGram)
                     {
                         arma::Col<T> diag   = arma::diagvec(A);
                         if(_sigma > 0.0)
@@ -306,7 +306,7 @@
                     Preconditioner<T, _T>::set(true, _sigma < 0 ? 0 : _sigma);
 
                     this->diaginv_.set_size(S.n_cols);
-                    for (size_t i = 0; i < diaginv_.n_elem; ++i)
+                    for(size_t i = 0; i < diaginv_.n_elem; ++i)
                     {
                         const T norm_val        = arma::norm(S.col(i)) + this->sigma_;
                         const double norm_abs   = std::abs(norm_val);
@@ -410,11 +410,11 @@
                 {
                     Preconditioner<T, _T>::set(isGram, _sigma);
 
-                    if (!isGram)
+                    if(!isGram)
                     {
                         // Directly calculate incomplete Cholesky factor L
                         this->success_ = arma::chol(L_, A + arma::Mat<T>(A.n_cols, A.n_cols, arma::fill::eye)  * this->sigma_, "lower");
-                        if (!success_)
+                        if(!success_)
                         {
                             std::cerr << "Incomplete Cholesky decomposition failed.\n";
                             // Clear L_ if decomposition fails
@@ -440,7 +440,7 @@
                     arma::Mat<T> A  = Sp * S;
                     A.diag()        += this->sigma_;
 
-                    if (this->success_  = arma::chol(L_, A, "lower"); !this->success_)
+                    if(this->success_  = arma::chol(L_, A, "lower"); !this->success_)
                     {
                         std::cerr << "Incomplete Cholesky decomposition failed.\n";
                         // Clear L_ if decomposition fails
@@ -458,7 +458,7 @@
                 */
                 arma::Col<T> apply(const arma::Col<T>& r, double sigma = 0.0) const override
                 {
-                    if (this->success_)
+                    if(this->success_)
                     {
 
                         arma::Col<T> y;
@@ -468,7 +468,7 @@
                         {
                             y = arma::solve(arma::trimatl(L_), r);
                         }
-                        catch (const std::runtime_error& e)
+                        catch(const std::runtime_error& e)
                         {
                             std::cerr << "Forward solve failed: " << e.what() << "\n";
                             // If forward solve fails, return r as is
@@ -480,7 +480,7 @@
                         {
                             return arma::solve(arma::trimatu(L_.t()), y);
                         }
-                        catch (const std::runtime_error& e)
+                        catch(const std::runtime_error& e)
                         {
                             std::cerr << "Backward solve failed: " << e.what() << "\n";
                             // If backward solve fails, return r as is
@@ -748,7 +748,7 @@
             */
             inline std::string name(Symmetric::PreconditionerType i)
             {
-                switch (i)
+                switch(i)
                 {
                 case Symmetric::PreconditionerType::Identity:
                     return "Identity";
@@ -862,7 +862,7 @@
                 // Copy assignment
                 Solver& operator=(const Solver& other)
                 {
-                    if (this != &other)
+                    if(this != &other)
                     {
                         type_           = other.type_;
                         isSymmetric_    = other.isSymmetric_;
@@ -883,7 +883,7 @@
                 // Move assignment
                 Solver& operator=(Solver&& other) noexcept
                 {
-                    if (this != &other)
+                    if(this != &other)
                     {
                         type_           = std::exchange(other.type_, Type::Direct);
                         isSymmetric_    = std::exchange(other.isSymmetric_, _symmetric);

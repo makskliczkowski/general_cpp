@@ -65,7 +65,7 @@ concept HasIntType    = std::is_base_of_v<short, _T>                            
 */
 template <typename T1, typename T2 = T1>
 [[nodiscard]] inline T1 sgn(T2 val) {
-    if (val == T2(0.0))
+    if(val == T2(0.0))
     {
         return T1(0.0);
     }
@@ -74,7 +74,7 @@ template <typename T1, typename T2 = T1>
 
 template <>
 inline double sgn(double val) {
-    if (val == 0.0)
+    if(val == 0.0)
     {
         return 0.0;
     }
@@ -83,7 +83,7 @@ inline double sgn(double val) {
 
 template <>
 inline std::complex<double> sgn(std::complex<double> val) {
-    if (val == std::complex<double>(0.0))
+    if(val == std::complex<double>(0.0))
     {
         return std::complex<double>(0.0, 0.0);
     }
@@ -92,7 +92,7 @@ inline std::complex<double> sgn(std::complex<double> val) {
 
 template <>
 inline std::complex<float> sgn(std::complex<float> val) {
-    if (val == std::complex<float>(0.0))
+    if(val == std::complex<float>(0.0))
     {
         return std::complex<float>(0.0, 0.0);
     }
@@ -101,7 +101,7 @@ inline std::complex<float> sgn(std::complex<float> val) {
 
 template <>
 inline std::complex<long double> sgn(std::complex<long double> val) {
-    if (val == std::complex<long double>(0.0))
+    if(val == std::complex<long double>(0.0))
     {
         return std::complex<long double>(0.0, 0.0);
     }
@@ -191,21 +191,21 @@ namespace Math
     {
         // Limit for the exponent to avoid overflow
         constexpr double max_exp = 50;
-        if constexpr (std::is_same_v<_T, std::complex<double>>)
+        if constexpr(std::is_same_v<_T, std::complex<double>>)
         {
             // Separate real and imaginary parts
             double real_part = std::real(_val);
             double imag_part = std::imag(_val);
 
             // Cap the real part to avoid overflow
-            if (real_part > max_exp)
+            if(real_part > max_exp)
             {
                 real_part = max_exp;
 #ifdef _DEBUG
                 std::cerr << "Warning: Exponential overflow, capping real part to " << max_exp << std::endl;
 #endif
             }
-            else if (real_part < -max_exp)
+            else if(real_part < -max_exp)
             {
                 real_part = -max_exp;
 #ifdef _DEBUG
@@ -218,11 +218,11 @@ namespace Math
         else
         {
             // For non-complex types, cap the value
-            if (_val > max_exp)
+            if(_val > max_exp)
             {
                 return std::exp(max_exp);
             }
-            else if (_val < -max_exp)
+            else if(_val < -max_exp)
             {
                 return std::exp(-max_exp);
             }
@@ -301,7 +301,7 @@ namespace Threading
                                         _F &&f, _Args &&...args)                        // function and arguments
 
     {
-        if (!_isParallel)
+        if(!_isParallel)
         {
             _thNum = 1;
         }
@@ -317,7 +317,7 @@ namespace Threading
             size_t _stopElem    = (_ithread + 1) * _iterSize / _thNum;
 
             // Validate indices
-            if (_startElem >= _iterSize || _stopElem > _iterSize)
+            if(_startElem >= _iterSize || _stopElem > _iterSize)
             {
                 throw std::out_of_range("Thread indices out of range");
             }
@@ -338,14 +338,14 @@ namespace Threading
         }
 
         std::vector<_R> _out;
-        for (auto& future : _futures)
+        for(auto& future : _futures)
         {
             try
             {
                 auto _res = future.get();
                 _out.push_back(_res);
             }
-            catch (const std::exception& e)
+            catch(const std::exception& e)
             {
                 std::cerr << "Exception while getting future result: " << e.what() << std::endl;
             }
@@ -493,7 +493,7 @@ namespace algebra
     template <typename _T, typename... _Ts>
     inline auto maximum(_T x, _Ts... y) -> double
     {
-        if constexpr (std::is_same_v<_T, std::complex<double>>)
+        if constexpr(std::is_same_v<_T, std::complex<double>>)
         {
             return std::max({std::real(x), std::real(y)...});
         }
@@ -512,7 +512,7 @@ namespace algebra
     template <typename _T, typename... _Ts>
     inline auto minimum(_T x, _Ts... y) -> double
     {
-        if constexpr (std::is_same_v<_T, std::complex<double>>)
+        if constexpr(std::is_same_v<_T, std::complex<double>>)
         {
             return std::min({std::real(x), std::real(y)...});
         }

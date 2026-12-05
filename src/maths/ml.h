@@ -72,7 +72,7 @@ namespace MachineLearning {
 
             EarlyStopping& operator=(const EarlyStopping& other)
             {
-                if (this != &other)
+                if(this != &other)
                 {
                     patience_           = other.patience_;
                     minDelta_           = other.minDelta_;
@@ -86,7 +86,7 @@ namespace MachineLearning {
             // Move assignment operator
             EarlyStopping& operator=(EarlyStopping&& other) noexcept
             {
-                if (this != &other)
+                if(this != &other)
                 {
                     patience_           = std::move(other.patience_);
                     minDelta_           = std::move(other.minDelta_);
@@ -108,19 +108,19 @@ namespace MachineLearning {
             bool operator()(size_t epoch, double _metric = 0.0)
             {
                 // check if the metric is nan or inf
-                if (std::isnan(_metric) || std::isinf(_metric))
+                if(std::isnan(_metric) || std::isinf(_metric))
                 {
                     return true;
                 }
 
                 // consider the early stopping only after the patience (zero means no early stopping)
-                if (patience_ == 0)
+                if(patience_ == 0)
                 {
                     return false;
                 }
 
                 // Check if current_metric has improved
-                if (_metric < this->best_metric_ - this->minDelta_)
+                if(_metric < this->best_metric_ - this->minDelta_)
                 {
                     this->best_metric_              = _metric;
                     this->epoch_since_best_         = 0;
@@ -131,7 +131,7 @@ namespace MachineLearning {
                 }
 
                 // If we're on a plateau, reduce the learning rate
-                if (this->epoch_since_best_ >= this->patience_)
+                if(this->epoch_since_best_ >= this->patience_)
                 {
                     this->stop_ = true;
                 }
@@ -213,7 +213,7 @@ namespace MachineLearning {
 
         Parameters& operator=(const Parameters& other)
         {
-            if (this != &other)
+            if(this != &other)
             {
                 this->typek_            = other.typek_;
                 this->max_epochs_       = other.max_epochs_;
@@ -229,7 +229,7 @@ namespace MachineLearning {
 
         Parameters& operator=(Parameters&& other) noexcept
         {
-            if (this != &other)
+            if(this != &other)
             {
                 this->typek_            = other.typek_;
                 this->max_epochs_       = other.max_epochs_;
@@ -486,14 +486,14 @@ namespace MachineLearning {
             double operator()(size_t epoch, double _metric = 0.0) override final
             {
                 // If we're cooling down, skip adjustment
-                if (this->cooldown_counter_ > 0)
+                if(this->cooldown_counter_ > 0)
                 {
                     this->cooldown_counter_--;
                     return this->append(this->lr_);
                 }
 
                 // Check if current_metric has improved
-                if (_metric < this->best_metric_)
+                if(_metric < this->best_metric_)
                 {
                     this->best_metric_              = _metric;
                     this->epoch_since_reduction_    = 0;
@@ -504,7 +504,7 @@ namespace MachineLearning {
                 }
 
                 // If we're on a plateau, reduce the learning rate
-                if (this->epoch_since_reduction_ >= this->patience_)
+                if(this->epoch_since_reduction_ >= this->patience_)
                 {
                     this->lr_                       = std::max(this->min_lr_, this->lr_ * this->lr_decay_);
                     this->epoch_since_reduction_    = 0;
@@ -548,23 +548,23 @@ namespace MachineLearning {
         */
         [[nodiscard]] inline Parameters* get_scheduler(std::string_view scheduler, double lr, size_t max_epochs = 100, double decay = 0.9, size_t patience = 10, size_t cooldown = 10)
         {
-            if (scheduler == "exponential")
+            if(scheduler == "exponential")
             {
                 return new ExponentialDecayScheduler(lr, decay, max_epochs);
             }
-            else if (scheduler == "step")
+            else if(scheduler == "step")
             {
                 return new StepDecayScheduler(lr, decay, max_epochs);
             }
-            else if (scheduler == "cosine")
+            else if(scheduler == "cosine")
             {
                 return new CosineAnnealingScheduler(lr, decay, max_epochs);
             }
-            else if (scheduler == "adaptive")
+            else if(scheduler == "adaptive")
             {
                 return new AdaptiveScheduler(lr, decay, max_epochs, 1e-5, patience, cooldown);
             }
-            else if (scheduler == "constant")
+            else if(scheduler == "constant")
             {
                 return new ConstantScheduler(lr, decay, max_epochs);
             }
@@ -587,7 +587,7 @@ namespace MachineLearning {
         */
         [[nodiscard]] inline Parameters* get_scheduler(int scheduler, double lr, size_t max_epochs = 100, double decay = 0.9, size_t patience = 10, size_t cooldown = 10)
         {
-            switch (SchedulerType(scheduler))
+            switch(SchedulerType(scheduler))
             {
             case SchedulerType::Constant:
                 return new ConstantScheduler(lr, decay, max_epochs);

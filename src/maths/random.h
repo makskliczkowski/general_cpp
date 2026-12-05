@@ -407,7 +407,7 @@ template<class _T>
 inline _T randomGen::choice(_T begin, _T end, size_t _num)
 {
     size_t left = std::distance(begin, end);
-    while (_num--)
+    while(_num--)
     {
         _T r = begin;
         std::advance(r, std::uniform_int_distribution<size_t>(0, left - 1)(this->engine));
@@ -424,7 +424,7 @@ template<class _V, typename _T>
 inline _V randomGen::rvector(size_t _size, _T _disorder, _T _around)
 {
     _V o(_size);
-    for (auto i = 0; i < _size; ++i)
+    for(auto i = 0; i < _size; ++i)
     {
         o[i] = _around + (this->random<double>() * 2.0 - 1.0) * _disorder;
     }
@@ -442,7 +442,7 @@ template <class _T>
 inline COL<_T> randomGen::createRanVec(int _size, double _strength, _T _around)
 {
     COL<_T> o(_size);
-    for (auto i = 0; i < _size; i++)
+    for(auto i = 0; i < _size; i++)
     {
         o(i) = _around + (this->random<double>() * 2.0 - 1.0) * _strength;
     }
@@ -460,7 +460,7 @@ template <class _T>
 inline std::vector<_T> randomGen::createRanVecStd(int _size, double _strength, _T _around)
 {
     std::vector<_T> o(_size);
-    for (auto i = 0; i < _size; i++)
+    for(auto i = 0; i < _size; i++)
     {
         o[i] = _around + (this->random<double>() * 2.0 - 1.0) * _strength;
     }
@@ -481,9 +481,9 @@ inline std::vector<arma::Col<_T>> randomGen::createRanState(uint _gamma, uint _r
     std::vector<arma::Col<_T>> _HM = {};
 
     // go through gammas
-    for (int j = 0; j < _realizations; ++j)
+    for(int j = 0; j < _realizations; ++j)
     {
-        if (_gamma > 1)
+        if(_gamma > 1)
         {
             _HM.push_back(createRanState<_T>(_gamma));
         }
@@ -506,7 +506,7 @@ inline std::vector<arma::Col<_T>> randomGen::createRanState(uint _gamma, uint _r
 template<typename _T>
 inline arma::Col<_T> randomGen::createRanState(uint _gamma)
 {
-    if (_gamma <= 1)
+    if(_gamma <= 1)
     {
         return arma::Col<_T>(1, arma::fill::eye);
     }
@@ -517,7 +517,7 @@ inline arma::Col<_T> randomGen::createRanState(uint _gamma)
 template<>
 inline arma::Col<double> randomGen::createRanState(uint _gamma)
 {
-    if (_gamma <= 1)
+    if(_gamma <= 1)
     {
         return arma::Col<double>(1, arma::fill::eye);
     }
@@ -594,9 +594,9 @@ template <typename _T>
 inline arma::Mat<_T> randomGen::CUE(uint _x, uint _y)
 {
     arma::Mat<std::complex<double>> A(_x, _y);
-    for (uint j = 0; j < _y; ++j)
+    for(uint j = 0; j < _y; ++j)
     {
-        for (uint i = 0; i < _x; ++i)
+        for(uint i = 0; i < _x; ++i)
         {
             A(i, j) = std::complex<double>(this->randomNormal(0.0, 1.0), this->randomNormal(0.0, 1.0));
         }
@@ -612,9 +612,9 @@ template <>
 inline arma::Mat<double> randomGen::CUE(uint _x, uint _y)
 {
     arma::Mat<std::complex<double>> A(_x, _y);
-    for (uint j = 0; j < _y; ++j)
+    for(uint j = 0; j < _y; ++j)
     {
-        for (uint i = 0; i < _x; ++i)
+        for(uint i = 0; i < _x; ++i)
         {
             A(i, j) = std::complex<double>(this->randomNormal(0.0, 1.0), this->randomNormal(0.0, 1.0));
         }

@@ -60,7 +60,7 @@ namespace algebra
         template <typename _T1>
         void sym_ortho(_T1 a, _T1 b, _T1& c, _T1& s, _T1& r)
         {
-            if (b == _T1(0))
+            if(b == _T1(0))
             {
                 if(a == _T1(0))
                 {
@@ -73,13 +73,13 @@ namespace algebra
                 s = 0;
                 r = std::abs(a);
             }
-            else if (a == _T1(0))
+            else if(a == _T1(0))
             {
                 c = 0;
                 s = sgn<_T1>(b);
                 r = std::abs(b);
             }
-            else if (abs(b) > abs(a))
+            else if(abs(b) > abs(a))
             {
                 _T1 tau = a / b;
                 s       = sgn<_T1>(b) / std::sqrt(_T1(1.0) + (tau * tau));
@@ -110,19 +110,19 @@ namespace algebra
             const auto _sgnb = sgn<std::complex<double>>(b);
 
             // special case when a or b is zero
-            if (b == std::complex<double>(0.0))
+            if(b == std::complex<double>(0.0))
             {
                 c = 1.0;
                 s = 0.0;
                 r = a;
             }
-            else if (a == std::complex<double>(0.0))
+            else if(a == std::complex<double>(0.0))
             {
                 c = 0.0;
                 s = 1.0;
                 r = b;
             }
-            else if (_absb > _absa)
+            else if(_absb > _absa)
             {
                 std::complex<double> tau = a / b;
                 // temporary
@@ -257,7 +257,7 @@ namespace algebra
             template <typename _T1, bool _symmetric>
             arma::Col<_T1> solve(Type _type, SOLVE_MATMUL_ARG_TYPES_PRECONDITIONER(_T1, _symmetric))
             {
-                switch (_type)
+                switch(_type)
                 {
                 case Type::ARMA:
                 {
@@ -340,7 +340,7 @@ namespace algebra
             template <typename _T1, bool _symmetric>
             arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_MAT_ARG_TYPES_PRECONDITIONER(_T1, _symmetric))
             {
-                switch (_type)
+                switch(_type)
                 {
                 case Solvers::General::Type::ARMA:
                 {
@@ -423,7 +423,7 @@ namespace algebra
             template <typename _T1, bool _symmetric>
             arma::Col<_T1> solve(Solvers::General::Type _type, SOLVE_SPMAT_ARG_TYPES_PRECONDITIONER(_T1, _symmetric))
             {
-                switch (_type)
+                switch(_type)
                 {
                 case Solvers::General::Type::ARMA:
                 {
@@ -594,7 +594,7 @@ namespace algebra
             */
             std::string name(Type _type)
             {
-                switch (_type)
+                switch(_type)
                 {
                 case Type::ARMA:
                     return "ARMA";
@@ -688,7 +688,7 @@ namespace algebra
             template <typename _T, bool _symmetric>
             void Solver<_T, _symmetric>::solve(const arma::Mat<_T>& _A, const arma::Col<_T>& _F, arma::Col<_T>* _x0, Precond<_T, _symmetric>* _precond)
             {
-                if (_precond != nullptr)
+                if(_precond != nullptr)
                 {
                     this->precond_          = _precond;
                     this->isPreconditioned_ = true;
@@ -700,7 +700,7 @@ namespace algebra
             template <typename _T, bool _symmetric>
             void Solver<_T, _symmetric>::solve(const arma::SpMat<_T>& _A, const arma::Col<_T>& _F, arma::Col<_T>* _x0, Precond<_T, _symmetric>* _precond)
             {
-                if (_precond != nullptr)
+                if(_precond != nullptr)
                 {
                     this->precond_          = _precond;
                     this->isPreconditioned_ = true;
@@ -713,7 +713,7 @@ namespace algebra
             template <typename _T, bool _symmetric>
             void Solver<_T, _symmetric>::solve(const arma::Mat<_T>& _S, const arma::Mat<_T>& _Sp, const arma::Col<_T>& _F, arma::Col<_T>* _x0, Precond<_T, _symmetric>* _precond)
             {
-                if (_precond != nullptr)
+                if(_precond != nullptr)
                 {
                     this->precond_          = _precond;
                     this->isPreconditioned_ = true;
@@ -726,7 +726,7 @@ namespace algebra
             template <typename _T, bool _symmetric>
             void Solver<_T, _symmetric>::solve(const arma::SpMat<_T>& _S, const arma::SpMat<_T>& _Sp, const arma::Col<_T>& _F, arma::Col<_T>* _x0, Precond<_T, _symmetric>* _precond)
             {
-                if (_precond != nullptr)
+                if(_precond != nullptr)
                 {
                     this->precond_          = _precond;
                     this->isPreconditioned_ = true;
@@ -739,7 +739,7 @@ namespace algebra
             template <typename _T, bool _symmetric>
             void Solver<_T, _symmetric>::solve(_AX_fun<_T> _A, const arma::Col<_T>& _F, arma::Col<_T>* _x0, Precond<_T, _symmetric>* _precond)
             {
-                if (_precond != nullptr)
+                if(_precond != nullptr)
                 {
                     this->precond_          = _precond;
                     this->isPreconditioned_ = true;
@@ -759,7 +759,7 @@ namespace algebra
             template <typename _T1, bool _symmetric>
             Solver<_T1, _symmetric>* choose(Solvers::General::Type _type, size_t _N, double _eps, size_t _max_iter, double _reg, Precond<_T1, _symmetric>* _preconditioner)
             {
-                switch (_type)
+                switch(_type)
                 {
                 case Solvers::General::Type::ARMA:
                     return new ARMA::ARMA_s<_T1, _symmetric>(_N, _eps, _max_iter, _reg, _preconditioner);
@@ -836,7 +836,7 @@ namespace algebra
                     arma::Mat<std::complex<double>> A(4, 4, arma::fill::zeros);
                     arma::Col<std::complex<double>> b(4);
 
-                    if (!_makeRandom)
+                    if(!_makeRandom)
                     {
                         // Initialize symmetric matrix A
                         A(0, 0) = arma::cx_double(1, 0);
@@ -854,7 +854,7 @@ namespace algebra
                         A(3, 3) = arma::cx_double(1, 0);
 
                         // Fill lower triangle to make A symmetric
-                        if (_symmetric)
+                        if(_symmetric)
                         {
                             A(1, 0) = std::conj(A(0, 1));
                             A(2, 0) = std::conj(A(0, 2));
@@ -883,7 +883,7 @@ namespace algebra
                     }
 
                     // Initialize b
-                    if (!_makeRandom)
+                    if(!_makeRandom)
                     {
                         b(0)    = arma::cx_double(1, 2);
                         b(1)    = arma::cx_double(0, -1);
@@ -895,7 +895,7 @@ namespace algebra
                         b       = arma::randu<arma::Col<std::complex<double>>>(4);
                     }
 
-                    if constexpr (std::is_same<_T1, double>::value)
+                    if constexpr(std::is_same<_T1, double>::value)
                     {
                         arma::Mat<double> A_real = arma::real(A);
                         arma::Col<double> b_real = arma::real(b);
@@ -928,7 +928,7 @@ namespace algebra
 
                     // create the preconditioner
                     Preconditioners::Preconditioner<_T1, _symmetric>* _preconditioner = nullptr;
-                    if (_preconditionertype >= 0)
+                    if(_preconditionertype >= 0)
                     {
                         _preconditioner = Preconditioners::choose<_T1, _symmetric>(_preconditionertype);
                         _preconditioner->set(A_true, false, _reg);
@@ -936,7 +936,7 @@ namespace algebra
                     }
 
                     // Output the input matrix and vector
-                    if (A_true.n_rows < 6)
+                    if(A_true.n_rows < 6)
                     {
                         if(_symmetric)
                         {
@@ -976,7 +976,7 @@ namespace algebra
 
                         // Output ARMA results
                         std::cout << "\t(ARMA) Solution x:"     << std::endl << x.as_row() << std::endl;
-                        if (_type == Solvers::General::Type::ARMA)
+                        if(_type == Solvers::General::Type::ARMA)
                         {
                             std::cout << "\tCheck (A * x):"         << std::endl << check.as_row() << std::endl;
                             std::cout << "\tExpected b:"            << std::endl << b_true.as_row() << std::endl;
@@ -985,12 +985,12 @@ namespace algebra
                         }
                         std::cout << "\t------------------------------------------------" << std::endl;
                     }
-                    catch (const std::exception& e)
+                    catch(const std::exception& e)
                     {
                         LOGINFO("ARMA solver exception: " + std::string(e.what()), LOG_TYPES::ERROR, 3);
                     }
                     // Check if the solver type is ARMA
-                    if (_type == Solvers::General::Type::ARMA)
+                    if(_type == Solvers::General::Type::ARMA)
                     {
                         LOGINFO("Solver type is ARMA. Skipping custom solver.", LOG_TYPES::INFO, 1);
                         LOGINFO("", LOG_TYPES::INFO, 50, '#', 0);
@@ -1022,7 +1022,7 @@ namespace algebra
                         std::cout << "\tTime taken: "   << _elapsed_solver << std::endl;
                         std::cout << "\t------------------------------------------------" << std::endl;
                     }
-                    catch (const std::exception& e)
+                    catch(const std::exception& e)
                     {
                         LOGINFO("Solver exception: " + std::string(e.what()), LOG_TYPES::ERROR, 3);
                     }

@@ -33,11 +33,11 @@
 */
 template<typename _T>
 inline void binning(const _T& seriesData, _T& bins, uint binSize) {
-    if (binSize * bins.size() > seriesData.size())
+    if(binSize * bins.size() > seriesData.size())
     {
         throw std::invalid_argument("Cannot create bins of insufficient elements");
     }
-    for (int i = 0; i < bins.size(); i++)
+    for(int i = 0; i < bins.size(); i++)
     {
         bins[i] = arma::mean(seriesData.subvec(binSize * i, binSize * (i + 1) - 1));
     }
@@ -121,7 +121,7 @@ namespace StatisticalMeasures
     */
     [[nodiscard]] inline double kurtosis(double _var, double _skew, bool fisher = true)
     {
-        if (fisher)
+        if(fisher)
         {
             return _skew / _var / _var - 3.0;
         }
@@ -199,7 +199,7 @@ public:
 
     {
         // get the bin edges - those are determined by the minimum and maximum values
-        if (_setBins)
+        if(_setBins)
         {
             double _min     = _values.min();
             double _max     = _values.max();
@@ -216,7 +216,7 @@ public:
 
     {
         // get the bin edges - those are determined by the minimum and maximum values
-        if (_setBins)
+        if(_setBins)
         {
             double _min     = _values.min();
             double _max     = _values.max();
@@ -274,7 +274,7 @@ public:
     [[nodiscard]] arma::Col<u64> countsCol()
     {
         arma::Col<u64> _out(this->binCounts_.size(), arma::fill::zeros);
-        for (u64 i = 0; i < this->binCounts_.size(); i++)
+        for(u64 i = 0; i < this->binCounts_.size(); i++)
         {
             _out(i) = this->binCounts_[i];
         }
@@ -341,7 +341,7 @@ public:
         const long double binWidth = std::fabs(_max - _min) / this->nBins_;
 
         // create the bin edges
-        for (u64 i = 0; i < this->nBins_; i++)
+        for(u64 i = 0; i < this->nBins_; i++)
         {
             this->binEdges_(i) = _min + i * binWidth;
         }
@@ -360,12 +360,12 @@ public:
         auto _maxin = _max;
         auto _minin = _min;
 
-        if (base == 10)
+        if(base == 10)
         {
             _maxin = _max >= 1 ? std::ceil(std::log10(_max)) : std::floor(std::log10(_max));
             _minin = _min >= 1 ? std::ceil(std::log10(_min)) : std::floor(std::log10(_min));
         }
-        else if (base == 2)
+        else if(base == 2)
         {
             _maxin = _max >= 1 ? std::ceil(std::log2(_max)) : std::floor(std::log2(_max));
             _minin = _min >= 1 ? std::ceil(std::log2(_min)) : std::floor(std::log2(_min));
@@ -390,13 +390,13 @@ public:
     */
     u64 append(long double _value)
     {
-        if (_value < this->binEdges_(0))
+        if(_value < this->binEdges_(0))
         {
             // first bin counts values in [-INF, a0)
             ++binCounts_[0];
             return 0;
         }
-        else if (_value >= this->binEdges_(this->nBins_ - 1))
+        else if(_value >= this->binEdges_(this->nBins_ - 1))
         {
             // last bin counts values in [aN-1, +INF)
             ++binCounts_[this->nBins_];
@@ -418,13 +418,13 @@ public:
     */
     void merge(const Histogram& _hist)
     {
-        if (this->nBins_ != _hist.nBins_)
+        if(this->nBins_ != _hist.nBins_)
         {
             throw std::invalid_argument("Cannot merge histograms of different bin sizes");
         }
 
         // merge the bin counts
-        for (u64 i = 0; i <= this->nBins_; i++)
+        for(u64 i = 0; i <= this->nBins_; i++)
         {
             this->binCounts_[i] += _hist.binCounts_[i];
         }
@@ -434,13 +434,13 @@ public:
 
     void merge( Histogram& _hist)
     {
-        if (this->nBins_ != _hist.nBins_)
+        if(this->nBins_ != _hist.nBins_)
         {
             throw std::invalid_argument("Cannot merge histograms of different bin sizes");
         }
 
         // merge the bin counts
-        for (u64 i = 0; i <= this->nBins_; i++)
+        for(u64 i = 0; i <= this->nBins_; i++)
         {
             this->binCounts_[i] += _hist.counts(i);
         }
@@ -502,16 +502,16 @@ public:
         arma::Col<_T> _out = this->binAverages_;
 
         // normalize by the number of counts in the bin
-        for (u64 i = 0; i <= this->nBins_; i++)
+        for(u64 i = 0; i <= this->nBins_; i++)
         {
-            if (this->binCounts_[i] != 0)
+            if(this->binCounts_[i] != 0)
             {
                 _out(i) /= (long double)this->binCounts_[i];
             }
         }
         // if the average shall hold a typical value, then exponentiate the average as the
         // average is of the logarithms
-        if (_isTypical)
+        if(_isTypical)
         {
             return arma::exp(_out);
         }
@@ -538,9 +538,9 @@ public:
 
     void average()
     {
-        for (u64 i = 0; i <= this->nBins_; i++)
+        for(u64 i = 0; i <= this->nBins_; i++)
         {
-            if (this->binCounts_[i] != 0)
+            if(this->binCounts_[i] != 0)
             {
                 this->binAverages_(i) /= this->binCounts_[i];
             }

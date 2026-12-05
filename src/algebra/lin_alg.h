@@ -160,7 +160,7 @@ public:
     template<typename _T2, typename _MatType2>
     VMAT<typename std::common_type<_T, _T2>>& operator=(const VMAT<_T2, _MatType2>& other)
     {
-        if (this != &other)
+        if(this != &other)
         {
             this->mats_ = other.mats_;
         }
@@ -173,7 +173,7 @@ public:
     // No const here, as we are moving
     operator=(VMAT<_T2, _MatType2>&& other) noexcept
     {
-        if (this != &other)
+        if(this != &other)
         {
             this->mats_ = std::move(other.mats_); // Move the internal mats_ from other
         }
@@ -187,7 +187,7 @@ public:
     // Get the matrix at index i
     [[nodiscard]] const MatType& matrix(const arma::uword index) const
     {
-        if (index >= mats_.size())
+        if(index >= mats_.size())
         {
             // Handle index out of range
             throw std::out_of_range("Index out of range");
@@ -374,13 +374,13 @@ namespace algebra
         using MatElemType   = typename _MatType::elem_type;
         using CommonType    = typename std::common_type<VecElemType, MatElemType>::type;
 
-        if constexpr (std::is_same_v<VecElemType, MatElemType>)
+        if constexpr(std::is_same_v<VecElemType, MatElemType>)
         {
             return unitaryMatrix * stateVector;
         }
-        else if constexpr (HasArmaVectorType<_VecType>)
+        else if constexpr(HasArmaVectorType<_VecType>)
         {
-            if constexpr (std::is_same_v<_VecType, arma::Col<CommonType>> || std::is_same_v<_VecType, arma::Row<CommonType>>)
+            if constexpr(std::is_same_v<_VecType, arma::Col<CommonType>> || std::is_same_v<_VecType, arma::Row<CommonType>>)
             {
                 return unitaryMatrix * stateVector;
             }
@@ -390,7 +390,7 @@ namespace algebra
                 return arma::conv_to<_VecType>::from(transformedVec);
             }
         }
-        else if constexpr (std::is_same_v<_VecType, std::vector<VecElemType>>)
+        else if constexpr(std::is_same_v<_VecType, std::vector<VecElemType>>)
         {
             arma::Col<CommonType> armaVec(stateVector.data(), stateVector.size(), false, true);
             arma::Col<CommonType> transformedVec = unitaryMatrix * armaVec;
@@ -418,7 +418,7 @@ namespace algebra
         using CommonType    = typename std::common_type<MatElemType1, MatElemType2>::type;
 
         // if are the same inner types
-        if constexpr (std::is_same<MatElemType1, MatElemType2>::value)
+        if constexpr(std::is_same<MatElemType1, MatElemType2>::value)
         {
             if(!back)
             {
@@ -503,7 +503,7 @@ namespace algebra_io
     {
         createDir(path);
         bool isSaved = false;
-        switch (fileFormat(file))
+        switch(fileFormat(file))
         {
         case FileFormat::HDF5:
             isSaved = app ? toSave.save(arma::hdf5_name(path + file, db, arma::hdf5_opts::append))
@@ -543,7 +543,7 @@ namespace algebra_io
     inline bool load(const std::string& path, const std::string& file, _M& toSet, const std::string& db)
     {
         createDir(path);
-        switch (fileFormat(file))
+        switch(fileFormat(file))
         {
         case FileFormat::HDF5:
             toSet.load(arma::hdf5_name(path + file, db));

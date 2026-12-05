@@ -31,7 +31,7 @@ namespace Vectors
     {
         std::vector<_Tin> t_(_in.size());
         auto it = 0;
-        for (const auto& _inner : _in)
+        for(const auto& _inner : _in)
         {
             t_[it++] = _inner;
         }
@@ -43,7 +43,7 @@ namespace Vectors
     {
         _out = std::vector<_Tin>(_in.size());
         auto it = 0;
-        for (const auto& _inner : _in)
+        for(const auto& _inner : _in)
         {
             _out[it++] = _inner;
         }

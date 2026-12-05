@@ -28,18 +28,18 @@ namespace Vectors
     {
         auto _distance  = std::distance(_b, _e);
         // return already
-        if (_distance <= 0)
+        if(_distance <= 0)
         {
             return;
         }
 
         // access each element
-        for (auto i = 0; i < _distance; i++)
+        for(auto i = 0; i < _distance; i++)
         {
             // compare elements
-            for (auto j = 0; j < _distance - i; j++)
+            for(auto j = 0; j < _distance - i; j++)
             {
-                if (compare(*(_b + i), (*(_b + j))))
+                if(compare(*(_b + i), (*(_b + j))))
                 {
                     if(_comparisons)
                     {

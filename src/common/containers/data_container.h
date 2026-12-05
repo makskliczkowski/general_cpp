@@ -125,7 +125,7 @@ namespace Simulation
         map_t::iterator find(const std::string& name)
         {
             auto it = name_to_index_.find(name);
-            if (it == name_to_index_.end())
+            if(it == name_to_index_.end())
             {
                 throw std::runtime_error("No container named '" + name + "'");
             }
@@ -149,9 +149,9 @@ namespace Simulation
             name_to_index_.erase(it);
 
             // decrement all indices > idx
-            for (auto& kv : name_to_index_)
+            for(auto& kv : name_to_index_)
             {
-                if (kv.second > idx)
+                if(kv.second > idx)
                 {
                     --kv.second;
                 }
@@ -161,22 +161,22 @@ namespace Simulation
         // erase by insertion index
         void erase(size_t idx)
         {
-            if (idx >= container_list_.size())
+            if(idx >= container_list_.size())
             {
                 throw std::out_of_range("Index out of range");
             }
 
             // find the name
             std::string name;
-            for (auto& kv : name_to_index_)
+            for(auto& kv : name_to_index_)
             {
-                if (kv.second == idx)
+                if(kv.second == idx)
                 {
                     name = kv.first;
                     break;
                 }
             }
-            if (name.empty())
+            if(name.empty())
             {
                 throw std::runtime_error("No name found for index " + std::to_string(idx));
             }
@@ -193,7 +193,7 @@ namespace Simulation
         void add(const std::string& name, Args&&... args)
         {
             // check if name is already in use
-            if (name_to_index_.count(name))
+            if(name_to_index_.count(name))
             {
                 throw std::runtime_error("Container '" + name + "' already exists");
             }
@@ -314,7 +314,7 @@ namespace Simulation
             auto it     = this->find(name);
             auto ptr    = container_list_[it->second].get();
             auto ph     = dynamic_cast<ContainerHolder<C>*>(ptr);
-            if (!ph)
+            if(!ph)
             {
                 throw std::runtime_error("Type mismatch for container '" + name + "'");
             }
@@ -325,14 +325,14 @@ namespace Simulation
         template<typename C>
         C& get(size_t idx)
         {
-            if (idx >= container_list_.size())
+            if(idx >= container_list_.size())
             {
                 throw std::out_of_range("Container index out of range");
             }
 
             auto ptr = container_list_[idx].get();
             auto ph  = dynamic_cast<ContainerHolder<C>*>(ptr);
-            if (!ph)
+            if(!ph)
             {
                 throw std::runtime_error("Type mismatch for container index " + std::to_string(idx));
             }

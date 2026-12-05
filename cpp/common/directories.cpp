@@ -18,9 +18,9 @@
  */
 void createDir(const std::string& dir)
 {
-    if (!dir.empty())
+    if(!dir.empty())
     {
-        if (fs::exists(dir))
+        if(fs::exists(dir))
         {
             return;
         }

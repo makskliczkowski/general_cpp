@@ -51,7 +51,7 @@ namespace lattices::kspace
 
     std::vector<HighSymmetryPoint> high_symmetry_points(const Lattice& lat)
     {
-        switch (lat.get_Type())
+        switch(lat.get_Type())
         {
         case LatticeTypes::SQ:
             if(lat.get_Dim() == 1)
@@ -91,7 +91,7 @@ namespace lattices::kspace
     std::vector<HighSymmetryPoint> default_bz_path(const Lattice& lat)
     {
         std::vector<std::string> labels;
-        switch (lat.get_Type())
+        switch(lat.get_Type())
         {
         case LatticeTypes::SQ:
             if(lat.get_Dim() == 1)
@@ -126,7 +126,7 @@ namespace lattices::kspace
         const auto points = high_symmetry_points(lat);
         std::vector<HighSymmetryPoint> path;
         path.reserve(labels.size());
-        for (const auto& name : labels)
+        for(const auto& name : labels)
         {
             const auto wanted = canonical_label(name);
             const auto found  = std::find_if(points.begin(), points.end(),
@@ -163,11 +163,11 @@ namespace lattices::kspace
         out.labels.push_back({ 0, path.front().latex_label });
 
         std::size_t row = 0;
-        for (std::size_t seg = 0; seg + 1 < path.size(); ++seg)
+        for(std::size_t seg = 0; seg + 1 < path.size(); ++seg)
         {
             const arma::vec f0 = { path[seg].frac[0], path[seg].frac[1], path[seg].frac[2] };
             const arma::vec f1 = { path[seg + 1].frac[0], path[seg + 1].frac[1], path[seg + 1].frac[2] };
-            for (std::size_t j = 0; j < points_per_segment; ++j, ++row)
+            for(std::size_t j = 0; j < points_per_segment; ++j, ++row)
             {
                 const arma::vec f = f0 + (f1 - f0) * (double(j) / double(points_per_segment));
                 out.frac.row(row) = f.t();
@@ -196,11 +196,11 @@ namespace lattices::kspace
         arma::mat k(n[0] * n[1] * n[2], 3);
 
         std::size_t row = 0;
-        for (std::size_t ix = 0; ix < n[0]; ++ix)
+        for(std::size_t ix = 0; ix < n[0]; ++ix)
         {
-            for (std::size_t iy = 0; iy < n[1]; ++iy)
+            for(std::size_t iy = 0; iy < n[1]; ++iy)
             {
-                for (std::size_t iz = 0; iz < n[2]; ++iz, ++row)
+                for(std::size_t iz = 0; iz < n[2]; ++iz, ++row)
                 {
                     const arma::vec f = {
                         (double(ix) + flux[0] / two_pi) / double(n[0]),

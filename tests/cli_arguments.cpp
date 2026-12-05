@@ -59,7 +59,7 @@ int main()
         {
             static_cast<void>(Arguments({"--count", "bad"}).require<int>("count"));
         }
-        catch (const ParseError&)
+        catch(const ParseError&)
         {
             rejected = true;
         }
@@ -92,7 +92,7 @@ int main()
         std::cout << "GenUtils CLI tests passed\n";
         return 0;
     }
-    catch (const std::exception& error)
+    catch(const std::exception& error)
     {
         std::cerr << "GenUtils CLI test failure: " << error.what() << '\n';
         return 1;

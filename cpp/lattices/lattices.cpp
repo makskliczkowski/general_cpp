@@ -42,7 +42,7 @@ std::string Lattice::get_info() const
 */
 void Lattice::calculate_nn()
 {
-    switch (this->_BC)
+    switch(this->_BC)
     {
     case BoundaryConditions::PBC:
         this->calculate_nn_pbc();
@@ -70,7 +70,7 @@ void Lattice::calculate_nn()
 */
 void Lattice::calculate_nnn()
 {
-    switch (this->_BC)
+    switch(this->_BC)
     {
     case 0:
         this->calculate_nnn_pbc();
@@ -97,9 +97,9 @@ void Lattice::calculate_spatial_norm()
     this->spatialNorm       = SPACE_VEC(x_n, y_n, z_n, int);
 
     // go through the lattice sites
-    for (uint i = 0; i < this->Ns; i++)
+    for(uint i = 0; i < this->Ns; i++)
     {
-        for (uint j = 0; j < this->Ns; j++)
+        for(uint j = 0; j < this->Ns; j++)
         {
             // calculate the coordinates of two site difference
             const auto [xx, yy, zz]     = this->getSiteDifference(i, j);
@@ -116,7 +116,7 @@ void Lattice::calculate_spatial_norm()
 */
 int Lattice::get_nei(int lat_site, int corr_len) const
 {
-    switch (this->_BC)
+    switch(this->_BC)
     {
     case BoundaryConditions::PBC:
         return modEUC<int>(lat_site + corr_len, this->Ns);
@@ -143,13 +143,13 @@ v_1d<LatticeBond> Lattice::get_bonds() const
     v_1d<LatticeBond> _bonds;
     _bonds.reserve(this->Ns * 2);
 
-    for (uint i = 0; i < this->Ns; ++i)
+    for(uint i = 0; i < this->Ns; ++i)
     {
         if(i >= this->nnF.size())
         {
             break;
         }
-        for (uint _slot = 0; _slot < this->nnF[i].size(); ++_slot)
+        for(uint _slot = 0; _slot < this->nnF[i].size(); ++_slot)
         {
             const int _nei = this->nnF[i][_slot];
             if(_nei >= 0 && _nei < int(this->Ns))
@@ -194,7 +194,7 @@ uint Lattice::coordination_number(int _site) const
 arma::SpMat<double> Lattice::adjacency_matrix() const
 {
     arma::SpMat<double> _A(this->Ns, this->Ns);
-    for (const auto& _bond : this->get_bonds())
+    for(const auto& _bond : this->get_bonds())
     {
         _A(_bond.from, _bond.to) = 1.0;
         _A(_bond.to, _bond.from) = 1.0;
@@ -252,7 +252,7 @@ std::array<int, 3> Lattice::bond_winding(uint i, uint j) const
     const bool _periodic[3]     = { this->is_periodic_x(), this->is_periodic_y(), this->is_periodic_z() };
 
     std::array<int, 3> _w       = { 0, 0, 0 };
-    for (int _ax = 0; _ax < 3; ++_ax)
+    for(int _ax = 0; _ax < 3; ++_ax)
     {
         if(!_periodic[_ax])
         {
@@ -306,9 +306,9 @@ arma::cx_mat Lattice::hopping_matrix_with_flux(double _flux_x, double _flux_y, d
 {
     const double _flux[3]       = { _flux_x, _flux_y, _flux_z };
     arma::cx_mat _H(this->Ns, this->Ns, arma::fill::zeros);
-    for (uint _i = 0; _i < this->Ns; ++_i)
+    for(uint _i = 0; _i < this->Ns; ++_i)
     {
-        for (const int _nei : this->nn[_i])
+        for(const int _nei : this->nn[_i])
         {
             if(this->wrong_nei(_nei) || uint(_nei) == _i)
             {
@@ -426,7 +426,7 @@ arma::vec Lattice::minimum_image(const arma::vec& _d) const
 
     std::vector<int> _bound(_n);
     std::vector<int> _corr(_n);
-    for (uint _k = 0; _k < _n; ++_k)
+    for(uint _k = 0; _k < _n; ++_k)
     {
         _bound[_k]  = int(std::ceil(0.5 + _radius * arma::norm(_dual.row(_k))));
         _corr[_k]   = -_bound[_k];
@@ -434,7 +434,7 @@ arma::vec Lattice::minimum_image(const arma::vec& _d) const
 
     arma::vec _best             = _initial;
     double _best_sq             = arma::dot(_best, _best);
-    while (true)
+    while(true)
     {
         arma::vec _cand         = _initial;
         for(uint _k = 0; _k < _n; ++_k)
@@ -442,14 +442,14 @@ arma::vec Lattice::minimum_image(const arma::vec& _d) const
             _cand -= double(_corr[_k]) * _P.col(_k);
         }
         const double _sq        = arma::dot(_cand, _cand);
-        if (_sq < _best_sq)
+        if(_sq < _best_sq)
         {
             _best       = _cand;
             _best_sq    = _sq;
         }
         // odometer increment over the shift box
         uint _k = 0;
-        for (; _k < _n; ++_k)
+        for(; _k < _n; ++_k)
         {
             if(++_corr[_k] <= _bound[_k])
             {
@@ -491,13 +491,13 @@ double Lattice::minimum_image_distance(uint i, uint j) const
 */
 v_1d<uint> Lattice::hexagon_from_cell(int X, int Y, int Z) const
 {
-    if (X < 0 || Y < 0 || Z < 0 || X >= this->get_Lx() || Y >= this->get_Ly() || Z >= this->get_Lz())
+    if(X < 0 || Y < 0 || Z < 0 || X >= this->get_Lx() || Y >= this->get_Ly() || Z >= this->get_Lz())
     {
         LOGINFO("The site is out of the lattice bounds.", LOG_TYPES::ERROR, 3);
         return {};
     }
 
-    if (this->dim < 2)
+    if(this->dim < 2)
     {
         LOGINFO("The dimension is too low for the hexagonal lattice.", LOG_TYPES::ERROR, 3);
         return {};
@@ -507,7 +507,7 @@ v_1d<uint> Lattice::hexagon_from_cell(int X, int Y, int Z) const
 
     const int _cell = X + this->get_Lx() * (Y + this->get_Ly() * Z);
     v_1d<uint> _ring = { uint(_cell * int(this->get_SitesPerCell()) + 1) };
-    for (const int _slot : _slots)
+    for(const int _slot : _slots)
     {
         const int _nei = this->nn[_ring.back()][_slot];
         if(this->wrong_nei(_nei))
@@ -603,13 +603,13 @@ void Lattice::calculate_dft_matrix(bool phase)
     // do double loop - not perfect solution
 
     // rvectors
-    for (int row = 0; row < this->Ns; ++row)
+    for(int row = 0; row < this->Ns; ++row)
     {
         const auto x_row        = this->get_coordinates(row, direction::X);
         const auto y_row        = this->get_coordinates(row, direction::Y);
         const auto z_row        = this->get_coordinates(row, direction::Z);
         // kvectors
-        for (int col = 0; col < this->Ns; ++col)
+        for(int col = 0; col < this->Ns; ++col)
         {
             const auto x_col    = this->get_coordinates(col, direction::X);
             const auto y_col    = this->get_coordinates(col, direction::Y);
@@ -636,11 +636,11 @@ arma::Mat<cpx> Lattice::calculate_dft_vectors(bool phase)
     cpx e_min_pi        = std::exp(-I * cpx(PI));
 
     // calculate the DFT matrix
-    for (int k = 0; k < k_num; k++)
+    for(int k = 0; k < k_num; k++)
     {
         const auto _k = this->get_kVec(k);
 
-        for (int r = 0; r < k_num; r++)
+        for(int r = 0; r < k_num; r++)
         {
             const auto _r   = this->get_rVec(r);
             // rows are exponents for given k!
@@ -654,15 +654,15 @@ arma::Mat<cpx> Lattice::calculate_dft_vectors(bool phase)
 
 bool Lattice::save_bonds(std::shared_ptr<Lattice> _lat, const std::string &_dir, const std::string& _name)
 {
-    if (_lat && _lat->type_ == LatticeTypes::HON)
+    if(_lat && _lat->type_ == LatticeTypes::HON)
     {
         const auto Ns = _lat->get_Ns();
 
         arma::Mat<double> bonds_ = -arma::Mat<double>(Ns, 3, arma::fill::ones);
-        for (int i = 0; i < Ns; ++i)
+        for(int i = 0; i < Ns; ++i)
         {
             uint NUM_OF_NN = (uint)_lat->get_nn_ForwardNum(i);
-            for (uint nn = 0; nn < NUM_OF_NN; nn++)
+            for(uint nn = 0; nn < NUM_OF_NN; nn++)
             {
                 if(int nei = _lat->get_nnf(i, nn); nei >= 0)
                 {

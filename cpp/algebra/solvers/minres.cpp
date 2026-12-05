@@ -129,7 +129,7 @@ namespace algebra
 
                     _T1 _beta0              = arma::norm(r);                                                // is the norm of the residual
                     // is an eigenvector
-                    if (std::abs(_beta0) < _eps)
+                    if(std::abs(_beta0) < _eps)
                     {
                         if(_converged != nullptr)
                         {
@@ -147,7 +147,7 @@ namespace algebra
                     arma::Col<_T1> Ap_k = Ap_km1;
                     arma::Col<_T1> Ap_kp1;
 
-                    for (size_t i = 0; i < _max_iter; ++i)                                                  // iterate until convergence
+                    for(size_t i = 0; i < _max_iter; ++i)                                                  // iterate until convergence
                     {
                         // update the search direction
                         pkp1 = pk;
@@ -159,7 +159,7 @@ namespace algebra
                         x                   += alpha * pk;                                                  // update the solution
                         r                   -= alpha * Ap_k;                                                // update the residual
                         _T1 beta            = arma::norm(r);                                                // is the norm of the residual
-                        if (std::abs(beta) < _eps)
+                        if(std::abs(beta) < _eps)
                         {
                             if(_converged != nullptr)
                             // Check for convergence
@@ -178,7 +178,7 @@ namespace algebra
                         Ap_km1              -= beta1 * Ap_k;
 
                         // Update the second Lanczos vector
-                        if (i > 0)
+                        if(i > 0)
                         {
                             _T1 beta2       = arma::cdot(Ap_km1, Ap_kp1) / arma::cdot(Ap_kp1, Ap_kp1);
                             pkm1            -= beta2 * pkp1;
@@ -226,7 +226,7 @@ namespace algebra
                 template <typename _T1>
                 arma::Col<_T1> minres(SOLVE_MATMUL_ARG_TYPES_PRECONDITIONER(_T1, true))
                 {
-                    if (_preconditioner == nullptr || true)
+                    if(_preconditioner == nullptr || true)
                     {
                         return minres<_T1>(_matrixFreeMultiplication, _F, _x0, _eps, _max_iter, _converged, _reg);
                     }
@@ -247,7 +247,7 @@ namespace algebra
                     // _T1 ck = -1.0, sk = 0.0, rho = 0.0;
                     // _T1 ckm1 = -1.0, skm1 = 0.0, rhom1 = 0.0;
 
-                    for (int k = 0; k < _max_iter; ++k)
+                    for(int k = 0; k < _max_iter; ++k)
                     {
 
                     }
@@ -288,7 +288,7 @@ namespace algebra
 
                     // calculate the norms
                     this->beta0_    =   arma::norm(this->r);
-                    if (std::abs(this->beta0_) < this->eps_)
+                    if(std::abs(this->beta0_) < this->eps_)
                     {
                         this->converged_ = true;
                         return;
@@ -311,7 +311,7 @@ namespace algebra
                         throw std::runtime_error("MINRES solver: matrix-vector multiplication function is not set.");
                     }
 
-                    if (_preconditioner != nullptr)
+                    if(_preconditioner != nullptr)
                     {
                         this->precond_ = _preconditioner;
                         this->isPreconditioned_ = true;
@@ -328,7 +328,7 @@ namespace algebra
 
                     // GO!
                     // iterate until convergence
-                    for (size_t i = 0; i < this->max_iter_; ++i)
+                    for(size_t i = 0; i < this->max_iter_; ++i)
                     {
                         // update the search direction
                         this->pkp1 = this->pk;
@@ -340,7 +340,7 @@ namespace algebra
                         this->x_            += alpha * this->pk;                                                    // update the solution
                         this->r             -= alpha * this->Ap_k;                                                  // update the residual
                         _T1 beta            = arma::norm(this->r);                                                  // is the norm of the residual
-                        if (std::abs(beta) < this->eps_)
+                        if(std::abs(beta) < this->eps_)
                         {
                             this->converged_ = true;
                             return;
@@ -355,7 +355,7 @@ namespace algebra
                         this->Ap_km1        -= beta1 * this->Ap_k;
 
                         // Update the second Lanczos vector
-                        if (i > 0)
+                        if(i > 0)
                         {
                             _T1 beta2       = arma::cdot(this->Ap_km1, this->Ap_kp1) / arma::cdot(this->Ap_kp1, this->Ap_kp1);
                             this->pkm1      -= beta2 * this->pkp1;

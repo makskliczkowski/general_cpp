@@ -99,7 +99,7 @@ namespace algebra
                     _T1 _beta1    = arma::cdot(_F, z_k);
                     _T1 _beta_km1 = 0.0;
 
-                    if (_precnd)
+                    if(_precnd)
                     {
                         // check if M is indefinite
                         if(algebra::real(_beta1) < 0.0)
@@ -205,7 +205,7 @@ namespace algebra
 
                     // iterate until convergence, if the value is k+1 in the algorithm, we update the corresponding variables.
                     // Remember, here the index starts from 0 (k = -1 is the iteration before the loop)
-                    for (int k = 0; k < _max_iter; ++k)
+                    for(int k = 0; k < _max_iter; ++k)
                     {
                         // if the flag has changed - break the loop
                         if(_flag != _flag0)
@@ -239,7 +239,7 @@ namespace algebra
                                 z_k = _preconditioner->apply(z_k);                                          // is q_{k+1} - apply the preconditioner
                             }
                             _beta_k         = arma::cdot(z_km1, z_k);                                       // beta_{k+1} = q_k' * z_k - at each iteration
-                            if (_precnd)
+                            if(_precnd)
                             {
                                 if(algebra::real(_beta_k) > 0)
                                 {
@@ -255,11 +255,11 @@ namespace algebra
                             {
                                 _beta_k     = std::sqrt(_beta_k);                                           // beta_{k+1} = sqrt(q_k, z_k) - defined here, beta needs to be updated at each iteration
                                 // check if we already have the solution
-                                if (k == 0)
+                                if(k == 0)
                                 {
-                                    if (std::abs(algebra::real(_beta_k)) <= MINNORM)                            // if beta_k = 0
+                                    if(std::abs(algebra::real(_beta_k)) <= MINNORM)                            // if beta_k = 0
                                     {
-                                        if (std::abs(algebra::real(_alpha)) <= MINNORM)
+                                        if(std::abs(algebra::real(_alpha)) <= MINNORM)
                                         {
                                             _flag   = MINRES_QLP_FLAGS::SOLUTION_X_ZERO;                    // X = 0 was found as F = 0 (beta_km1 = 0)
                                             break;
@@ -320,7 +320,7 @@ namespace algebra
                         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                         // apply the previous right reflection P{k-2,k}
                         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                        if (k > 1)
+                        if(k > 1)
                         {
                             // update the previous values of theta's
                             _theta_km2 = _theta_km1;
@@ -344,7 +344,7 @@ namespace algebra
                         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                         // Compute the new reflection P{k-1,k}, P_12, P_23, P_34...
                         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                        if (k > 0)
+                        if(k > 0)
                         {
                             // [Second right reflection]
                             algebra::Solvers::sym_ortho(_gamma_km1, _delta, _c_k_3, _s_k_3, _gamma_km1);
@@ -372,10 +372,10 @@ namespace algebra
                             }
 
                             _T1 _xnorm_tmp  = std::sqrt(algebra::norm(_xl2norm_k, _mu_km2, _mu_km1));                               // [Update ‖xk−2‖]
-                            if (std::abs(_gamma_k) > MINNORM && algebra::ls(_xnorm_tmp, MAXXNORM))
+                            if(std::abs(_gamma_k) > MINNORM && algebra::ls(_xnorm_tmp, MAXXNORM))
                             {
                                 _mu_k       = (_tau_k - _eta_k * _mu_km2 - _theta_k * _mu_km1) / _gamma_k;      // [Update µk]
-                                if (std::sqrt(algebra::norm(_xnorm_tmp, _mu_k)) > MAXXNORM)
+                                if(std::sqrt(algebra::norm(_xnorm_tmp, _mu_k)) > MAXXNORM)
                                 {
                                     _mu_k   = 0.0;
                                     _flag = MINRES_QLP_FLAGS::MAXXNORM;                                         // [X converged as an eigenvector of (A - sigma*I)]
@@ -399,7 +399,7 @@ namespace algebra
                         {
                             // MINRES!
                             // MINRES updates
-                            if (algebra::real(_Acond) < TRANSCOND && _flag != _flag0 && _QLP_iter == 0)
+                            if(algebra::real(_Acond) < TRANSCOND && _flag != _flag0 && _QLP_iter == 0)
                             {
                                 // update the previous values of w's
                                 _w_km2      = _w_km1;
@@ -420,10 +420,10 @@ namespace algebra
                             else
                             {
                                 _QLP_iter++;
-                                if (_QLP_iter == 1)
+                                if(_QLP_iter == 1)
                                 {
                                     // construct w_km3, w_km2, w_km1
-                                    if (k > 0)
+                                    if(k > 0)
                                     {
                                         if(k > 2)
                                         // w_km3 exists
@@ -440,12 +440,12 @@ namespace algebra
                                     }
                                 }
                                 _w_km2      = _w_km1;
-                                if (k == 0)
+                                if(k == 0)
                                 {
                                     _w_km1  = v * _s_k_3;
                                     _w_k    = -v * _c_k_3;
                                 }
-                                else if (k == 1)
+                                else if(k == 1)
                                 {
                                     _w_km1  = _w_k * _c_k_3 + v * _s_k_3;
                                     _w_k    = _w_k * _s_k_3 - v * _c_k_3;
@@ -491,7 +491,7 @@ namespace algebra
                             auto _abs_gamma = std::abs(_gamma_k);       // absolute value of gamma_k
                             _Anorm_km1      = _Anorm;                   // update the previous value of Anorm
                             _Anorm          = algebra::maximum(_Anorm, algebra::real(_gamma_km1), _abs_gamma, _pnorm_rho_k);
-                            if (k == 0)
+                            if(k == 0)
                             {
                                 _gamma_min      = _gamma_k;
                                 _gamma_min_km1  = _gamma_k;
@@ -521,7 +521,7 @@ namespace algebra
                         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                         {
                             _T1 _epsx       = _Anorm * _xnorm_k * _eps;     // [Estimate of ‖(A−σI)xk−b‖]
-                            if (_flag == _flag0 || _flag == MINRES_QLP_FLAGS::SINGULAR)
+                            if(_flag == _flag0 || _flag == MINRES_QLP_FLAGS::SINGULAR)
                             {
                                 _T1 t1      = 1.0 + _relres;
                                 _T1 t2      = 1.0 + _relAres_km1;
@@ -559,7 +559,7 @@ namespace algebra
                                 }
                             }
 
-                            if (_flag == MINRES_QLP_FLAGS::SOLUTION_AR      ||
+                            if(_flag == MINRES_QLP_FLAGS::SOLUTION_AR      ||
                                 _flag == MINRES_QLP_FLAGS::SOLUTION_EPS_AR  ||
                                 _flag == MINRES_QLP_FLAGS::MAXXNORM         ||
                                 // Marty, we need to go back!
@@ -574,7 +574,7 @@ namespace algebra
                             }
                             else
                             {
-                                if (_rnormvec)
+                                if(_rnormvec)
                                 {
                                     _resvec.push_back(_rnorm);
                                     _Aresvec.push_back(_Anorm_km1);
@@ -668,7 +668,7 @@ namespace algebra
                     this->z_k       = this->isPreconditioned_ ? this->precond_->apply(z_km1) : z_km1;   // initial vector z2 - is r3 - also preconditioned
                     this->_beta1    = arma::cdot(_F, z_k), _beta_km1 = 0.0;                             // _beta1 = F'*inv(M)*F - if preconditioner is identity beta_k isnorm of F - save the initial value of beta
 
-                    if (this->isPreconditioned_)
+                    if(this->isPreconditioned_)
                     {
                         // check if M is indefinite
                         if(algebra::real(this->_beta1) < 0.0)
@@ -776,7 +776,7 @@ namespace algebra
                         throw std::runtime_error("MINRES_QLP solver: The matrix-vector multiplication function is not set!");
                     }
 
-                    if (_preconditioner != nullptr)
+                    if(_preconditioner != nullptr)
                     {
                         this->precond_  = _preconditioner;
                         this->isPreconditioned_ = true;
@@ -789,7 +789,7 @@ namespace algebra
 
                     // iterate until convergence, if the value is k+1 in the algorithm, we update the corresponding variables.
                     // Remember, here the index starts from 0 (k = -1 is the iteration before the loop)
-                    for (int k = 0; k < this->max_iter_; ++k)
+                    for(int k = 0; k < this->max_iter_; ++k)
                     {
                         // if the flag has changed - break the loop
                         if(_flag != _flag0)
@@ -823,7 +823,7 @@ namespace algebra
                                 z_k = this->precond_->apply(z_k);                                           // is q_{k+1} - apply the preconditioner
                             }
                             _beta_k         = arma::cdot(z_km1, z_k);                                       // beta_{k+1} = q_k' * z_k - at each iteration
-                            if (this->precond_ != nullptr)
+                            if(this->precond_ != nullptr)
                             {
                                 if(algebra::real(_beta_k) > 0)
                                 {
@@ -839,11 +839,11 @@ namespace algebra
                             {
                                 _beta_k     = std::sqrt(_beta_k);                                           // beta_{k+1} = sqrt(q_k, z_k) - defined here, beta needs to be updated at each iteration
                                 // check if we already have the solution
-                                if (k == 0)
+                                if(k == 0)
                                 {
-                                    if (std::abs(algebra::real(_beta_k)) <= MINNORM)                            // if beta_k = 0
+                                    if(std::abs(algebra::real(_beta_k)) <= MINNORM)                            // if beta_k = 0
                                     {
-                                        if (std::abs(algebra::real(_alpha)) <= MINNORM)
+                                        if(std::abs(algebra::real(_alpha)) <= MINNORM)
                                         {
                                             _flag   = MINRES_QLP_FLAGS::SOLUTION_X_ZERO;                    // X = 0 was found as F = 0 (beta_km1 = 0)
                                             break;
@@ -904,7 +904,7 @@ namespace algebra
                         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                         // apply the previous right reflection P{k-2,k}
                         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                        if (k > 1)
+                        if(k > 1)
                         {
                             // update the previous values of theta's
                             _theta_km2 = _theta_km1;
@@ -928,7 +928,7 @@ namespace algebra
                         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                         // Compute the new reflection P{k-1,k}, P_12, P_23, P_34...
                         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                        if (k > 0)
+                        if(k > 0)
                         {
                             // [Second right reflection]
                             algebra::Solvers::sym_ortho(_gamma_km1, _delta, _c_k_3, _s_k_3, _gamma_km1);
@@ -956,10 +956,10 @@ namespace algebra
                             }
 
                             _T _xnorm_tmp   = std::sqrt(algebra::norm(_xl2norm_k, _mu_km2, _mu_km1));                               // [Update ‖xk−2‖]
-                            if (std::abs(_gamma_k) > MINNORM && algebra::ls(_xnorm_tmp, MAXXNORM))
+                            if(std::abs(_gamma_k) > MINNORM && algebra::ls(_xnorm_tmp, MAXXNORM))
                             {
                                 _mu_k       = (_tau_k - _eta_k * _mu_km2 - _theta_k * _mu_km1) / _gamma_k;      // [Update µk]
-                                if (std::sqrt(algebra::norm(_xnorm_tmp, _mu_k)) > MAXXNORM)
+                                if(std::sqrt(algebra::norm(_xnorm_tmp, _mu_k)) > MAXXNORM)
                                 {
                                     _mu_k   = 0.0;
                                     _flag = MINRES_QLP_FLAGS::MAXXNORM;                                         // [X converged as an eigenvector of (A - sigma*I)]
@@ -983,7 +983,7 @@ namespace algebra
                         {
                             // MINRES!
                             // MINRES updates
-                            if (algebra::real(_Acond) < TRANSCOND && _flag != _flag0 && _QLP_iter == 0)
+                            if(algebra::real(_Acond) < TRANSCOND && _flag != _flag0 && _QLP_iter == 0)
                             {
                                 // update the previous values of w's
                                 _w_km2      = _w_km1;
@@ -1004,10 +1004,10 @@ namespace algebra
                             else
                             {
                                 _QLP_iter++;
-                                if (_QLP_iter == 1)
+                                if(_QLP_iter == 1)
                                 {
                                     // construct w_km3, w_km2, w_km1
-                                    if (k > 0)
+                                    if(k > 0)
                                     {
                                         if(k > 2)
                                         // w_km3 exists
@@ -1024,12 +1024,12 @@ namespace algebra
                                     }
                                 }
                                 _w_km2      = _w_km1;
-                                if (k == 0)
+                                if(k == 0)
                                 {
                                     _w_km1  = v * _s_k_3;
                                     _w_k    = -v * _c_k_3;
                                 }
-                                else if (k == 1)
+                                else if(k == 1)
                                 {
                                     _w_km1  = _w_k * _c_k_3 + v * _s_k_3;
                                     _w_k    = _w_k * _s_k_3 - v * _c_k_3;
@@ -1075,7 +1075,7 @@ namespace algebra
                             auto _abs_gamma = std::abs(_gamma_k);       // absolute value of gamma_k
                             _Anorm_km1      = _Anorm;                   // update the previous value of Anorm
                             _Anorm          = algebra::maximum(_Anorm, algebra::real(_gamma_km1), _abs_gamma, _pnorm_rho_k);
-                            if (k == 0)
+                            if(k == 0)
                             {
                                 _gamma_min      = _gamma_k;
                                 _gamma_min_km1  = _gamma_k;
@@ -1105,7 +1105,7 @@ namespace algebra
                         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                         {
                             _T _epsx        = _Anorm * _xnorm_k * this->eps_; // [Estimate of ‖(A−σI)xk−b‖]
-                            if (_flag == _flag0 || _flag == MINRES_QLP_FLAGS::SINGULAR)
+                            if(_flag == _flag0 || _flag == MINRES_QLP_FLAGS::SINGULAR)
                             {
                                 _T t1       = 1.0 + _relres;
                                 _T t2       = 1.0 + _relAres_km1;
@@ -1143,7 +1143,7 @@ namespace algebra
                                 }
                             }
 
-                            if (_flag == MINRES_QLP_FLAGS::SOLUTION_AR      ||
+                            if(_flag == MINRES_QLP_FLAGS::SOLUTION_AR      ||
                                 _flag == MINRES_QLP_FLAGS::SOLUTION_EPS_AR  ||
                                 _flag == MINRES_QLP_FLAGS::MAXXNORM         ||
                                 // Marty, we need to go back!
@@ -1158,7 +1158,7 @@ namespace algebra
                             }
                             else
                             {
-                                if (this->rnormvec_)
+                                if(this->rnormvec_)
                                 {
                                     this->resvec_.push_back(_rnorm);
                                     this->Aresvec_.push_back(_Anorm_km1);
@@ -1192,7 +1192,7 @@ namespace algebra
 
                     this->converged_ = _flag != MINRES_QLP_FLAGS::MAXITER && _flag != MINRES_QLP_FLAGS::MAXXNORM && _flag != MINRES_QLP_FLAGS::SINGULAR;
 
-                    if (this->rnormvec_)
+                    if(this->rnormvec_)
                     {
                         this->resvec_.push_back(_rnorm);
                         this->Aresvec_.push_back(_Anorm);

@@ -54,7 +54,7 @@ namespace Slurm
 
     std::string checkpoint_signal_spec(int lead_seconds)
     {
-        if (lead_seconds <= 0)
+        if(lead_seconds <= 0)
         {
             throw std::invalid_argument("checkpoint signal lead time must be positive");
         }
@@ -68,7 +68,7 @@ namespace Slurm
 
     int get_remaining_time()
     {
-        if (!is_slurm())
+        if(!is_slurm())
         {
             return -1;
         }
@@ -78,12 +78,12 @@ namespace Slurm
         std::array<char, 128> buffer;
 
         FILE* pipe              = popen(command.c_str(), "r");
-        if (!pipe)
+        if(!pipe)
         {
             return -1;
         }
 
-        while (fgets(buffer.data(), buffer.size(), pipe) != nullptr)
+        while(fgets(buffer.data(), buffer.size(), pipe) != nullptr)
         {
             output += buffer.data();
         }
@@ -94,22 +94,22 @@ namespace Slurm
         auto time_limit_pos             = output.find(time_limit_key);
         auto run_time_pos               = output.find(run_time_key);
 
-        if (time_limit_pos != std::string::npos && run_time_pos != std::string::npos)
+        if(time_limit_pos != std::string::npos && run_time_pos != std::string::npos)
         {
             auto parse_time = [](const std::string& time_str) -> uint64_t {
                 uint64_t days = 0;
                 uint64_t hours = 0;
                 uint64_t minutes = 0;
                 uint64_t seconds = 0;
-                if (sscanf(time_str.c_str(), "%lld-%lld:%lld:%lld", &days, &hours, &minutes, &seconds) == 4)
+                if(sscanf(time_str.c_str(), "%lld-%lld:%lld:%lld", &days, &hours, &minutes, &seconds) == 4)
                 {
                     return days * 86400 + hours * 3600 + minutes * 60 + seconds;
                 }
-                else if (sscanf(time_str.c_str(), "%lld-%lld:%lld", &days, &hours, &minutes) == 3)
+                else if(sscanf(time_str.c_str(), "%lld-%lld:%lld", &days, &hours, &minutes) == 3)
                 {
                     return days * 86400 + hours * 3600 + minutes * 60;
                 }
-                else if (sscanf(time_str.c_str(), "%lld:%lld:%lld", &hours, &minutes, &seconds) == 3)
+                else if(sscanf(time_str.c_str(), "%lld:%lld:%lld", &hours, &minutes, &seconds) == 3)
                 {
                     return hours * 3600 + minutes * 60 + seconds;
                 }
@@ -120,7 +120,7 @@ namespace Slurm
             auto extract_val = [](const std::string& out_str, std::size_t start_pos, const std::string& key) -> std::string {
                 auto val_start = start_pos + key.size();
                 auto val_end = out_str.find_first_of(" \n\r", val_start);
-                if (val_end == std::string::npos)
+                if(val_end == std::string::npos)
                 {
                     return out_str.substr(val_start);
                 }
@@ -133,7 +133,7 @@ namespace Slurm
             uint64_t total_time_limit_seconds   = parse_time(time_limit_str);
             uint64_t total_run_seconds          = parse_time(run_time_str);
 
-            if (total_time_limit_seconds > 0 && total_run_seconds >= 0)
+            if(total_time_limit_seconds > 0 && total_run_seconds >= 0)
             {
                 int remaining_time_seconds  = total_time_limit_seconds - total_run_seconds;
                 return remaining_time_seconds > 0 ? remaining_time_seconds : 0;
@@ -144,13 +144,13 @@ namespace Slurm
 
     bool is_overtime(int limit_seconds)
     {
-        if (!is_slurm())
+        if(!is_slurm())
         {
             return false;
         }
 
         int remaining_time = get_remaining_time();
-        if (remaining_time == -1)
+        if(remaining_time == -1)
         {
             return false;
         }
@@ -160,12 +160,12 @@ namespace Slurm
 
     bool is_overtime(int limit_seconds, double start_time_seconds, double job_time_seconds, bool verbose)
     {
-        if (!is_slurm() && (start_time_seconds < 0 || job_time_seconds < 0))
+        if(!is_slurm() && (start_time_seconds < 0 || job_time_seconds < 0))
         {
             return false;
         }
 
-        if (start_time_seconds >= 0 && job_time_seconds >= 0)
+        if(start_time_seconds >= 0 && job_time_seconds >= 0)
         {
             // Local stopwatch path
             auto now = std::chrono::steady_clock::now();
@@ -173,11 +173,11 @@ namespace Slurm
             double current_time_seconds = std::chrono::duration<double>(duration).count();
             double elapsed = current_time_seconds - start_time_seconds;
             double remaining = job_time_seconds - elapsed;
-            if (verbose)
+            if(verbose)
             {
                 LOGINFO("Elapsed=" + std::to_string(elapsed) + "s, remaining=" + std::to_string(remaining) + "s, limit=" + std::to_string(limit_seconds) + "s", LOG_TYPES::INFO, 3);
             }
-            if (remaining < limit_seconds)
+            if(remaining < limit_seconds)
             {
                 LOGINFO("Remaining time " + std::to_string(remaining) + "s is below limit " + std::to_string(limit_seconds) + "s", LOG_TYPES::INFO, 3);
                 return true;
@@ -187,16 +187,16 @@ namespace Slurm
 
         // SLURM path
         int remaining = get_remaining_time();
-        if (remaining == -1)
+        if(remaining == -1)
         {
             return false;
         }
 
-        if (verbose)
+        if(verbose)
         {
             LOGINFO("Remaining time in SLURM job: " + std::to_string(remaining) + "s", LOG_TYPES::INFO, 3);
         }
-        if (remaining < limit_seconds)
+        if(remaining < limit_seconds)
         {
             LOGINFO("Remaining time " + std::to_string(remaining) + "s is below limit " + std::to_string(limit_seconds) + "s", LOG_TYPES::INFO, 3);
             return true;
@@ -209,7 +209,7 @@ namespace Slurm
         static double last_slurm_check = -1e30;
         static int cached_remaining = -1;
 
-        if (!is_slurm())
+        if(!is_slurm())
         {
             return false;
         }
@@ -218,13 +218,13 @@ namespace Slurm
         auto duration = now.time_since_epoch();
         double current_time_seconds = std::chrono::duration<double>(duration).count();
 
-        if (cached_remaining == -1 || (current_time_seconds - last_slurm_check) >= poll_interval_seconds)
+        if(cached_remaining == -1 || (current_time_seconds - last_slurm_check) >= poll_interval_seconds)
         {
             cached_remaining = get_remaining_time();
             last_slurm_check = current_time_seconds;
         }
 
-        if (cached_remaining == -1)
+        if(cached_remaining == -1)
         {
             return false;
         }

@@ -26,7 +26,7 @@ Honeycomb::Honeycomb(int Lx, int Ly, int Lz, int dim, int _BC)
     this->type  = SSTR(getSTR_LatticeTypes(this->type_));
 
     // fix sites depending on _BC
-    switch (this->dim)
+    switch(this->dim)
     {
     case 1:
         this->Ly            = 1;
@@ -81,7 +81,7 @@ Honeycomb::Honeycomb(int Lx, int Ly, int Lz, int dim, int _BC)
 */
 int Honeycomb::get_nn(int _site, direction d) const
 {
-    switch (d)
+    switch(d)
     {
     case direction::X:
         return this->nn[_site][0];
@@ -120,13 +120,13 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
         }
     };
 
-    switch (this->dim)
+    switch(this->dim)
     {
     case 1:
         {
             this->nn = v_2d<int>(this->Ns, v_1d<int>(2, 0));
             this->nnF = v_2d<int>(this->Ns, v_1d<int>(1, 0));
-            for (int i = 0; i < this->Ns; i++)
+            for(int i = 0; i < this->Ns; i++)
             {
                 this->nn[i][0] = _bcfun(i + 1, this->Lx, pbcx);
                 this->nn[i][1] = _bcfun(i - 1, this->Lx, pbcx);
@@ -140,7 +140,7 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
             // z, y, x
             this->nn = v_2d<int>(this->Ns, v_1d<int>(3, 0));
             this->nnF = v_2d<int>(this->Ns, v_1d<int>(3, 0));
-            for (int i = 0; i < this->Ns; ++i)
+            for(int i = 0; i < this->Ns; ++i)
             {
 
 
@@ -193,7 +193,7 @@ void Honeycomb::calculate_nn(bool pbcx, bool pbcy, bool pbcz)
         // in addition we have the z direction
         this->nn = v_2d<int>(this->Ns, v_1d<int>(5, 0));
 
-        for (int i = 0; i < this->Ns; ++i)
+        for(int i = 0; i < this->Ns; ++i)
         {
             // get the site on the SQUARE LATTICE that encapsulates the honeycomb lattice (two nodes in one elementary cell)
             int n   = i / 2;    // n is the site on the square lattice
@@ -246,7 +246,7 @@ void Honeycomb::calculate_coordinates()
     const int LxLy = Lx * Ly;
     this->coord = v_2d<int>(this->Ns, v_1d<int>(3, 0));
     // we must categorize elements by pairs
-    for (uint i = 0; i < Ns; i++)
+    for(uint i = 0; i < Ns; i++)
     {
         this->coord[i][0] = (int(1.0 * i / 2.0)) % Lx;                      // x axis coordinate
         this->coord[i][1] = (int(1.0 * i / (2.0 * Lx))) % Ly;               // y axis coordinate
@@ -281,13 +281,13 @@ void Honeycomb::calculate_kVec()
     const arma::vec b2 = { -1. / sqrt(3), 1. / 3., 0 };
     const arma::vec b3 = { 0, 0, 1 };
 
-    for (int qx = 0; qx < Lx; qx++)
+    for(int qx = 0; qx < Lx; qx++)
     {
         double kx = -PI + two_pi_over_Lx * qx;
-        for (int qy = 0; qy < Ly; qy++)
+        for(int qy = 0; qy < Ly; qy++)
         {
             double ky = -PI + two_pi_over_Ly * qy;
-            for (int qz = 0; qz < Lz; qz++)
+            for(int qz = 0; qz < Lz; qz++)
             {
                 double kz = -PI + two_pi_over_Lz * qz;
                 uint iter = qz * (Lx * Ly) + qy * Lx + qx;
@@ -300,11 +300,11 @@ void Honeycomb::calculate_kVec()
 
 void Honeycomb::calculate_rVec()
 {
-    for (int x = 0; x < this->Lx; x++)
+    for(int x = 0; x < this->Lx; x++)
     {
-        for (int y = 0; y < this->Ly; y++)
+        for(int y = 0; y < this->Ly; y++)
         {
-            for (int z = 0; z < this->Lz; z++)
+            for(int z = 0; z < this->Lz; z++)
             {
                 const auto _iter = z * (this->Lx * this->Ly) + y * this->Lx + x;
                 this->rVec.row(_iter) = this->getRealVec(x, y, z).st();
@@ -355,11 +355,11 @@ v_2d<uint> Honeycomb::get_plaquettes(bool open_bc) const
         return _plaquettes;
     }
 
-    for (int _z = 0; _z < this->Lz; ++_z)
+    for(int _z = 0; _z < this->Lz; ++_z)
     {
-        for (int _y = 0; _y < this->Ly; ++_y)
+        for(int _y = 0; _y < this->Ly; ++_y)
         {
-            for (int _x = 0; _x < this->Lx; ++_x)
+            for(int _x = 0; _x < this->Lx; ++_x)
             {
                 const auto _ring = this->get_flux_sites(_x, _y, _z);
                 if(_ring.empty())
@@ -367,15 +367,15 @@ v_2d<uint> Honeycomb::get_plaquettes(bool open_bc) const
                     continue;
                 }
 
-                if (open_bc)
+                if(open_bc)
                 {
                     // a hexagon that does not wrap spans at most one cell along each axis
                     bool _wraps = false;
-                    for (int _ax = 0; _ax < 2; ++_ax)
+                    for(int _ax = 0; _ax < 2; ++_ax)
                     {
                         int _lo = std::numeric_limits<int>::max();
                         int _hi = std::numeric_limits<int>::min();
-                        for (const uint _site : _ring)
+                        for(const uint _site : _ring)
                         {
                             const int _c = this->cell_coordinates(_site)[_ax];
                             _lo = std::min(_lo, _c);

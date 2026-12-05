@@ -39,7 +39,7 @@
     {
         return std::filesystem::canonical(file).string();
     }
-    catch (...)
+    catch(...)
     {
         return file;
     }

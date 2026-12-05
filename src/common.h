@@ -98,7 +98,7 @@ inline const auto global_seed   = std::random_device{}();                       
 #ifdef DEBUG
     #define stoutd(str) do { stout << str << EL; } while(0)
 #else
-    #define stoutd(str) do { } while (0)
+    #define stoutd(str) do { } while(0)
 #endif
 
 
@@ -120,9 +120,9 @@ inline const auto global_seed   = std::random_device{}();                       
 */
 template <typename T>
 inline std::ostream& operator<< (std::ostream& out, const v_1d<T>& v) {
-    if (!v.empty())
+    if(!v.empty())
     {
-        for (std::size_t i = 0; i < v.size(); i++)
+        for(std::size_t i = 0; i < v.size(); i++)
         {
             out << STRP(v[i], 10) << ",";
         }
@@ -140,9 +140,9 @@ inline std::ostream& operator<< (std::ostream& out, const v_1d<T>& v) {
 */
 template <typename T>
 inline std::ostream& operator<< (std::ostream& out, const v_2d<T>& v) {
-    if (!v.empty())
+    if(!v.empty())
     {
-        for (const auto& it : v)
+        for(const auto& it : v)
         {
             out << "\t" << it << EL;
         }
@@ -249,7 +249,7 @@ public:
         , percentageSteps((int)std::ceil(percentage * discreteSteps / 100.0))
     {
         // check if we can even make the progress bar
-        if (percentage * discreteSteps < 100 || percentageSteps == 0)
+        if(percentage * discreteSteps < 100 || percentageSteps == 0)
         {
             this->percentage        =   100.0 / discreteSteps;
             this->percentageSteps   =   (int)std::ceil(this->percentage * discreteSteps / 100.0);

@@ -270,9 +270,9 @@
         */
         void loh() override
         {
-            for (auto i = 0; i < this->R.n_rows; i++)
+            for(auto i = 0; i < this->R.n_rows; i++)
             {
-                if (abs(this->R(i, i)) > 1.0)
+                if(abs(this->R(i, i)) > 1.0)
                 {
                     this->Db(i) = this->R(i, i);    // max (R(i,i), 1)
                     this->Ds(i) = 1.0;              // min (R(i,i), 1)
@@ -291,9 +291,9 @@
         */
         void loh_inv() override
         {
-            for (auto i = 0; i < R.n_rows; i++)
+            for(auto i = 0; i < R.n_rows; i++)
             {
-                if (abs(this->D(i)) > 1.0)
+                if(abs(this->D(i)) > 1.0)
                 {
                     this->Db(i) = this->Di(i);      // max (R(i,i), 1) - but save the inverse
                     this->Ds(i) = 1.0;              // min (R(i,i), 1)
@@ -314,7 +314,7 @@
         */
         void loh_inplace() override
         {
-            for (int i = 0; i < R.n_rows; i++)
+            for(int i = 0; i < R.n_rows; i++)
             {
                 if(abs(R(i, i)) > 1)
                 {

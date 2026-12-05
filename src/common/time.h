@@ -227,7 +227,7 @@ public:
     ~ScopedTimer()
     {
         const long double _elapsed = t_s(this->_start);
-        if (this->_sink)
+        if(this->_sink)
         {
             *this->_sink = _elapsed;
         }
@@ -253,7 +253,7 @@ private:
 template <typename Func, typename... Args>
 inline auto timeCall(Func&& func, Args&&... args) {
     auto start = clk::now();
-    if constexpr (std::is_void_v<std::invoke_result_t<Func, Args...>>)
+    if constexpr(std::is_void_v<std::invoke_result_t<Func, Args...>>)
     {
         std::invoke(std::forward<Func>(func), std::forward<Args>(args)...);
         auto end = clk::now();

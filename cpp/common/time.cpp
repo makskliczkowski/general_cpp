@@ -60,7 +60,7 @@ template<typename _T1>
     requires std::is_arithmetic_v<_T1>
 clk::time_point Timer::point(_T1 _idx)
 {
-    if (_idx >= this->_timestamps.size())
+    if(_idx >= this->_timestamps.size())
     {
         throw std::runtime_error("Not enough timestamps in the vector.");
     }
@@ -131,9 +131,9 @@ template<typename _T1, typename _R>
     requires std::is_arithmetic_v<_T1>
 _R Timer::elapsed(_T1 _point, _T1 _start, TimePrecision _prec)
 {
-    if constexpr (std::is_same_v<_R, std::string>)
+    if constexpr(std::is_same_v<_R, std::string>)
     {
-        switch (_prec)
+        switch(_prec)
         {
         case TimePrecision::MICROSECONDS:
             return TMUS(this->_timestamps[_point], this->_timestamps[_start]);
@@ -149,9 +149,9 @@ _R Timer::elapsed(_T1 _point, _T1 _start, TimePrecision _prec)
             break;
         }
     }
-    else if constexpr (std::is_arithmetic<_R>::value)
+    else if constexpr(std::is_arithmetic<_R>::value)
     {
-        switch (_prec)
+        switch(_prec)
         {
         case TimePrecision::MICROSECONDS:
             return std::chrono::duration_cast<std::chrono::microseconds>(this->_timestamps[_point] - this->_timestamps[_start]).count();
@@ -201,9 +201,9 @@ template<typename _T1, typename _R>
     requires std::is_arithmetic_v<_T1>
 _R Timer::elapsed(_T1 _point, TimePrecision _prec)
 {
-    if constexpr (std::is_same_v<_R, std::string>)
+    if constexpr(std::is_same_v<_R, std::string>)
     {
-        switch (_prec)
+        switch(_prec)
         {
         case TimePrecision::MICROSECONDS:
             return TMUS(NOW, this->_timestamps[_point]);
@@ -219,9 +219,9 @@ _R Timer::elapsed(_T1 _point, TimePrecision _prec)
             break;
         }
     }
-    else if constexpr (std::is_arithmetic<_R>::value)
+    else if constexpr(std::is_arithmetic<_R>::value)
     {
-        switch (_prec)
+        switch(_prec)
         {
         case TimePrecision::MICROSECONDS:
             return std::chrono::duration_cast<std::chrono::microseconds>(NOW - this->_timestamps[_point]).count();
@@ -266,9 +266,9 @@ template long Timer::elapsed(long long _point, TimePrecision _prec);
 template<typename _R>
 _R Timer::elapsed(const std::string& _point, const std::string& _since, TimePrecision _prec)
 {
-    if constexpr (std::is_same_v<_R, std::string>)
+    if constexpr(std::is_same_v<_R, std::string>)
     {
-        switch (_prec)
+        switch(_prec)
         {
         case TimePrecision::MICROSECONDS:
             return StrParser::colorize(TMUS(this->_timestamps[this->_timestampNames[_since]], this->_timestamps[this->_timestampNames[_point]]), "red");
@@ -284,9 +284,9 @@ _R Timer::elapsed(const std::string& _point, const std::string& _since, TimePrec
             break;
         }
     }
-    else if constexpr (std::is_arithmetic<_R>::value)
+    else if constexpr(std::is_arithmetic<_R>::value)
     {
-        switch (_prec)
+        switch(_prec)
         {
         case TimePrecision::MICROSECONDS:
             return std::chrono::duration_cast<std::chrono::microseconds>(this->_timestamps[this->_timestampNames[_point]] - this->_timestamps[this->_timestampNames[_since]]).count();
@@ -316,9 +316,9 @@ template long Timer::elapsed(const std::string& _point, const std::string& _sinc
 template<typename _R>
 _R Timer::elapsed(const std::string& _point, TimePrecision _prec)
 {
-    if constexpr (std::is_same_v<_R, std::string>)
+    if constexpr(std::is_same_v<_R, std::string>)
     {
-        switch (_prec)
+        switch(_prec)
         {
         case TimePrecision::MICROSECONDS:
             return StrParser::colorize(TMUS(NOW, this->_timestamps[this->_timestampNames[_point]]), "red");
@@ -334,9 +334,9 @@ _R Timer::elapsed(const std::string& _point, TimePrecision _prec)
             break;
         }
     }
-    else if constexpr (std::is_arithmetic<_R>::value)
+    else if constexpr(std::is_arithmetic<_R>::value)
     {
-        switch (_prec)
+        switch(_prec)
         {
         case TimePrecision::MICROSECONDS:
             return std::chrono::duration_cast<std::chrono::microseconds>(NOW - this->_timestamps[this->_timestampNames[_point]]).count();

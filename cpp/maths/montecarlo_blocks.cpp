@@ -34,12 +34,12 @@ namespace MonteCarlo
     template <typename _T, typename COLTYPE>
     void mean(const COLTYPE& _data, _T* _mean, _T* _std)
     {
-        if (!_mean)
+        if(!_mean)
         {
             throw std::invalid_argument("Invalid mean pointer for mean calculation.");
         }
         *_mean = algebra::cast<_T>(arma::mean(_data));
-        if (_std)
+        if(_std)
         {
             *_std = algebra::cast<_T>(arma::stddev(_data, 0)); // Use sample standard deviation
         }
@@ -58,13 +58,13 @@ namespace MonteCarlo
     template <typename _T>
     void mean(const std::vector<_T>& _data, _T* _mean, _T* _std)
     {
-        if (!_mean)
+        if(!_mean)
         {
             throw std::invalid_argument("Invalid mean pointer for mean calculation.");
         }
 
         *_mean = algebra::cast<_T>(std::accumulate(_data.begin(), _data.end(), _T(0.0)) / (double)_data.size());
-        if (_std)
+        if(_std)
         {
             _T _m = *_mean;
             *_std = algebra::cast<_T>(std::sqrt(std::accumulate(_data.begin(), _data.end(), _T(0.0), [_m](auto _sum, auto _val) { return _sum + (_val - _m) * (_val - _m); }) / double(_data.size() - 1)));
@@ -91,13 +91,13 @@ namespace MonteCarlo
     template <typename _T, typename COLTYPE>
     void blockmean(const COLTYPE& _data, size_t _blockSize, _T* _mean, _T* _std)
     {
-        if (!_mean)
+        if(!_mean)
         {
             throw std::invalid_argument("Invalid mean pointer for block mean calculation.");
         }
 
         // Check for valid block size
-        if (_blockSize == 0 || _data.n_elem < _blockSize)
+        if(_blockSize == 0 || _data.n_elem < _blockSize)
         {
             return MonteCarlo::mean(_data, _mean, _std);
         }
@@ -113,7 +113,7 @@ namespace MonteCarlo
         *_mean = algebra::cast<_T>(arma::mean(blockMeans));
 
         // Calculate the standard deviation of block means, if requested
-        if (_std)
+        if(_std)
         {
             *_std = algebra::cast<_T>(arma::stddev(blockMeans, 0)); // Use sample standard deviation
         }
@@ -132,12 +132,12 @@ namespace MonteCarlo
     template <typename _T>
     void blockmean(const std::vector<_T>& _data, size_t _blockSize, _T* _mean, _T* _std)
     {
-        if (_blockSize == 0 || _data.size() < _blockSize)
+        if(_blockSize == 0 || _data.size() < _blockSize)
         {
             return MonteCarlo::mean(_data, _mean, _std);
         }
 
-        if (!_mean)
+        if(!_mean)
         {
             throw std::invalid_argument("Invalid mean pointer for block mean calculation.");
         }
@@ -146,7 +146,7 @@ namespace MonteCarlo
         size_t _nBlocks             = (double)_data.size() * invBlockSize;
 
         // Check for valid block size
-        if (_nBlocks == 0)
+        if(_nBlocks == 0)
         {
             *_mean = 0.0;
             return;
@@ -156,7 +156,7 @@ namespace MonteCarlo
         _T sumBlockMeans        = 0.0;
         _T sumSquareBlockMeans  = 0.0;
         // Reshape data into blocks and calculate block means
-        for (size_t i = 0; i < _nBlocks; ++i)
+        for(size_t i = 0; i < _nBlocks; ++i)
         {
             const auto blockBegin   = _data.begin() + i * _blockSize;
             const auto blockEnd     = blockBegin + _blockSize;
@@ -167,7 +167,7 @@ namespace MonteCarlo
 
         *_mean = sumBlockMeans / (double)_nBlocks;          // Calculate the overall mean
         // Calculate the sample standard deviation of block means (as the arma overload), if requested
-        if (_std)
+        if(_std)
         {
             _T _var = _nBlocks > 1 ? (sumSquareBlockMeans - (double)_nBlocks * (*_mean) * (*_mean)) / (double)(_nBlocks - 1) : _T(0.0);
             *_std   = std::sqrt(_var);

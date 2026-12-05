@@ -27,7 +27,7 @@ template <typename _T = int>
 _T modEUC(_T a, _T b) requires std::is_integral_v<_T>
 {
     _T m = a % b;
-    if (m < 0)
+    if(m < 0)
     {
         m = (b < 0) ? m - b : m + b;
     }
@@ -63,18 +63,18 @@ namespace Threading
     */
     ThreadPool::ThreadPool(size_t numThreads)
     {
-        for (size_t i = 0; i < numThreads; ++i)
+        for(size_t i = 0; i < numThreads; ++i)
         {
             workers_.emplace_back([this]()
             {
-                while (true)
+                while(true)
                 {
                     ThreadPool::Task task;
                     {
                         std::unique_lock lock(queueMutex_);
                         this->cv_.wait(lock, [this]() { return stop_ || !taskQueue_.empty(); });
 
-                        if (stop_ && taskQueue_.empty())
+                        if(stop_ && taskQueue_.empty())
                         {
                             return;
                         }
@@ -139,9 +139,9 @@ namespace Threading
             this->stop_ = true;
         }
         this->cv_.notify_all();
-        for (auto& worker : workers_)
+        for(auto& worker : workers_)
         {
-            if (worker.joinable())
+            if(worker.joinable())
             {
                 worker.join();
             }

@@ -52,7 +52,7 @@ public:
     template <typename T>
     [[nodiscard]] T require(std::string_view option) const {
         const auto raw = value(option);
-        if (!raw)
+        if(!raw)
         {
             throw ParseError("missing required option: " + canonical_name(option));
         }
@@ -70,7 +70,7 @@ public:
         std::vector<T> result;
         const auto raw_values = values(option);
         result.reserve(raw_values.size());
-        for (const auto raw : raw_values)
+        for(const auto raw : raw_values)
         {
             result.push_back(parse<T>(raw, option));
         }
@@ -93,39 +93,39 @@ private:
 
     template <typename T>
     [[nodiscard]] static T parse(std::string_view text, std::string_view option) {
-        if constexpr (std::is_same_v<T, std::string>)
+        if constexpr(std::is_same_v<T, std::string>)
         {
             return std::string(text);
         }
-        else if constexpr (std::is_same_v<T, bool>)
+        else if constexpr(std::is_same_v<T, bool>)
         {
-            if (text == "1" || text == "true" || text == "yes" || text == "on")
+            if(text == "1" || text == "true" || text == "yes" || text == "on")
             {
                 return true;
             }
-            if (text == "0" || text == "false" || text == "no" || text == "off")
+            if(text == "0" || text == "false" || text == "no" || text == "off")
             {
                 return false;
             }
         }
-        else if constexpr (std::is_integral_v<T>)
+        else if constexpr(std::is_integral_v<T>)
         {
             T result{};
             const auto* begin = text.data();
             const auto* end = begin + text.size();
             const auto [position, error] = std::from_chars(begin, end, result);
-            if (error == std::errc{} && position == end)
+            if(error == std::errc{} && position == end)
             {
                 return result;
             }
         }
-        else if constexpr (std::is_floating_point_v<T>)
+        else if constexpr(std::is_floating_point_v<T>)
         {
             std::istringstream input{std::string(text)};
             input.imbue(std::locale::classic());
             T result{};
             input >> result;
-            if (input && input.peek() == std::char_traits<char>::eof())
+            if(input && input.peek() == std::char_traits<char>::eof())
             {
                 return result;
             }

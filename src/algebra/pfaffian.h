@@ -96,7 +96,7 @@
 
         // Precompute dot products of the inverse matrix with the updated row
         Vector _dots(n, 0.0);
-        if constexpr (std::is_same_v<decltype(_Ainv), arma::Mat<typename decltype(_Ainv)::elem_type>>   &&
+        if constexpr(std::is_same_v<decltype(_Ainv), arma::Mat<typename decltype(_Ainv)::elem_type>>   &&
             (std::is_same_v<Vector, arma::Col<typename decltype(_Ainv)::elem_type>>                     ||
             std::is_same_v<Vector, arma::Row<typename decltype(_Ainv)::elem_type>>                      ||
             std::is_same_v<Vector, arma::subview_col<typename decltype(_Ainv)::elem_type>>              ||
@@ -109,9 +109,9 @@
         {
             // Precompute dot products of the inverse matrix with the updated row
             Vector _dots(n, 0.0);
-            for (size_t i = 0; i < n; ++i)
+            for(size_t i = 0; i < n; ++i)
             {
-                for (size_t j = 0; j < n; ++j)
+                for(size_t j = 0; j < n; ++j)
                 {
                     _dots[i] += _Ainv(i, j) * _updRow[j];
                 }

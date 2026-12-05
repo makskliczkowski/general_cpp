@@ -92,13 +92,13 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
                         }
                         this->init(_F, _x0);
-                        if (this->reg_ > 0)
+                        if(this->reg_ > 0)
                         {
                             this->x_ = arma::pinv(this->Amat_ + this->reg_ * arma::eye<arma::Mat<_T>>(this->N_, this->N_), this->eps_) * _F;
                         }
@@ -107,7 +107,7 @@ namespace algebra
                             this->x_ = arma::pinv(this->Amat_, this->eps_) * _F;
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -121,12 +121,12 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
                         }
-                        if (this->reg_ > 0)
+                        if(this->reg_ > 0)
                         {
                             this->x_ = arma::pinv(_A + this->reg_ * arma::eye<arma::Mat<_T>>(this->N_, this->N_), this->eps_) * _F;
                         }
@@ -135,7 +135,7 @@ namespace algebra
                             this->x_ = arma::pinv(_A, this->reg_) * _F;
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -149,12 +149,12 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
                         }
-                        if (this->reg_ > 0)
+                        if(this->reg_ > 0)
                         {
                             this->x_ = arma::pinv(arma::Mat<_T>(_A) + this->reg_ * arma::eye<arma::Mat<_T>>(this->N_, this->N_), this->eps_) * _F;
                         }
@@ -163,7 +163,7 @@ namespace algebra
                             this->x_ = arma::pinv(arma::Mat<_T>(_A), this->eps_) * _F;
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -177,13 +177,13 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
                         }
 
-                        if (this->reg_ > 0)
+                        if(this->reg_ > 0)
                         {
                             this->x_ = arma::pinv(_Sp * _S / _Sp.n_cols + this->reg_ * arma::eye<arma::Mat<_T>>(this->N_, this->N_), this->eps_) * _F;
                         }
@@ -192,7 +192,7 @@ namespace algebra
                             this->x_ = arma::pinv(_Sp * _S / _Sp.n_cols, this->eps_) * _F;
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;
@@ -206,12 +206,12 @@ namespace algebra
                 {
                     try
                     {
-                        if (_precond != nullptr)
+                        if(_precond != nullptr)
                         {
                             this->precond_          = _precond;
                             this->isPreconditioned_ = true;
                         }
-                        if (this->reg_ > 0)
+                        if(this->reg_ > 0)
                         {
                             this->x_ = arma::pinv(arma::Mat<_T>(_Sp * _S) / _Sp.n_cols + this->reg_ * arma::eye<arma::Mat<_T>>(this->N_, this->N_), this->eps_) * _F;
                         }
@@ -220,7 +220,7 @@ namespace algebra
                             this->x_ = arma::pinv(arma::Mat<_T>(_Sp * _S) / _Sp.n_cols, this->eps_) * _F;
                         }
                     }
-                    catch (std::exception& e)
+                    catch(std::exception& e)
                     {
                         LOGINFO("solver: " + std::string(e.what()), LOG_TYPES::ERROR, 2);
                         this->converged_ = false;

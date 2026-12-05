@@ -29,12 +29,12 @@ namespace lattices::regions
             std::vector<int> level(lat.get_Ns(), -1);
             level[site] = 0;
             std::vector<uint> frontier = { site };
-            for (uint depth = 1; depth <= max_depth && !frontier.empty(); ++depth)
+            for(uint depth = 1; depth <= max_depth && !frontier.empty(); ++depth)
             {
                 std::vector<uint> next;
-                for (const uint s : frontier)
+                for(const uint s : frontier)
                 {
-                    for (uint slot = 0; slot < lat.get_nn(int(s)); ++slot)
+                    for(uint slot = 0; slot < lat.get_nn(int(s)); ++slot)
                     {
                         const int nei = lat.get_nn(int(s), int(slot));
                         if(lat.wrong_nei(nei) || level[nei] >= 0)
@@ -93,7 +93,7 @@ namespace lattices::regions
         }
 
         std::vector<uint> inside;
-        for (uint s = 0; s < lat.get_Ns(); ++s)
+        for(uint s = 0; s < lat.get_Ns(); ++s)
         {
             arma::vec d = lat.site_position(s) - center;
             if(pbc)

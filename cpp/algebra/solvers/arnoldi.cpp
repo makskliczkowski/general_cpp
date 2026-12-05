@@ -53,7 +53,7 @@ namespace algebra
 
             // initialize the basis
             this->V_ = arma::zeros<arma::Mat<_T>>(this->N_, this->max_iter_ + 1);
-            if (this->precond_ != nullptr)
+            if(this->precond_ != nullptr)
             {
                 this->isPreconditioned_ = true;
                 this->P_ = arma::zeros<arma::Mat<_T>>(this->N_, this->max_iter_ + 1);
@@ -64,7 +64,7 @@ namespace algebra
 
             // generate the first basis vector
             this->v_ = _F;
-            if (this->precond_ != nullptr)
+            if(this->precond_ != nullptr)
             {
                 this->p_        = this->v_;
                 this->v_        = this->precond_->apply(this->v_, this->reg_);
@@ -105,7 +105,7 @@ namespace algebra
         template <typename _T, bool _symmetric, bool _reorthogonalize>
         void Arnoldi<_T, _symmetric, _reorthogonalize>::solve(const arma::Col<_T>& _F, arma::Col<_T>* _x0, Precond<_T, _symmetric>* _precond)
         {
-            if (_precond != nullptr)
+            if(_precond != nullptr)
             {
                 this->precond_          = _precond;
                 this->isPreconditioned_ = true;
@@ -131,7 +131,7 @@ namespace algebra
                 return;
             }
 
-            if (this->invariant_)
+            if(this->invariant_)
             {
                 LOGINFO("Arnoldi: The input vector is zero. It is invariant to A...", LOG_TYPES::ERROR, 2);
                 return;
@@ -144,12 +144,12 @@ namespace algebra
             this->Av_ = this->matVecFun_(this->V_.col(k), this->reg_);
 
             // check if is symmetric -> Lanczos
-            if constexpr (_symmetric)
+            if constexpr(_symmetric)
             {
-                if (k > 0)
+                if(k > 0)
                 {
                     this->H_(k - 1, k) = this->H_(k, k - 1);                    // copy the last element
-                    if (this->precond_ != nullptr)
+                    if(this->precond_ != nullptr)
                     {
                         this->Av_ -= this->H_(k, k - 1) * this->P_.col(k - 1);  // subtract the last element of the last column
                     }
@@ -163,14 +163,14 @@ namespace algebra
             // modified Gram-Schmidt to the previous vectors - reorthogonalization to the previous vectors
             size_t _start = 0;
             // or perform the Arnoldi iteration
-            if (reorthogonalize_ || !_symmetric)
+            if(reorthogonalize_ || !_symmetric)
             {
-                for (size_t i = _start; i < k; ++i)
+                for(size_t i = _start; i < k; ++i)
                 {
                     _T _alpha = arma::cdot(this->V_.col(i), this->Av_);
-                    if (std::abs(_alpha) > 1e-14)
+                    if(std::abs(_alpha) > 1e-14)
                     {
-                        if (this->isPreconditioned_)
+                        if(this->isPreconditioned_)
                         {
                             this->Av_ -= _alpha * this->P_.col(i);
                         }
@@ -187,7 +187,7 @@ namespace algebra
             }
 
             // check the final preconditioned vector
-            if (this->precond_ != nullptr)
+            if(this->precond_ != nullptr)
             {
                 this->MAv_          = this->precond_->apply(this->Av_, this->reg_);
                 this->vnorm_        = arma::norm(this->MAv_);
@@ -198,7 +198,7 @@ namespace algebra
             }
             this->H_(k + 1, k)  = this->vnorm_;
 
-            if (std::abs(this->vnorm_) < 1e-14)
+            if(std::abs(this->vnorm_) < 1e-14)
             {
                 LOGINFO("Arnoldi: The vector is linearly dependent.", LOG_TYPES::ERROR, 2);
                 this->invariant_ = true;
@@ -206,7 +206,7 @@ namespace algebra
             }
             else
             {
-                if (this->precond_ != nullptr)
+                if(this->precond_ != nullptr)
                 {
                     this->P_.col(k + 1) = this->Av_ / this->vnorm_;
                     this->V_.col(k + 1) = this->MAv_ / this->vnorm_;

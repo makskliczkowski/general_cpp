@@ -65,7 +65,7 @@ namespace
         {
             f();
         }
-        catch (const std::exception&)
+        catch(const std::exception&)
         {
             return true;
         }
@@ -75,7 +75,7 @@ namespace
     // true if consecutive ring sites are nearest neighbors, including the closing pair
     bool is_ring(const Lattice& lat, const std::vector<uint>& ring)
     {
-        for (std::size_t k = 0; k < ring.size(); ++k)
+        for(std::size_t k = 0; k < ring.size(); ++k)
         {
             const uint a = ring[k];
             const uint b = ring[(k + 1) % ring.size()];
@@ -153,11 +153,11 @@ namespace
 
         // T^3 = exp(-i flux) on every site
         bool power_ok = true;
-        for (std::size_t site = 0; site < 6; ++site)
+        for(std::size_t site = 0; site < 6; ++site)
         {
             std::size_t s = site;
             std::complex<double> phase = 1.0;
-            for (int step = 0; step < 3; ++step)
+            for(int step = 0; step < 3; ++step)
             {
                 phase *= t.phase[s];
                 s = t.perm[s];
@@ -185,7 +185,7 @@ namespace
         const auto bonds = sq.get_bonds();
         bool phases_ok = phases.n_elem == bonds.size() && bonds.size() == 18;
         std::size_t wrapped = 0;
-        for (std::size_t b = 0; b < bonds.size(); ++b)
+        for(std::size_t b = 0; b < bonds.size(); ++b)
         {
             const int type = bonds[b].type;
             const bool wraps = (type == 0 && bonds[b].from % 3 == 2) || (type == 1 && bonds[b].from / 3 == 2);
@@ -207,7 +207,7 @@ namespace
         const auto hphases = hon.boundary_flux_phases(0.4, 1.1, 0.0);
         const auto hbonds = hon.get_bonds();
         bool hon_ok = hbonds.size() == 27;
-        for (std::size_t b = 0; b < hbonds.size(); ++b)
+        for(std::size_t b = 0; b < hbonds.size(); ++b)
         {
             const int cell = int(hbonds[b].from / 2);
             double angle = 0.0;
@@ -235,7 +235,7 @@ namespace
         const auto plaquettes = hon.get_plaquettes();
         std::vector<int> membership(hon.get_Ns(), 0);
         bool rings_ok = plaquettes.size() == 9;
-        for (const auto& ring : plaquettes)
+        for(const auto& ring : plaquettes)
         {
             rings_ok = rings_ok && ring.size() == 6 && is_ring(hon, ring) && std::set<uint>(ring.begin(), ring.end()).size() == 6;
             for(const uint site : ring)

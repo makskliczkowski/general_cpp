@@ -37,7 +37,7 @@ extern int LASTLVL;
  * @param _lvl Tabulation level.
  */
 inline void logLvl(unsigned int _lvl) {
-    while (_lvl--)
+    while(_lvl--)
     {
         std::cout << "\t";
     }
@@ -103,11 +103,11 @@ inline void logToFile(const _T& _msg, LOG_TYPES _typ, unsigned int _lvl)
     std::ofstream _file;
     openFile(_file, LOG_FILENAME, std::ios::app);
     // check level of log
-    if (_lvl > 0)
+    if(_lvl > 0)
     {
         _file << "->";
     }
-    while (_lvl--)
+    while(_lvl--)
     {
         _file << "\t";
     }
@@ -162,7 +162,7 @@ inline void LOGINFOT(const _T& _msg, LOG_TYPES _typ, unsigned int _lvl, bool _ti
         return;
     }
 #endif // _DEBUG
-    if (_time)
+    if(_time)
     {
         return LOGINFO(_msg, _typ, _lvl);
     }
@@ -196,10 +196,10 @@ inline void LOGINFO(const std::string& _msg, LOG_TYPES _typ, unsigned int _lvl)
 #endif // _DEBUG
 
     // check if the message contains the new line characters
-    if (_msg.find("\n") != std::string::npos)
+    if(_msg.find("\n") != std::string::npos)
     {
         auto _msgs = StrParser::split(_msg, "\n");
-        for (auto& i : _msgs)
+        for(auto& i : _msgs)
         {
             LOGINFO(i, _typ, _lvl);
         }
@@ -250,7 +250,7 @@ inline void LOGINFO(const std::string& _msg,
     auto _lvlLen    = 2 + _lvl * 3 * 2;
 
     // check the length
-    if (_tailLen + _lvlLen >= _desired_size)
+    if(_tailLen + _lvlLen >= _desired_size)
     {
         LOGINFO(_msg, _typ, _lvl);
         return;
@@ -264,7 +264,7 @@ inline void LOGINFO(const std::string& _msg,
     std::string out = "";
 
     // append first
-    for (auto i = 0ull; i < fillSize; ++i)
+    for(auto i = 0ull; i < fillSize; ++i)
     {
         out = out + fill;
     }
@@ -276,7 +276,7 @@ inline void LOGINFO(const std::string& _msg,
     }
 
     // append last
-    for (auto i = 0ull; i < fillSize; ++i)
+    for(auto i = 0ull; i < fillSize; ++i)
     {
         out = out + fill;
     }
@@ -295,7 +295,7 @@ inline void LOGINFO(const std::string& _msg,
 template<typename _T>
 inline void LOGINFO(const std::vector<_T>& _msg, LOG_TYPES _typ, unsigned int _lvl = 0)
 {
-    for (auto& i : _msg)
+    for(auto& i : _msg)
     {
         LOGINFOT(STR(i), _typ, _lvl, false);
     }
@@ -304,7 +304,7 @@ inline void LOGINFO(const std::vector<_T>& _msg, LOG_TYPES _typ, unsigned int _l
 template <>
 inline void LOGINFO(const std::vector<std::string>& _msg, LOG_TYPES _typ, unsigned int _lvl)
 {
-    for (auto& i : _msg)
+    for(auto& i : _msg)
     {
         LOGINFOT(i, _typ, _lvl, false);
     }
@@ -319,7 +319,7 @@ inline void LOGINFO(const std::vector<std::string>& _msg, LOG_TYPES _typ, unsign
 inline void LOGINFO(unsigned int _n)
 {
     std::string _out    =   "";
-    for (unsigned int i = 0; i < _n; ++i)
+    for(unsigned int i = 0; i < _n; ++i)
     {
         _out += "\n";
     }

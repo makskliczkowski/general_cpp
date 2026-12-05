@@ -41,7 +41,7 @@ namespace algebra
             else
             {
                 _T pfa = 0.0;
-                for (arma::u64 i = 2; i <= N; i++)
+                for(arma::u64 i = 2; i <= N; i++)
                 {
                     arma::Mat<_T> temp = A;
                     _T _sign = (i % 2 == 0) ? 1. : -1.;
@@ -99,14 +99,14 @@ namespace algebra
             // work on a copy of A
 
             _T pfaffian = 1.0;
-            for (arma::u64 k = 0; k < N - 1; k += 2)
+            for(arma::u64 k = 0; k < N - 1; k += 2)
             {
                 // First, find the largest entry in A[k + 1:, k] and
                 // permute it to A[k + 1, k]
                 auto kp = k + 1 + arma::abs(A.col(k).subvec(k + 1, N - 1)).index_max();
 
                 // Check if we need to pivot
-                if (kp != k + 1)
+                if(kp != k + 1)
                 {
                     // interchange rows k + 1 and kp
                     A.swap_rows(k + 1, kp);
@@ -119,10 +119,10 @@ namespace algebra
                 }
 
                 // Now form the Gauss vector
-                if (A(k + 1, k) != 0.0)
+                if(A(k + 1, k) != 0.0)
                 {
                     pfaffian *= A(k, k + 1);
-                    if (k + 2 < N)
+                    if(k + 2 < N)
                     {
                         arma::Row<_T> tau   =   A.row(k).subvec(k + 2, N - 1) / A(k, k + 1);
                         // Update the matrix block A(k + 2:, k + 2)
@@ -168,7 +168,7 @@ namespace algebra
         template <typename _T>
         _T pfaffian(const arma::Mat<_T>& A, arma::u64 N, PfaffianAlgorithms _alg)
         {
-            switch (_alg)
+            switch(_alg)
             {
             case PfaffianAlgorithms::ParlettReid:
                 return pfaffian_p<_T>(A, N);
